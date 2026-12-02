@@ -1,0 +1,151 @@
+import { CheckCircle2, ChevronDown, ChevronRight, Folder, Lock } from 'lucide-react'
+import { useState } from 'react'
+import { COURSE_LEVELS, COURSE_MODULES, LESSONS, getAvailableLessons } from '../data/curriculum'
+import { useAppStore } from '../store/useAppStore'
+
+interface CourseSidebarProps {
+  onSelectLesson?: () => void
+}
+
+const FOLDER_TONE: Record<string, string> = {
+  amber: 'text-[var(--amber)]',
+  blue: 'text-[var(--blue)]',
+  olive: 'text-[var(--olive)]',
+  lavender: 'text-[var(--lavender)]',
+  coral: 'text-[var(--coral)]',
+  neutral: 'text-[var(--text-secondary)]',
+}
+
+export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
+  const activeLessonId = useAppStore((s) => s.activeLessonId)
+  const completedLessons = useAppStore((s) => s.completedLessons)
+  const openLesson = useAppStore((s) => s.openLesson)
+
+  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({
+    '01-fundamentos': true,
+    '02-comunicacion': true,
+  })
+
+  const availableCount = getAvailableLessons().length
+  const completedAvailableCount = completedLessons.filter((id) =>
+    LESSONS.some((l) => l.id === id && l.available),
+  ).length
+  const progressPct = availableCount > 0 ? Math.round((completedAvailableCount / availableCount) * 100) : 0
+
+  const toggleModule = (modId: string) => {
+    setExpandedModules((prev) => ({ ...prev, [modId]: !prev[modId] }))
+  }
+
+  return (
+    <aside
+      aria-label="Árbol del curso"
+      className="flex h-full flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] w-[270px] shrink-0 overflow-hidden"
+    >
+      {/* Top Course Tree */}
+      <div className="flex-1 overflow-y-auto p-3 space-y-4">
+        <div className="flex items-center justify-between px-1">
+          <span className="font-mono-tech text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+            Curso
+          </span>
+          <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
+            {availableCount} activas · {LESSONS.length} total
+          </span>
+        </div>
+
+        {COURSE_LEVELS.map((level) => {
+          const levelModules = COURSE_MODULES.filter((m) => m.levelId === level.id)
+          return (
+            <div key={level.id} className="space-y-1">
+              <div className="px-1.5 pt-1 text-[10px] font-mono-tech uppercase tracking-wider text-[var(--text-muted)]">
+                {level.badge}
+              </div>
+
+              {levelModules.map((mod) => {
+                const modLessons = LESSONS.filter((l) => l.moduleId === mod.id)
+                const doneInMod = modLessons.filter((l) => completedLessons.includes(l.id)).length
+                const isOpen = !!expandedModules[mod.id]
+
+                return (
+                  <div key={mod.id} className="space-y-0.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleModule(mod.id)}
+                      className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        {isOpen ? (
+                          <ChevronDown className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
+                        ) : (
+                          <ChevronRight className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
+                        )}
+                        <Folder className={`h-3.5 w-3.5 shrink-0 ${FOLDER_TONE[mod.color]}`} />
+                        <span className="truncate font-medium text-[var(--text-primary)]">
+                          {mod.number}. {mod.title}
+                        </span>
+                      </span>
+                      <span className="font-mono-tech text-[10px] text-[var(--text-muted)] ml-1 shrink-0">
+                        {doneInMod}/{modLessons.length}
+                      </span>
+                    </button>
+
+                    {isOpen && (
+                      <div className="ml-4 border-l border-[var(--border-subtle)] pl-2 space-y-0.5 py-0.5">
+                        {modLessons.map((lesson) => {
+                          const isActive = lesson.id === activeLessonId
+                          const isDone = completedLessons.includes(lesson.id)
+
+                          return (
+                            <button
+                              key={lesson.id}
+                              type="button"
+                              disabled={!lesson.available}
+                              onClick={() => {
+                                if (!lesson.available) return
+                                openLesson(lesson.id, 0, lesson.defaultSim)
+                                onSelectLesson?.()
+                              }}
+                              className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
+                                !lesson.available
+                                  ? 'opacity-50 cursor-not-allowed text-[var(--text-muted)]'
+                                  : isActive
+                                    ? 'bg-[var(--olive-soft)] text-[var(--olive)] border border-[var(--olive-border)] font-medium cursor-pointer'
+                                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer'
+                              }`}
+                            >
+                              <span className="truncate">{lesson.title}</span>
+                              {!lesson.available ? (
+                                <Lock className="h-3 w-3 shrink-0" />
+                              ) : isDone ? (
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--olive)]" />
+                              ) : null}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Bottom Progress Panel (matches designed-to-scale) */}
+      <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-stage)]/60 p-3 space-y-2">
+        <div className="flex items-center justify-between text-[11px] font-mono-tech">
+          <span className="uppercase tracking-wider text-[var(--text-secondary)]">Progreso Nivel 1</span>
+          <span className="font-semibold text-[var(--olive)]">
+            {completedAvailableCount} / {availableCount} ({progressPct}%)
+          </span>
+        </div>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
+          <div
+            className="h-full rounded-full bg-[var(--olive)] transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+      </div>
+    </aside>
+  )
+}

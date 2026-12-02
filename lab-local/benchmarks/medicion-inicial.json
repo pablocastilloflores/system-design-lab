@@ -1,0 +1,56 @@
+{
+  "tipo_dato": "medición_local_reproducible",
+  "fecha_iso": "2026-12-02T21:38:49.803Z",
+  "software": {
+    "runtime": "Node.js v24.13.0",
+    "os": "win32 10.0.26300 (x64)",
+    "postgres": "postgres:18-alpine (Docker local)",
+    "redis": "redis:7-alpine (Docker local)"
+  },
+  "hardware": {
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor",
+    "nucleos": 12,
+    "ram_gb": 16
+  },
+  "experimentos": {
+    "http_load_bench": {
+      "url": "http://localhost:5173/",
+      "calentamiento_reqs": 20,
+      "concurrencia": 12,
+      "carga_ofrecida": 120,
+      "carga_completada": 120,
+      "errores": 0,
+      "tasa_errores_pct": 0,
+      "duracion_ms": 174.3,
+      "throughput_rps": 688.3,
+      "latencia_ms": {
+        "p50": 16.26,
+        "p95": 23.38,
+        "p99": 26.17,
+        "max": 28.14
+      }
+    },
+    "postgres18_explain_200k_rows": {
+      "sin_indice_seq_scan": {
+        "execution_time_ms": 22.299,
+        "shared_buffers": 1513
+      },
+      "con_indice_compuesto_index_scan": {
+        "execution_time_ms": 0.065,
+        "shared_buffers": 3
+      },
+      "consulta_poco_selectiva_status_paid": {
+        "plan": "Parallel Seq Scan",
+        "execution_time_ms": 23.509,
+        "shared_buffers": 1475
+      }
+    },
+    "postgres18_race_100_buyers": {
+      "buyers_concurrentes": 100,
+      "ganadores_reales": 1,
+      "conflictos_rechazados": 99,
+      "invariante": "PASS"
+    },
+    "redis_health": "PONG"
+  }
+}
