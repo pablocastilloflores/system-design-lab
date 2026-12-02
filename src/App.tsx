@@ -1,11 +1,83 @@
 import { X } from 'lucide-react'
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Component, type ErrorInfo, type ReactNode, Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { CommandPalette } from './components/CommandPalette'
 import { CourseSidebar } from './components/CourseSidebar'
 import { TopBar } from './components/TopBar'
 import { getLessonById } from './data/curriculum'
 import { type AppView, useAppStore } from './store/useAppStore'
 import { buildHashRoute, parseHashRoute } from './utils/hashRouter'
+
+const CHUNK_RELOAD_KEY = 'sdlab-chunk-reload-ts'
+
+// Auto-recover when a new Vercel deploy invalidates old lazy-chunk hashes in an already-open tab
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', () => {
+    try {
+      const last = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) ?? '0')
+      if (Date.now() - last > 15_000) {
+        sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()))
+        window.location.reload()
+      }
+    } catch {
+      window.location.reload()
+    }
+  })
+}
+
+class ViewErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean; message: string }
+> {
+  state = { hasError: false, message: '' }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || 'Error inesperado al cargar esta vista.' }
+  }
+
+  componentDidCatch(error: Error, _info: ErrorInfo) {
+    // If a lazy chunk failed after a fresh deploy, recover automatically once
+    if (/dynamically imported module|Loading chunk|Failed to fetch/i.test(error?.message ?? '')) {
+      try {
+        const last = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) ?? '0')
+        if (Date.now() - last > 15_000) {
+          sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()))
+          window.location.reload()
+        }
+      } catch {
+        window.location.reload()
+      }
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex flex-1 items-center justify-center p-6">
+          <div className="max-w-md rounded-xl border border-[var(--coral-border)] bg-[var(--bg-surface)] p-5 space-y-3 text-center shadow-sm">
+            <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
+              Nueva versión desplegada o error al cargar la vista
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Si dejaste la pestaña abierta durante un despliegue nuevo en Vercel, recarga para
+              obtener los archivos actualizados.
+            </p>
+            <p className="rounded bg-[var(--bg-stage)] px-2.5 py-1.5 font-mono-tech text-[11px] text-[var(--coral)] break-words">
+              {this.state.message}
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex items-center justify-center rounded-lg border border-[var(--olive-border)] bg-[var(--olive)] px-4 py-2 text-xs font-mono-tech font-bold text-[#fcf9f2] hover:brightness-105 cursor-pointer"
+            >
+              Recargar aplicación
+            </button>
+          </div>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
 
 const RoadmapView = lazy(() =>
   import('./components/RoadmapView').then((m) => ({ default: m.RoadmapView })),
@@ -138,29 +210,31 @@ export default function App() {
         </div>
       )}
 
-      {/* Main Active View (code-split per route with perceived-latency skeleton fallback) */}
-      <Suspense
-        fallback={
-          <div
-            className="flex flex-1 flex-col gap-4 p-6 max-w-6xl w-full mx-auto animate-pulse"
-            aria-busy="true"
-            aria-label="Cargando vista interactiva"
-          >
-            <div className="h-7 w-64 rounded-lg bg-[var(--border-subtle)]" />
-            <div className="h-4 w-96 max-w-full rounded bg-[var(--border-subtle)]/70" />
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 flex-1 min-h-[380px]">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-stage)]" />
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
+      {/* Main Active View (code-split per route with perceived-latency skeleton + chunk-error recovery) */}
+      <ViewErrorBoundary key={`${activeView}-${activeLessonId}`}>
+        <Suspense
+          fallback={
+            <div
+              className="flex flex-1 flex-col gap-4 p-6 max-w-6xl w-full mx-auto animate-pulse"
+              aria-busy="true"
+              aria-label="Cargando vista interactiva"
+            >
+              <div className="h-7 w-64 rounded-lg bg-[var(--border-subtle)]" />
+              <div className="h-4 w-96 max-w-full rounded bg-[var(--border-subtle)]/70" />
+              <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 flex-1 min-h-[380px]">
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-stage)]" />
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
+              </div>
             </div>
-          </div>
-        }
-      >
-        {activeView === 'roadmap' && <RoadmapView />}
-        {activeView === 'learn' && <LessonWorkspace />}
-        {activeView === 'cheatsheets' && <CheatsheetsView />}
-        {activeView === 'practice' && <PracticeView />}
-        {activeView === 'lab' && <DesignLabView />}
-      </Suspense>
+          }
+        >
+          {activeView === 'roadmap' && <RoadmapView />}
+          {activeView === 'learn' && <LessonWorkspace />}
+          {activeView === 'cheatsheets' && <CheatsheetsView />}
+          {activeView === 'practice' && <PracticeView />}
+          {activeView === 'lab' && <DesignLabView />}
+        </Suspense>
+      </ViewErrorBoundary>
 
       {/* Native <dialog closedby="any"> Search Command Palette */}
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
