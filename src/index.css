@@ -384,6 +384,27 @@ li {
   animation: fx-ok-pop 520ms ease-out forwards;
 }
 
+@keyframes impact-frame {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.82);
+  }
+  45% {
+    opacity: 0.85;
+    transform: scale(1.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+.anim-impact-frame {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: impact-frame 180ms cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+}
+
 .anim-fx-fail {
   transform-box: fill-box;
   transform-origin: center;
@@ -409,6 +430,7 @@ li {
   .anim-spot-ring,
   .anim-fx-ok,
   .anim-fx-fail,
+  .anim-impact-frame,
   .anim-chip-flash,
   .anim-step-enter,
   .anim-node-halo,

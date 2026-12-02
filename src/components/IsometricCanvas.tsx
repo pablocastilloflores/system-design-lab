@@ -1480,10 +1480,21 @@ export function IsometricCanvas({
     const startTs = performance.now()
     let lastBurstPhase = -1
     let lastLabel = ''
+    let hitstopUntil = 0
+    let hitstopAccum = 0
+    let lastFrameNow = startTs
 
     const frame = (now: number) => {
-      const elapsed = (now - startTs) % cycleMs
-      const cycleNum = Math.floor((now - startTs) / cycleMs)
+      if (now < hitstopUntil) {
+        hitstopAccum += now - lastFrameNow
+        lastFrameNow = now
+        rafId = requestAnimationFrame(frame)
+        return
+      }
+      lastFrameNow = now
+      const virtualNow = Math.max(0, now - startTs - hitstopAccum)
+      const elapsed = virtualNow % cycleMs
+      const cycleNum = Math.floor(virtualNow / cycleMs)
 
       let currentPhaseIdx = -1
       for (let i = 0; i < phases.length; i++) {
@@ -1570,6 +1581,9 @@ export function IsometricCanvas({
 
               if (burstKind) {
                 setClientScreenState(burstKind === 'ok' ? 'ok' : 'fail')
+                if (burstKind === 'fail') {
+                  hitstopUntil = now + 48
+                }
                 fxSeqRef.current += 1
                 const fxId = `fx-${fxSeqRef.current}-${hop.edgeId}`
                 setArrivalFx((prev) => [
@@ -2133,14 +2147,23 @@ export function IsometricCanvas({
                     </g>
                   </g>
                 ) : (
-                  <g className="anim-fx-fail">
-                    <circle r="7" fill="var(--coral)" stroke="#541712" strokeWidth="1.4" />
-                    <path
-                      d="M -3.2 -3.2 L 3.2 3.2 M 3.2 -3.2 L -3.2 3.2"
-                      stroke="#ffffff"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
+                  <g>
+                    <circle
+                      r="11.5"
+                      fill="none"
+                      stroke="#fcf9f2"
+                      strokeWidth="3.2"
+                      className="anim-impact-frame"
                     />
+                    <g className="anim-fx-fail">
+                      <circle r="7" fill="var(--coral)" stroke="#541712" strokeWidth="1.4" />
+                      <path
+                        d="M -3.2 -3.2 L 3.2 3.2 M 3.2 -3.2 L -3.2 3.2"
+                        stroke="#ffffff"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
+                    </g>
                   </g>
                 )}
               </g>

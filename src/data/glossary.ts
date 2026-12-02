@@ -300,6 +300,26 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Codificación Base62',
     simple: 'Representa números usando 0-9, a-z y A-Z para crear códigos cortos y legibles en URLs (como aB9x2K).',
   },
+  Liveness: {
+    term: 'Liveness (Vivacidad)',
+    simple: 'Garantía de que "algo bueno eventualmente ocurrirá": el sistema progresa y termina respondiendo en vez de quedar colgado para siempre.',
+  },
+  'Deadlock freedom': {
+    term: 'Deadlock freedom (Libre de interbloqueo)',
+    simple: 'Garantía de que dos transacciones nunca se bloquearán mutuamente esperando un recurso que retiene la otra.',
+  },
+  Linearizability: {
+    term: 'Linearizability (Linealizabilidad)',
+    simple: 'Consistencia más fuerte en un objeto: apenas termina una escritura, todos los lectores ven ese nuevo valor como si existiera una sola copia.',
+  },
+  'Graceful degradation': {
+    term: 'Graceful degradation (Degradación elegante)',
+    simple: 'Seguir atendiendo las funciones críticas (como pagos) en modo reducido cuando falla una dependencia secundaria (como recomendaciones).',
+  },
+  'Vacuously true': {
+    term: 'Vacuously true (Vacuamente verdadero)',
+    simple: 'Un test o bucle "para todo X, cumple P(X)" que pasa en verde solo porque la lista estaba vacía. Siempre valida length > 0 antes de iterar.',
+  },
 }
 
 export const GLOSSARY_KEYS = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length)

@@ -21,7 +21,7 @@ export function RoadmapView() {
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-3 py-1 text-xs font-mono-tech text-[var(--olive)]">
               <Sparkles className="h-3.5 w-3.5" />
-              4 Niveles · 15 Lecciones Animadas · Laboratorio y Práctica activos
+              {COURSE_LEVELS.length} Niveles · {available.length} Lecciones Animadas · 12 Retos 3D · Lab Local $0
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
               Aprende Diseño de Sistemas viendo cómo respira la arquitectura
@@ -166,7 +166,7 @@ export function RoadmapView() {
                                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/45 opacity-65 cursor-not-allowed'
                                 }`}
                               >
-                                <div className="min-w-0 space-y-0.5">
+                                <div className="min-w-0 space-y-1">
                                   <div className="flex items-center gap-2">
                                     <span className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] truncate">
                                       {lesson.title}
@@ -175,13 +175,24 @@ export function RoadmapView() {
                                       <CheckCircle2 className="h-3.5 w-3.5 text-[var(--olive)] shrink-0" />
                                     )}
                                   </div>
-                                  <div className="flex items-center gap-2 text-[11px] font-mono-tech text-[var(--text-muted)]">
+                                  <p className="text-[11px] text-[var(--text-secondary)] line-clamp-1">
+                                    {lesson.summary}
+                                  </p>
+                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] font-mono-tech text-[var(--text-muted)]">
                                     <span className="inline-flex items-center gap-1">
                                       <Clock className="h-3 w-3" />
                                       {lesson.durationMin} min
                                     </span>
                                     <span>·</span>
+                                    <span>{lesson.steps.length} pasos 3D</span>
+                                    <span>·</span>
                                     <span>{lesson.difficulty}</span>
+                                    {lesson.mission && (
+                                      <>
+                                        <span>·</span>
+                                        <span className="text-[var(--olive)]">Mini-misión</span>
+                                      </>
+                                    )}
                                     {!lesson.available && lesson.releaseTag && (
                                       <>
                                         <span>·</span>

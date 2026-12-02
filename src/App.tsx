@@ -138,11 +138,20 @@ export default function App() {
         </div>
       )}
 
-      {/* Main Active View (code-split per route for lean initial load) */}
+      {/* Main Active View (code-split per route with perceived-latency skeleton fallback) */}
       <Suspense
         fallback={
-          <div className="flex flex-1 items-center justify-center p-8 text-xs font-mono-tech text-[var(--text-muted)]">
-            Cargando escenario interactivo…
+          <div
+            className="flex flex-1 flex-col gap-4 p-6 max-w-6xl w-full mx-auto animate-pulse"
+            aria-busy="true"
+            aria-label="Cargando vista interactiva"
+          >
+            <div className="h-7 w-64 rounded-lg bg-[var(--border-subtle)]" />
+            <div className="h-4 w-96 max-w-full rounded bg-[var(--border-subtle)]/70" />
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 flex-1 min-h-[380px]">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-stage)]" />
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
+            </div>
           </div>
         }
       >

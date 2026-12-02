@@ -37,7 +37,7 @@ export function RichText({ text }: RichTextProps) {
   }, [text])
 
   return (
-    <Tooltip.Provider delayDuration={150}>
+    <Tooltip.Provider delayDuration={120} skipDelayDuration={260} disableHoverableContent={false}>
       <>
         {parts.map((part, idx) => {
           if (!part.key || !GLOSSARY[part.key]) {
@@ -57,8 +57,8 @@ export function RichText({ text }: RichTextProps) {
               <Tooltip.Portal>
                 <Tooltip.Content
                   side="top"
-                  sideOffset={6}
-                  className="z-50 max-w-[260px] rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs shadow-lg"
+                  sideOffset={5}
+                  className="z-50 max-w-[268px] rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs shadow-lg"
                 >
                   <div className="font-mono-tech text-[10px] font-bold uppercase text-[var(--amber)] mb-0.5">
                     {entry.term}

@@ -1241,4 +1241,30 @@ const hash = crypto.createHash('sha256').update(password).digest('hex');
     verificationProof:
       'Prueba automatizada: llamar `DELETE /api/invoices/42` con token de rol `student` debe devolver `403 Forbidden` y dejar la factura intacta en la BD.',
   },
+  {
+    id: 'audit-vacuously-true-test',
+    number: 6,
+    title: '6. Test generado por IA que pasa en verde sin probar nada (Vacuously true)',
+    difficulty: 'Intermedio',
+    context: 'La IA escribió una prueba automática para verificar que ningún asiento se vendió dos veces:',
+    aiCode: `test('no hay asientos duplicados en reservas', async () => {
+  const reservations = await fetchReservationsForEvent('evt-inexistente'); // devuelve []
+  for (const r of reservations) {
+    expect(r.count).toBe(1);
+  }
+}); // Resultado en CI: ✓ PASS (0 ms)`,
+    question: '¿Por qué este test en verde es un peligro silencioso en producción?',
+    options: [
+      'Porque el bucle `for` nunca se ejecuta cuando `reservations` viene vacío (`[]`), haciendo que la aserción sea "vacuously true" (pasa sin verificar ningún dato real).',
+      'Porque Vitest no soporta bucles `for...of`.',
+      'Porque debería usar `console.log` en lugar de `expect`.',
+    ],
+    correctIndex: 0,
+    whyItFails:
+      'En lógica formal, "para todo elemento en un conjunto vacío se cumple P" siempre es verdadero (*vacuously true*). Si la consulta falla o el ID del evento está mal escrito y devuelve `[]`, el test pasa en verde y oculta bugs graves de concurrencia.',
+    correctFix:
+      'Exigir siempre precondiciones explícitas antes de iterar: `expect(reservations.length).toBeGreaterThan(0)` y afirmar el conteo exacto de aserciones esperadas.',
+    verificationProof:
+      'Romper intencionalmente el filtro del evento para que devuelva `[]` y confirmar que el test ahora FALLA (rojo) en vez de pasar en verde silenciosamente.',
+  },
 ]

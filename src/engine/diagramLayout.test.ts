@@ -23,12 +23,15 @@ describe('Isometric Diagram AABB Anti-Collision Layout Engine', () => {
     expect(rectsOverlap(reqEdge!.labelBox!, resEdge!.labelBox!, 2)).toBe(false)
   })
 
-  it('guarantees ZERO overlapping edge labels, node badges, captions, or node bodies across ALL Level 1 lesson steps', () => {
+  it('guarantees ZERO overlapping edge labels, node badges, captions, or node bodies across ALL 23 lesson steps', () => {
     const lessons = getAvailableLessons()
-    expect(lessons.length).toBeGreaterThanOrEqual(6)
+    expect(lessons.length).toBeGreaterThanOrEqual(23)
 
+    let checkedSteps = 0
     for (const lesson of lessons) {
+      expect(lesson.steps.length).toBeGreaterThan(0)
       for (const step of lesson.steps) {
+        checkedSteps += 1
         // Verify both static layout AND live What-If dynamic CPU/HIT badge layout
         const liveBadges: Record<string, string> = {}
         for (const n of step.nodes) {
@@ -79,9 +82,11 @@ describe('Isometric Diagram AABB Anti-Collision Layout Engine', () => {
         }
       }
     }
+    expect(checkedSteps).toBeGreaterThanOrEqual(85)
   })
 
   it('guarantees ZERO overlapping labels or badges across ALL 12 Practice 3D topologies (initial + solved)', () => {
+    expect(PRACTICE_CHALLENGES.length).toBe(12)
     for (const challenge of PRACTICE_CHALLENGES) {
       const states = [
         { name: 'initial', params: challenge.initialParams },
