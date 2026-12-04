@@ -91,8 +91,8 @@ const PracticeView = lazy(() =>
 const DesignLabView = lazy(() =>
   import('./components/DesignLabView').then((m) => ({ default: m.DesignLabView })),
 )
-const CheatsheetsView = lazy(() =>
-  import('./components/SecondaryViews').then((m) => ({ default: m.CheatsheetsView })),
+const ReferenceView = lazy(() =>
+  import('./components/SecondaryViews').then((m) => ({ default: m.ReferenceView })),
 )
 
 const MOBILE_TABS: Array<{ id: AppView; label: string }> = [
@@ -100,7 +100,7 @@ const MOBILE_TABS: Array<{ id: AppView; label: string }> = [
   { id: 'learn', label: 'Aprender' },
   { id: 'practice', label: 'Práctica' },
   { id: 'lab', label: 'Laboratorio' },
-  { id: 'cheatsheets', label: 'Chuletas' },
+  { id: 'cheatsheets', label: 'Referencia' },
 ]
 
 export default function App() {
@@ -230,7 +230,7 @@ export default function App() {
         >
           {activeView === 'roadmap' && <RoadmapView />}
           {activeView === 'learn' && <LessonWorkspace />}
-          {activeView === 'cheatsheets' && <CheatsheetsView />}
+          {activeView === 'cheatsheets' && <ReferenceView />}
           {activeView === 'practice' && <PracticeView />}
           {activeView === 'lab' && <DesignLabView />}
         </Suspense>

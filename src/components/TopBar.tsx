@@ -15,7 +15,7 @@ const NAV_TABS: Array<{ id: AppView; label: string; icon: typeof Map }> = [
   { id: 'learn', label: 'Aprender', icon: BookOpen },
   { id: 'practice', label: 'Práctica', icon: Sparkles },
   { id: 'lab', label: 'Laboratorio', icon: FlaskConical },
-  { id: 'cheatsheets', label: 'Chuletas', icon: Table2 },
+  { id: 'cheatsheets', label: 'Referencia', icon: Table2 },
 ]
 
 export function TopBar({

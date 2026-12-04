@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { AI_AUDIT_CASES, PRACTICE_CHALLENGES } from '../data/challenges'
 import { getAvailableLessons } from '../data/curriculum'
 import { GLOSSARY_KEYS } from '../data/glossary'
+import { REFERENCE_SECTIONS } from '../data/referenceTables'
 import { DEFAULT_SIM_PARAMS, type ProtocolType, runSimulation } from './simulator'
 import { buildHashRoute, parseHashRoute } from '../utils/hashRouter'
 import { getRenderedTheme } from '../utils/theme'
@@ -31,7 +32,28 @@ describe('Lauren Layer-2 Project Integrity & Regression Suite', () => {
     expect(parseHashRoute('#/mapa')).toEqual({ view: 'roadmap' })
     expect(parseHashRoute('#/practica')).toEqual({ view: 'practice' })
     expect(parseHashRoute('#/laboratorio')).toEqual({ view: 'lab' })
+    expect(parseHashRoute('#/referencia')).toEqual({ view: 'cheatsheets' })
     expect(parseHashRoute('#/chuletas')).toEqual({ view: 'cheatsheets' })
+    expect(buildHashRoute('cheatsheets', '', 0)).toBe('#/referencia')
+  })
+
+  it('validates all 8 Reference tables have aligned columns and beginner definitions', () => {
+    expect(REFERENCE_SECTIONS.length).toBe(8)
+    for (const sec of REFERENCE_SECTIONS) {
+      expect(sec.rows.length, `${sec.id} must have rows`).toBeGreaterThanOrEqual(5)
+      for (const row of sec.rows) {
+        expect(
+          row.cells.length,
+          `${sec.id}/${row.term} cell count must match headers - 1`,
+        ).toBe(sec.headers.length - 1)
+        if (!sec.useRichTextInFirstCol) {
+          expect(
+            row.brief?.trim().length ?? 0,
+            `${sec.id}/${row.term} must include a beginner brief definition`,
+          ).toBeGreaterThanOrEqual(15)
+        }
+      }
+    }
   })
 
   it('guarantees every available lesson has complete pedagogical structure and valid choreography edges', () => {

@@ -320,6 +320,62 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Vacuously true (Vacuamente verdadero)',
     simple: 'Un test o bucle "para todo X, cumple P(X)" que pasa en verde solo porque la lista estaba vacía. Siempre valida length > 0 antes de iterar.',
   },
+  REST: {
+    term: 'REST (Representational State Transfer)',
+    simple: 'Estilo de diseño de APIs web que usa rutas de recursos y verbos HTTP estándar (GET, POST, PUT, DELETE).',
+  },
+  CRUD: {
+    term: 'CRUD (Create, Read, Update, Delete)',
+    simple: 'Las cuatro operaciones básicas sobre datos: crear, leer, actualizar y borrar.',
+  },
+  FTS: {
+    term: 'FTS (Full-Text Search)',
+    simple: 'Búsqueda de texto completo por palabras y raíces dentro de documentos, más rápida y flexible que LIKE.',
+  },
+  ACL: {
+    term: 'ACL (Access Control List)',
+    simple: 'Lista de control de acceso que define qué usuarios o empresas tienen permiso para leer o modificar un recurso.',
+  },
+  AZ: {
+    term: 'AZ (Availability Zone)',
+    simple: 'Zona de Disponibilidad: uno o más centros de datos físicos con energía y red aisladas dentro de una región cloud.',
+  },
+  NVMe: {
+    term: 'NVMe (Non-Volatile Memory Express)',
+    simple: 'Protocolo moderno para discos SSD conectados directamente por PCIe, con latencias de microsegundos.',
+  },
+  'KV Cache': {
+    term: 'KV Cache (Key-Value Cache en LLM)',
+    simple: 'Memoria en GPU que guarda cálculos intermedios de tokens ya leídos para no recalcular todo el prompt en cada palabra nueva.',
+  },
+  Reranking: {
+    term: 'Reranking (Reordenamiento)',
+    simple: 'Segundo filtro con un modelo más preciso que reordena los resultados candidatos de búsqueda para dejar los más relevantes arriba.',
+  },
+  OWASP: {
+    term: 'OWASP',
+    simple: 'Fundación internacional abierta que publica guías y estándares de referencia sobre seguridad en aplicaciones web.',
+  },
+  'exactly-once': {
+    term: 'Exactly-once (Entrega exacta)',
+    simple: 'Garantía interna de ciertos brokers de mensajería; al tocar sistemas externos (pagos, correos) siempre exige idempotencia.',
+  },
+  SLA: {
+    term: 'SLA (Service Level Agreement)',
+    simple: 'Contrato comercial con el cliente que define compensaciones si la disponibilidad cae bajo un umbral acordado.',
+  },
+  'Error Budget': {
+    term: 'Error Budget (Presupuesto de Errores)',
+    simple: 'Margen de fallos aceptable según tu SLO (ej. 0.1% al mes); si se agota, se frena sacar features y se prioriza estabilidad.',
+  },
+  egress: {
+    term: 'Egress (Tráfico de salida)',
+    simple: 'Datos que salen de tu nube hacia internet o hacia otra región; suele ser uno de los costos ocultos más altos en Cloud.',
+  },
+  prefill: {
+    term: 'Prefill (Fase de lectura del prompt)',
+    simple: 'Primera etapa de inferencia de un LLM donde procesa todo tu prompt de entrada antes de emitir el primer token.',
+  },
 }
 
 export const GLOSSARY_KEYS = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length)

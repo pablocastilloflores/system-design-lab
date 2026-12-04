@@ -17,7 +17,7 @@ export function parseHashRoute(hash: string): ParsedHashRoute | null {
   if (first === 'mapa') return { view: 'roadmap' }
   if (first === 'practica') return { view: 'practice' }
   if (first === 'laboratorio') return { view: 'lab' }
-  if (first === 'chuletas') return { view: 'cheatsheets' }
+  if (first === 'referencia' || first === 'chuletas') return { view: 'cheatsheets' }
 
   const available = getAvailableLessons()
   const matched = available.find((l) => l.id === first)
@@ -40,6 +40,6 @@ export function buildHashRoute(
   if (view === 'roadmap') return '#/mapa'
   if (view === 'practice') return '#/practica'
   if (view === 'lab') return '#/laboratorio'
-  if (view === 'cheatsheets') return '#/chuletas'
+  if (view === 'cheatsheets') return '#/referencia'
   return `#/${lessonId}/${stepIndex + 1}`
 }
