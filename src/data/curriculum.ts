@@ -9,7 +9,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
     badge: 'Nivel 1 · Base',
     title: 'Fundamentos y Comunicación',
     subtitle:
-      'Entiende en términos sencillos cómo viaja una petición desde el celular hasta la base de datos y cómo conversan los servicios entre sí.',
+      'Entiende en términos sencillos cómo viaja una petición desde cualquier cliente (web, app móvil, CLI u otro servicio) hasta la base de datos y cómo conversan los servicios entre sí.',
     recommendedNote: 'Ideal para empezar en 4.º semestre',
     moduleIds: ['01-fundamentos', '02-comunicacion'],
   },
@@ -102,7 +102,7 @@ export const COURSE_MODULES: CourseModule[] = [
     number: '07',
     levelId: 3,
     title: 'Seguridad',
-    shortDesc: 'Autenticación (JWT/OAuth), autorización y cifrado.',
+    shortDesc: 'Argon2id, OAuth/OIDC + PKCE, RBAC/ABAC, mTLS y cifrado.',
     color: 'olive',
     recommended4thSem: true,
   },
@@ -168,30 +168,30 @@ export const LESSONS: Lesson[] = [
     steps: [
       {
         id: 'req-1',
-        shortTitle: 'El clic',
+        shortTitle: 'El inicio',
         tag: 'CONTEXTO',
-        title: 'Todo empieza con un simple clic',
+        title: 'Todo empieza con una petición de un cliente',
         paragraphs: [
-          'Imagina que abres una app de comida y tocas "Ver menú". Para ti es instantáneo, pero por debajo tu teléfono acaba de iniciar una cadena de mensajes a través de internet.',
-          'Antes de hablar con el servidor correcto, tu navegador necesita saber una cosa básica: ¿cuál es la dirección IP exacta de "api.comida.com"?',
+          'Imagina que abres una web o app de comida y pides "Ver menú", o que otro servidor consulta tu API de forma automática. Un cliente puede ser un navegador en PC, una app móvil, una terminal (CLI), un dispositivo IoT o incluso otro servicio backend.',
+          'Antes de hablar con el servidor correcto, ese cliente necesita resolver una cosa básica: ¿cuál es la dirección IP exacta de "api.comida.com"?',
         ],
         callout: {
           kind: 'idea',
           title: 'Idea clave',
-          text: 'Una petición web es como enviar una carta certificada: primero necesitas la dirección exacta, luego viaja por la red, alguien la procesa y te devuelve una respuesta.',
+          text: 'Una petición de red es como enviar una carta certificada: sin importar desde qué dispositivo o programa salga, primero necesita la dirección exacta, viaja por la red, un servidor la procesa y devuelve una respuesta.',
         },
         hudPills: [
           { label: 'Paso actual', value: 'Origen · Cliente', tone: 'amber' },
           { label: 'Saltos activos', value: '1 / 4', tone: 'neutral' },
           { label: 'Latencia típica', value: '~5 ms', tone: 'olive' },
         ],
-        diagramNote: 'Haz clic en la laptop o cualquier bloque para ver qué hace',
+        diagramNote: 'Haz clic en Cliente o en cualquier bloque para inspeccionar su rol',
         changedNodeIds: ['client'],
         nodes: [
           {
             id: 'client',
             label: 'Cliente',
-            sublabel: 'Navegador / App',
+            sublabel: 'Web / App / Servicio',
             kind: 'client',
             x: 130,
             y: 230,

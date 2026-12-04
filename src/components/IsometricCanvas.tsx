@@ -96,8 +96,8 @@ const TONE_GRADIENT_KEY: Record<SemanticTone, string> = {
 
 const DEFAULT_INSPECTOR_ROLE: Record<DiagramNode['kind'], { role: string; analogy: string }> = {
   client: {
-    role: 'Envía peticiones HTTP/WS desde el navegador o celular del usuario y dibuja la respuesta.',
-    analogy: 'Es como el comensal que hace un pedido desde la mesa.',
+    role: 'Inicia peticiones (HTTP/gRPC/WS) hacia el sistema: puede ser un navegador web, app móvil, CLI, dispositivo IoT u otro servicio backend.',
+    analogy: 'Es como el comensal o repartidor que hace un pedido al sistema.',
   },
   dns: {
     role: 'Traduce nombres legibles (api.app.com) a la dirección IP numérica del servidor.',
