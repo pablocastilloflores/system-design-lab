@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { AI_AUDIT_CASES, PRACTICE_CHALLENGES } from '../data/challenges'
-import { getAvailableLessons } from '../data/curriculum'
+import { COURSE_LEVELS, getAvailableLessons } from '../data/curriculum'
 import { GLOSSARY_KEYS } from '../data/glossary'
 import { REFERENCE_SECTIONS } from '../data/referenceTables'
 import { DEFAULT_SIM_PARAMS, type ProtocolType, runSimulation } from './simulator'
 import { buildHashRoute, parseHashRoute } from '../utils/hashRouter'
+import { shouldIgnoreLessonShortcut } from '../utils/keyboard'
 import { getRenderedTheme } from '../utils/theme'
 
 describe('Lauren Layer-2 Project Integrity & Regression Suite', () => {
@@ -54,6 +55,41 @@ describe('Lauren Layer-2 Project Integrity & Regression Suite', () => {
         }
       }
     }
+  })
+
+  it('protects Radix sliders, form fields, and focused buttons from global lesson shortcuts', () => {
+    expect(shouldIgnoreLessonShortcut({ tagName: 'INPUT' }, 'ArrowRight')).toBe(true)
+    expect(shouldIgnoreLessonShortcut({ tagName: 'TEXTAREA' }, 'r')).toBe(true)
+    expect(shouldIgnoreLessonShortcut({ tagName: 'DIV', isContentEditable: true }, ' ')).toBe(true)
+    expect(
+      shouldIgnoreLessonShortcut(
+        { tagName: 'SPAN', getAttribute: (n) => (n === 'role' ? 'slider' : null) },
+        'ArrowLeft',
+      ),
+    ).toBe(true)
+    expect(
+      shouldIgnoreLessonShortcut(
+        { tagName: 'SPAN', closest: (s) => (s === '[role="slider"]' ? {} : null) },
+        'ArrowRight',
+      ),
+    ).toBe(true)
+    expect(shouldIgnoreLessonShortcut({ tagName: 'BUTTON' }, ' ')).toBe(true)
+    expect(shouldIgnoreLessonShortcut({ tagName: 'BUTTON' }, 'ArrowRight')).toBe(false)
+    expect(shouldIgnoreLessonShortcut({ tagName: 'DIV' }, 'ArrowRight')).toBe(false)
+    expect(shouldIgnoreLessonShortcut(null, ' ')).toBe(false)
+  })
+
+  it('validates 4th-semester roadmap filter and entry lesson route', () => {
+    const recommended = getAvailableLessons().filter((l) => l.recommended4thSem)
+    expect(recommended.length).toBeGreaterThanOrEqual(4)
+    const coveredLevels = new Set(recommended.map((l) => l.levelId))
+    expect(coveredLevels.size).toBeGreaterThanOrEqual(2)
+    expect(COURSE_LEVELS.length).toBe(4)
+    expect(parseHashRoute('#/como-viaja-una-peticion/1')).toEqual({
+      view: 'learn',
+      lessonId: 'como-viaja-una-peticion',
+      stepIndex: 0,
+    })
   })
 
   it('guarantees every available lesson has complete pedagogical structure and valid choreography edges', () => {

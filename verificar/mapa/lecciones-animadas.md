@@ -1,6 +1,0 @@
-# Feature Map · Lecciones Animadas (`#/<leccion>/<paso>`)
-
-- **Qué existe:** Layout 3 columnas estilo IDE con árbol lateral colapsable en 1 clic (**Modo Enfoque** `Enfoque` / `Temario`), escenario SVG isométrico 3D elástico de altura completa (`padX=28, padY=22`, Container Queries `@container`) a 60fps con primitivas 3D originales (`btree`, `ring`, `storage`, `llm`, `otel`, flota multi-dispositivo, telemetría integrada, ráfaga manual, inspector clicable, zoom/paneo y pantalla completa) y panel derecho con 74 términos de glosario en línea, diff `Qué cambió`, checklist `Qué aprenderás` y Mini-misión al cierre.
-- **Cómo llegar:** Clic en cualquiera de las 23 lecciones en `#/mapa`, árbol lateral, buscador `Ctrl K` o URL directa `#/<leccion>/<paso>`.
-- **Cómo comprobarlo:** Correr `npm run verify` (valida 0 colisiones AABB en los 23 módulos estáticos y con What-If + misiones resolubles) y revisar en navegador el botón `Enfoque`, las primitivas `btree` (`#/sql-vs-nosql-indices/2`) y `ring` (`#/replicacion-sharding-cap/3`) y el Inspector de bloque.
-- **Qué suele romperse:** Etiquetas largas en español solapadas, espacio inferior muerto en desktop, condición de carrera en carga directa por `#hash`, o atajos `← →` pisando sliders enfocados.

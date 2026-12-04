@@ -21,6 +21,7 @@ import {
 import type { StepTag } from '../data/types'
 import { DEFAULT_SIM_PARAMS, runSimulation } from '../engine/simulator'
 import { useAppStore } from '../store/useAppStore'
+import { shouldIgnoreLessonShortcut } from '../utils/keyboard'
 import { CourseSidebar } from './CourseSidebar'
 import { IsometricCanvas } from './IsometricCanvas'
 import { RichText } from './RichText'
@@ -84,17 +85,8 @@ export function LessonWorkspace() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable ||
-          target.getAttribute('role') === 'slider' ||
-          target.closest('[role="slider"]'))
-      ) {
-        return
-      }
       if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (shouldIgnoreLessonShortcut(target, e.key)) return
 
       if (e.key === 'ArrowRight' && safeIndex < lesson.steps.length - 1) {
         e.preventDefault()
@@ -105,7 +97,7 @@ export function LessonWorkspace() {
       } else if (e.key === 'r' || e.key === 'R') {
         e.preventDefault()
         triggerReplay()
-      } else if (e.key === ' ' && target?.tagName !== 'BUTTON') {
+      } else if (e.key === ' ') {
         e.preventDefault()
         togglePlay()
       }

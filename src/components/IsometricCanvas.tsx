@@ -1862,7 +1862,7 @@ export function IsometricCanvas({
 
         <svg
           viewBox={`${effX.toFixed(1)} ${effY.toFixed(1)} ${effW.toFixed(1)} ${effH.toFixed(1)}`}
-          className="w-full h-full select-none cursor-grab active:cursor-grabbing"
+          className="w-full h-full select-none stage-hand-cursor"
           role="img"
           aria-label="Diagrama arquitectónico isométrico interactivo"
           onPointerDown={handlePointerDown}
