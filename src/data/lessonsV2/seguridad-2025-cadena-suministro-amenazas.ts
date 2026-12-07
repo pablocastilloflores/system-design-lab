@@ -171,7 +171,7 @@ const lesson: Lesson = {
           { label: 'A10', value: 'Mishandling of Exceptional Conditions', highlight: 'warn' },
         ],
       },
-      why: 'A03 fue el riesgo más votado en la encuesta comunitaria de 2025: la mitad de quienes respondieron lo puso en primer lugar. En los datos de pruebas casi no aparece (solo 11 CVE se asocian a sus debilidades) porque un paquete alterado no se ve como un bug de tu código.',
+      why: 'A03 fue el riesgo más votado en la encuesta comunitaria de 2025: la mitad de quienes respondieron lo puso en primer lugar. En los datos de pruebas tiene la incidencia media más alta (5.19 %), pero casi no aparece en las bases de vulnerabilidades (solo 11 CVE se asocian a sus debilidades, según OWASP 2025) porque un paquete alterado no se ve como un bug de tu código.',
       whenNotToUse:
         'El Top 10 no es una lista de verificación completa: OWASP lo describe como un documento de concienciación y recomienda su estándar ASVS cuando necesitas requisitos verificables («How to use the OWASP Top 10 as a standard», 2021). Úsalo para priorizar, no para certificar que tu sistema es seguro.',
       hudPills: [
