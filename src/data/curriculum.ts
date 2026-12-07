@@ -93,7 +93,7 @@ export const COURSE_MODULES: CourseModule[] = [
     number: '06',
     levelId: 3,
     title: 'Arquitectura',
-    shortDesc: 'Monolito, colas, Outbox/CDC, AI System Design (RAG) y FinOps.',
+    shortDesc: 'Monolito modular, microservicios, colas, AI System Design (RAG) y FinOps.',
     color: 'blue',
     recommended4thSem: false,
   },
@@ -111,7 +111,7 @@ export const COURSE_MODULES: CourseModule[] = [
     number: '08',
     levelId: 3,
     title: 'Despliegue',
-    shortDesc: 'Pruebas automatizadas, CI/CD y despliegues sin caídas.',
+    shortDesc: 'Pruebas automatizadas, integración continua y despliegue Blue/Green.',
     color: 'amber',
     recommended4thSem: true,
   },
@@ -126,7 +126,7 @@ export const COURSE_MODULES: CourseModule[] = [
   },
 ]
 
-export const LESSONS: Lesson[] = [
+const LESSONS_IN_FILE_ORDER: Lesson[] = [
   // =========================================================================
   // MÓDULO 01 · FUNDAMENTOS (3 lecciones animadas completas)
   // =========================================================================
@@ -141,6 +141,7 @@ export const LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-cache-stampede'],
     youWillLearn: [
       'Qué papel cumple el DNS (la agenda telefónica de internet)',
       'Cómo llega una petición a tu servidor API y consulta la base de datos',
@@ -480,6 +481,7 @@ export const LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-load-shedding'],
     youWillLearn: [
       'La diferencia entre latencia (velocidad) y throughput (capacidad)',
       'Por qué en ingeniería medimos p95 en vez de solo el promedio',
@@ -879,6 +881,7 @@ export const LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['audit-retry-400'],
     youWillLearn: [
       'Cómo estructurar endpoints REST limpios orientados a recursos',
       'Qué significa que una API sea Stateless (sin estado)',
@@ -1099,6 +1102,7 @@ export const LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-chat-movil'],
     youWillLearn: [
       'Qué problema resuelve GraphQL (over-fetching y under-fetching)',
       'Por qué gRPC es mucho más rápido que REST entre servidores internos',
@@ -1269,6 +1273,7 @@ export const LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-chat-movil'],
     youWillLearn: [
       'Por qué preguntar cada segundo (Short Polling) desperdicia recursos',
       'Cuándo basta con SSE de una sola vía',
@@ -1425,6 +1430,29 @@ export const LESSONS: Lesson[] = [
   ...LEVEL_3_AND_4_LESSONS,
   ...MODERN_2026_LESSONS,
 ]
+
+/**
+ * Recorrido oficial del curso: por módulo (orden de COURSE_MODULES) y, dentro del módulo,
+ * por `orderInModule`. Sin valor explícito, cada lección vale 10, 20, 30... según su orden de
+ * archivo dentro de su módulo, así una lección nueva con `orderInModule: 15` se inserta entre
+ * la 1.ª y la 2.ª sin mover bloques gigantes entre archivos.
+ */
+function buildCourseOrder(lessons: Lesson[]): Lesson[] {
+  const seenPerModule: Record<string, number> = {}
+  const ranked = lessons.map((lesson, fileIdx) => {
+    seenPerModule[lesson.moduleId] = (seenPerModule[lesson.moduleId] ?? 0) + 1
+    return {
+      lesson,
+      fileIdx,
+      moduleIdx: COURSE_MODULES.findIndex((m) => m.id === lesson.moduleId),
+      order: lesson.orderInModule ?? seenPerModule[lesson.moduleId] * 10,
+    }
+  })
+  ranked.sort((a, b) => a.moduleIdx - b.moduleIdx || a.order - b.order || a.fileIdx - b.fileIdx)
+  return ranked.map((r) => r.lesson)
+}
+
+export const LESSONS: Lesson[] = buildCourseOrder(LESSONS_IN_FILE_ORDER)
 
 export function getLessonById(id: string): Lesson {
   return LESSONS.find((l) => l.id === id) ?? LESSONS[0]

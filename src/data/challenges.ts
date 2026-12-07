@@ -17,6 +17,58 @@ export type PracticeLever =
   | 'indexOptimized'
   | 'tokenBudgetEnabled'
 
+/** Etiquetas compartidas de las palancas del simulador (Práctica y misiones de lección). */
+export const LEVER_META: Record<
+  Exclude<PracticeLever, 'qps' | 'replicas' | 'protocol'>,
+  { label: string; desc: string; danger?: boolean }
+> = {
+  cacheEnabled: {
+    label: 'Caché Redis',
+    desc: 'Guarda lecturas/sesiones en RAM (~2 ms)',
+  },
+  nodeFailure: {
+    label: 'Fallo / Caída inyectada',
+    desc: 'Simula nodo o zona caída en vivo',
+    danger: true,
+  },
+  multiAz: {
+    label: 'Arquitectura Multi-AZ',
+    desc: 'Reparte réplicas y BD en varias zonas aisladas',
+  },
+  stampedeProtection: {
+    label: 'Protección Stampede',
+    desc: 'Agrupa misses por clave (coalescing) + TTL escalonado',
+  },
+  readYourWrites: {
+    label: 'Read-Your-Writes',
+    desc: 'Enruta lecturas tras escritura al líder / LSN confirmado',
+  },
+  outboxEnabled: {
+    label: 'Transactional Outbox',
+    desc: 'Guarda pedido + evento en la misma TX SQL + relay CDC',
+  },
+  loadShedding: {
+    label: 'Load Shedding',
+    desc: 'Rechaza tráfico secundario temprano para salvar Pagos',
+  },
+  presignedUploads: {
+    label: 'URL Prefirmada S3/R2',
+    desc: 'Subida directa a Object Storage sin pasar bytes por la API',
+  },
+  dlqEnabled: {
+    label: 'DLQ + Política inteligente',
+    desc: 'Aísla fallos deterministas y no reintenta HTTP 400',
+  },
+  indexOptimized: {
+    label: 'Índice Compuesto B-Tree',
+    desc: '(tenant_id, status) + transacciones cortas MVCC',
+  },
+  tokenBudgetEnabled: {
+    label: 'Cuota Tokens + Caché ACL',
+    desc: 'Presupuesto por organización y caché aislada por tenant',
+  },
+}
+
 export interface PracticeTopology {
   nodes: DiagramNode[]
   edges: DiagramEdge[]

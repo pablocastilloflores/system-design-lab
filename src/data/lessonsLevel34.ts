@@ -15,6 +15,7 @@ export const LEVEL_3_AND_4_LESSONS: Lesson[] = [
     difficulty: 'Intermedio',
     recommended4thSem: false,
     available: true,
+    relatedChallengeIds: ['reto-reintentos-400', 'reto-load-shedding', 'audit-retry-400'],
     youWillLearn: [
       'Cómo frena a un bot el algoritmo Token Bucket (429 Too Many Requests)',
       'Por qué reintentar con Backoff Exponencial evita agravar caídas',
@@ -149,6 +150,7 @@ export const LEVEL_3_AND_4_LESSONS: Lesson[] = [
     difficulty: 'Intermedio',
     recommended4thSem: false,
     available: true,
+    relatedChallengeIds: ['reto-dlq-cola', 'reto-transactional-outbox', 'audit-dual-write'],
     youWillLearn: [
       'Por qué un monolito modular suele vencer a microservicios al inicio',
       'Cómo una Cola de Mensajes responde al usuario en 30 ms y procesa en segundo plano',
@@ -278,6 +280,7 @@ export const LEVEL_3_AND_4_LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['audit-auth-frontend'],
     youWillLearn: [
       'Por qué jamás se guardan contraseñas en texto plano (hash lento + salt)',
       'La diferencia entre Autenticación (quién eres) y Autorización (qué puedes hacer)',
@@ -457,6 +460,7 @@ export const LEVEL_3_AND_4_LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['audit-vacuously-true-test'],
     youWillLearn: [
       'Por qué la verificación automática (lint + tipos + tests) te da confianza real',
       'Cómo funciona un pipeline CI/CD desde git push hasta producción',
@@ -577,6 +581,7 @@ export const LEVEL_3_AND_4_LESSONS: Lesson[] = [
     difficulty: 'Avanzado',
     recommended4thSem: false,
     available: true,
+    relatedChallengeIds: ['reto-cache-stampede'],
     youWillLearn: [
       'La diferencia entre HLD (mapa de servicios) y LLD (tablas, códigos Base62 y contratos)',
       'Por qué un acortador es un sistema extremo de lecturas (100:1)',

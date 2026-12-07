@@ -15,6 +15,7 @@ export const MODERN_2026_LESSONS: Lesson[] = [
     difficulty: 'Intermedio',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-chat-movil'],
     youWillLearn: [
       'Por qué HTTP/2 puede atascar varios flujos sobre TCP cuando se pierde 1 paquete',
       'Cómo QUIC (HTTP/3) separa flujos y sobrevive al cambio de Wi-Fi a 4G',
@@ -150,6 +151,7 @@ export const MODERN_2026_LESSONS: Lesson[] = [
     difficulty: 'Intermedio',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-presigned-uploads'],
     youWillLearn: [
       'Por qué los archivos subidos van a Object Storage (S3/R2) y sus metadatos a PostgreSQL',
       'Cómo funciona el flujo seguro de URL prefirmada (y por qué NO es de un solo uso automático)',
@@ -279,6 +281,7 @@ export const MODERN_2026_LESSONS: Lesson[] = [
     difficulty: 'Intermedio',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-load-shedding'],
     youWillLearn: [
       'Qué hace OpenTelemetry (estándar abierto de telemetría, no una BD) y sus 3 señales estables',
       'Cómo se complementan RED (salud del usuario) y USE (salud del hardware)',
@@ -409,6 +412,7 @@ export const MODERN_2026_LESSONS: Lesson[] = [
     difficulty: 'Avanzado',
     recommended4thSem: false,
     available: true,
+    relatedChallengeIds: ['reto-rag-finops', 'audit-rag-cache-leak'],
     youWillLearn: [
       'Las 3 fases de un RAG serio: Ingesta, Inferencia (híbrida + reranking) y Evaluación continua',
       'La diferencia entre Caché Semántica (aislada por permisos) y Prefix/KV Cache',
@@ -544,6 +548,7 @@ export const MODERN_2026_LESSONS: Lesson[] = [
     difficulty: 'Avanzado',
     recommended4thSem: false,
     available: true,
+    relatedChallengeIds: ['reto-chat-movil'],
     youWillLearn: [
       'Cómo separar pasarelas WebSocket, persistencia durable + outbox y presencia con TTL',
       'Por qué debes distinguir ACK "guardado" de "entregado" y "leído" (LLD)',
@@ -675,6 +680,7 @@ export const MODERN_2026_LESSONS: Lesson[] = [
     difficulty: 'Avanzado',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['audit-asiento-carrera', 'reto-transactional-outbox'],
     youWillLearn: [
       'Por qué añadir más servidores API no resuelve la contención sobre el mismo asiento',
       'Máquina de estados AVAILABLE → HELD → SOLD con UPDATE condicional atómico',
@@ -804,6 +810,7 @@ export const MODERN_2026_LESSONS: Lesson[] = [
     difficulty: 'Avanzado',
     recommended4thSem: false,
     available: true,
+    relatedChallengeIds: ['reto-hot-shard'],
     youWillLearn: [
       'La diferencia entre Fanout-on-Write, Fanout-on-Read y el enfoque Híbrido',
       'Por qué usar paginación por cursor en vez de OFFSET en feeds vivos',
@@ -926,6 +933,7 @@ export const MODERN_2026_LESSONS: Lesson[] = [
     difficulty: 'Avanzado',
     recommended4thSem: false,
     available: true,
+    relatedChallengeIds: ['reto-rag-finops', 'audit-rag-cache-leak'],
     youWillLearn: [
       'Cómo diseñar por separado el pipeline de Ingesta documental y el de Consulta en vivo',
       'Esquema LLD multi-tenant (`tenant_id, doc_id, version, acl`) con 0% fuga en caché',

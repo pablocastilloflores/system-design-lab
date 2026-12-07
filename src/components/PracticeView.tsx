@@ -13,10 +13,12 @@ import {
   Target,
   Trophy,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useAppStore } from '../store/useAppStore'
 import {
   AI_AUDIT_CASES,
   AI_REVIEW_CHECKLIST,
+  LEVER_META,
   PRACTICE_CHALLENGES,
   type PracticeLever,
 } from '../data/challenges'
@@ -27,56 +29,7 @@ const STORAGE_KEY_SIM = 'system-design-practice-solved-v2'
 const STORAGE_KEY_AI = 'system-design-ai-audit-solved-v1'
 const PROTOCOLS: ProtocolType[] = ['REST', 'gRPC', 'GraphQL', 'WebSocket']
 
-const TOGGLE_META: Record<
-  Exclude<PracticeLever, 'qps' | 'replicas' | 'protocol'>,
-  { label: string; desc: string; danger?: boolean }
-> = {
-  cacheEnabled: {
-    label: 'Caché Redis',
-    desc: 'Guarda lecturas/sesiones en RAM (~2 ms)',
-  },
-  nodeFailure: {
-    label: 'Fallo / Caída inyectada',
-    desc: 'Simula nodo o zona caída en vivo',
-    danger: true,
-  },
-  multiAz: {
-    label: 'Arquitectura Multi-AZ',
-    desc: 'Reparte réplicas y BD en varias zonas aisladas',
-  },
-  stampedeProtection: {
-    label: 'Protección Stampede',
-    desc: 'Agrupa misses por clave (coalescing) + TTL escalonado',
-  },
-  readYourWrites: {
-    label: 'Read-Your-Writes',
-    desc: 'Enruta lecturas tras escritura al líder / LSN confirmado',
-  },
-  outboxEnabled: {
-    label: 'Transactional Outbox',
-    desc: 'Guarda pedido + evento en la misma TX SQL + relay CDC',
-  },
-  loadShedding: {
-    label: 'Load Shedding',
-    desc: 'Rechaza tráfico secundario temprano para salvar Pagos',
-  },
-  presignedUploads: {
-    label: 'URL Prefirmada S3/R2',
-    desc: 'Subida directa a Object Storage sin pasar bytes por la API',
-  },
-  dlqEnabled: {
-    label: 'DLQ + Política inteligente',
-    desc: 'Aísla fallos deterministas y no reintenta HTTP 400',
-  },
-  indexOptimized: {
-    label: 'Índice Compuesto B-Tree',
-    desc: '(tenant_id, status) + transacciones cortas MVCC',
-  },
-  tokenBudgetEnabled: {
-    label: 'Cuota Tokens + Caché ACL',
-    desc: 'Presupuesto por organización y caché aislada por tenant',
-  },
-}
+const TOGGLE_META = LEVER_META
 
 function loadSolved(key: string): string[] {
   try {
@@ -95,9 +48,27 @@ function saveSolved(key: string, list: string[]) {
   }
 }
 
+/** Si se llega desde una lección ("Practica esto"), abre directamente ese reto o auditoría. */
+function readInitialFocus(): { mode: 'sim' | 'ai'; simId: string; auditId: string } {
+  const focus = useAppStore.getState().practiceFocusId
+  const isAudit = !!focus && AI_AUDIT_CASES.some((a) => a.id === focus)
+  const isSim = !!focus && PRACTICE_CHALLENGES.some((c) => c.id === focus)
+  return {
+    mode: isAudit ? 'ai' : 'sim',
+    simId: isSim ? focus! : PRACTICE_CHALLENGES[0].id,
+    auditId: isAudit ? focus! : AI_AUDIT_CASES[0].id,
+  }
+}
+
 export function PracticeView() {
-  const [mode, setMode] = useState<'sim' | 'ai'>('sim')
-  const [activeId, setActiveId] = useState(PRACTICE_CHALLENGES[0].id)
+  const [initialFocus] = useState(readInitialFocus)
+  const clearPracticeFocus = useAppStore((s) => s.clearPracticeFocus)
+  useEffect(() => {
+    clearPracticeFocus()
+  }, [clearPracticeFocus])
+
+  const [mode, setMode] = useState<'sim' | 'ai'>(initialFocus.mode)
+  const [activeId, setActiveId] = useState(initialFocus.simId)
   const [solvedSimIds, setSolvedSimIds] = useState<string[]>(() => loadSolved(STORAGE_KEY_SIM))
   const [solvedAiIds, setSolvedAiIds] = useState<string[]>(() => loadSolved(STORAGE_KEY_AI))
 
@@ -110,7 +81,7 @@ export function PracticeView() {
   const [selectedPrediction, setSelectedPrediction] = useState<number | null>(null)
 
   // AI Audit state
-  const [activeAuditId, setActiveAuditId] = useState(AI_AUDIT_CASES[0].id)
+  const [activeAuditId, setActiveAuditId] = useState(initialFocus.auditId)
   const [auditSelection, setAuditSelection] = useState<number | null>(null)
 
   const baselineResult = useMemo(

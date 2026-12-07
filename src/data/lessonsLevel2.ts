@@ -15,6 +15,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-az-sesiones'],
     youWillLearn: [
       'Por qué un solo servidor es un Punto Único de Falla',
       'Cómo reparte peticiones un Balanceador de Carga (Round-Robin)',
@@ -236,6 +237,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-cache-stampede'],
     youWillLearn: [
       'Cómo funciona el patrón Cache-Aside paso a paso (Hit vs. Miss)',
       'Por qué toda clave en caché necesita un TTL (fecha de vencimiento)',
@@ -460,6 +462,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-indice-bloqueos', 'audit-asiento-carrera'],
     youWillLearn: [
       'La analogía del índice de un libro para entender índices B-Tree',
       'Qué garantiza una transacción ACID (todo o nada)',
@@ -669,6 +672,7 @@ export const LEVEL_2_LESSONS: Lesson[] = [
     difficulty: 'Avanzado',
     recommended4thSem: false,
     available: true,
+    relatedChallengeIds: ['reto-replication-lag', 'reto-hot-shard'],
     youWillLearn: [
       'Cómo separan lecturas y escrituras el Líder y sus Réplicas',
       'Qué es el retardo de replicación (Replication Lag)',

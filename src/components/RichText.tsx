@@ -1,6 +1,6 @@
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { useMemo } from 'react'
-import { GLOSSARY, GLOSSARY_KEYS } from '../data/glossary'
+import { GLOSSARY_KEYS, resolveGlossaryEntry } from '../data/glossary'
 
 interface RichTextProps {
   text: string
@@ -21,12 +21,17 @@ export function RichText({ text }: RichTextProps) {
     let lastIndex = 0
     const regex = new RegExp(REGEX.source, 'g')
     let match: RegExpExecArray | null
+    // Solo la primera aparición de cada concepto por bloque lleva tooltip: evita "subrayado por todas partes"
+    const seen = new Set<string>()
 
     while ((match = regex.exec(text)) !== null) {
+      const token = match[0]
+      const canonical = resolveGlossaryEntry(token)?.term ?? token
+      if (seen.has(canonical)) continue
+      seen.add(canonical)
       if (match.index > lastIndex) {
         out.push({ text: text.slice(lastIndex, match.index) })
       }
-      const token = match[0]
       out.push({ text: token, key: token })
       lastIndex = match.index + token.length
     }
@@ -40,10 +45,10 @@ export function RichText({ text }: RichTextProps) {
     <Tooltip.Provider delayDuration={120} skipDelayDuration={260} disableHoverableContent={false}>
       <>
         {parts.map((part, idx) => {
-          if (!part.key || !GLOSSARY[part.key]) {
+          const entry = part.key ? resolveGlossaryEntry(part.key) : undefined
+          if (!entry) {
             return <span key={idx}>{part.text}</span>
           }
-          const entry = GLOSSARY[part.key]
           return (
             <Tooltip.Root key={idx}>
               <Tooltip.Trigger asChild>

@@ -1,6 +1,7 @@
 import * as Slider from '@radix-ui/react-slider'
 import * as Switch from '@radix-ui/react-switch'
 import { Activity, AlertTriangle, CheckCircle2, RotateCcw, Sliders, Zap } from 'lucide-react'
+import { LEVER_META, type PracticeLever } from '../data/challenges'
 import type { ProtocolType, SimParams, SimResult } from '../engine/simulator'
 
 interface WhatIfPanelProps {
@@ -8,11 +9,19 @@ interface WhatIfPanelProps {
   result: SimResult
   onChange: (patch: Partial<SimParams>) => void
   onReset: () => void
+  /** Palancas propias del tema de la lección (Outbox, DLQ, Load Shedding...). */
+  extraLevers?: PracticeLever[]
 }
+
+type ToggleLever = keyof typeof LEVER_META
+const BASE_TOGGLES: ToggleLever[] = ['cacheEnabled', 'nodeFailure']
 
 const PROTOCOLS: ProtocolType[] = ['REST', 'gRPC', 'GraphQL', 'WebSocket']
 
-export function WhatIfPanel({ params, result, onChange, onReset }: WhatIfPanelProps) {
+export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [] }: WhatIfPanelProps) {
+  const topicToggles = extraLevers.filter(
+    (l): l is ToggleLever => l in LEVER_META && !BASE_TOGGLES.includes(l as ToggleLever),
+  )
   const statusColor =
     result.health === 'critical'
       ? 'border-[var(--coral-border)] bg-[var(--coral-soft)] text-[var(--coral)]'
@@ -152,6 +161,33 @@ export function WhatIfPanel({ params, result, onChange, onReset }: WhatIfPanelPr
             </span>
           </label>
         </div>
+
+        {/* Palancas propias del tema de la lección */}
+        {topicToggles.length > 0 && (
+          <div className="space-y-1.5">
+            <div className="text-xs text-[var(--text-secondary)]">Técnicas de esta lección:</div>
+            <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+              {topicToggles.map((lever) => (
+                <label
+                  key={lever}
+                  className="inline-flex items-start gap-2 text-xs text-[var(--text-primary)] cursor-pointer max-w-[260px]"
+                >
+                  <Switch.Root
+                    checked={!!params[lever]}
+                    onCheckedChange={(checked) => onChange({ [lever]: checked } as Partial<SimParams>)}
+                    className="relative mt-0.5 h-5 w-9 shrink-0 rounded-full border border-[var(--border-strong)] bg-[var(--bg-stage)] data-[state=checked]:bg-[var(--olive)] transition-colors cursor-pointer"
+                  >
+                    <Switch.Thumb className="block h-3.5 w-3.5 translate-x-0.5 rounded-full bg-[var(--text-primary)] data-[state=checked]:bg-[#181613] transition-transform data-[state=checked]:translate-x-[18px]" />
+                  </Switch.Root>
+                  <span>
+                    <span className="font-medium">{LEVER_META[lever].label}</span>
+                    <span className="block text-[10px] text-[var(--text-muted)]">{LEVER_META[lever].desc}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Protocol Switcher (never overflows card border at any width) */}
         <div className="space-y-1.5 min-w-0">
