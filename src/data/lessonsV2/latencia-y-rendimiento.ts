@@ -2,12 +2,7 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 01 · Fundamentos — reescritura v2 de `latencia-y-rendimiento`.
- * Fuentes verificadas (dic. 2026):
- * - J. Dean y L. A. Barroso, «The Tail at Scale», Communications of the ACM 56(2), 2013:
- *   servidor con p99 de 1 s; si una petición consulta 100 servidores en paralelo, el 63 % de las peticiones tarda más de 1 s.
- * - J. D. C. Little, «A Proof for the Queuing Formula: L = λW», Operations Research 9(3):383–387, 1961.
- * - L. Kleinrock, «Queueing Systems, Vol. 1: Theory» (1975): cola M/M/1, tiempo medio en el sistema W = S / (1 − ρ).
- * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), cap. 2 (índice de O'Reilly: «Average, Median, and Percentiles»).
+ * Fuentes: ver `references` (visibles para el alumno).
  * Las cifras de CPU/p95 que se citan «en el simulador» salen del modelo didáctico de src/engine/simulator.ts, no de un benchmark.
  */
 const lesson: Lesson = {
@@ -175,7 +170,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Saturación es cuánto trabajo está esperando turno porque el recurso (CPU, disco, conexiones) ya no da abasto. Un servidor no colapsa al 100%: empieza a sufrir antes, porque las peticiones no llegan parejas sino a ráfagas y se forman filas.',
         'La teoría de colas lo cuantifica. En el modelo clásico M/M/1 (Kleinrock, 1975), si atender una petición toma S y el servidor está ocupado una fracción ρ del tiempo, el tiempo promedio dentro del sistema es W = S ÷ (1 − ρ).',
-        'Con S = 10 ms: al 50% de uso, W = 20 ms; al 80%, 50 ms; al 90%, 100 ms; al 99%, 1,000 ms. Pasar de 50% a 90% de uso no duplica la espera: la quintuplica. En el simulador verás lo mismo: con 1 réplica, el p95 casi no cambia hasta ~400 QPS y luego se dispara.',
+        'Con S = 10 ms: al 50% de uso, W = 20 ms; al 80%, 50 ms; al 90%, 100 ms; al 99%, 1,000 ms. Pasar de 50% a 90% de uso no duplica la espera: la quintuplica. En el simulador verás lo mismo: una réplica aguanta ~650 QPS (supuesto didáctico del curso); el p95 casi no cambia hasta ~400 QPS (≈ 60 % de uso) y luego se dispara.',
       ],
       callout: {
         kind: 'warning',
@@ -343,6 +338,11 @@ const lesson: Lesson = {
         { edgeId: 'e3', durationMs: 700, dwellMs: 360, burst: 'ok' },
       ],
     },
+  ],
+  references: [
+    { title: 'The Tail at Scale', publisher: 'Communications of the ACM (J. Dean y L. A. Barroso)', year: 2013, url: 'https://cacm.acm.org/research/the-tail-at-scale/', confidence: 'alta', note: 'Con p99 de 1 s y 100 servidores en paralelo, el 63 % de las peticiones tarda más de 1 s.' },
+    { title: 'A Proof for the Queuing Formula: L = λW', publisher: 'Operations Research (J. D. C. Little)', year: 1961, url: 'https://doi.org/10.1287/opre.9.3.383', confidence: 'alta', note: 'Ley de Little: L = λ × W.' },
+    { title: 'Designing Data-Intensive Applications, 2nd Edition', publisher: 'O\'Reilly (M. Kleppmann y C. Riccomini)', year: 2026, url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/', confidence: 'media', note: 'Cap. 2: por qué mirar percentiles (p50, p95, p99) y no el promedio.' },
   ],
 }
 

@@ -17,9 +17,18 @@ const ext: GlossaryExtension = {
       simple:
         'Pequeña variación aleatoria que se suma a un tiempo (por ejemplo, TTL de 60 s ± 10 %) para que muchas cosas no ocurran exactamente en el mismo instante.',
     },
+    'stale-while-revalidate': {
+      term: 'stale-while-revalidate (servir lo vencido mientras se refresca)',
+      simple:
+        'Directiva de Cache-Control (RFC 5861) que permite servir una copia recién vencida durante unos segundos más mientras la caché pide la versión nueva en segundo plano.',
+    },
   },
   aliases: {
     'invalidación': 'Invalidación',
+    purga: 'Invalidación',
+    Purga: 'Invalidación',
+    purge: 'Invalidación',
+    'Stale-While-Revalidate': 'stale-while-revalidate',
     coalescing: 'Coalescing',
     'request coalescing': 'Coalescing',
     jitter: 'Jitter',

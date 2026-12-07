@@ -2,17 +2,8 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 01 · Fundamentos — reescritura v2 de `calculo-rapido`.
- * Fuentes verificadas (dic. 2026):
- * - J. Dean / P. Norvig, «Latency numbers every programmer should know», versión ~2012 (gist de J. Bonér):
- *   memoria principal 100 ns · leer 1 MB secuencial de memoria 250 µs · lectura aleatoria de 4 KB en SSD 150 µs ·
- *   ida y vuelta en el mismo centro de datos 500 µs · leer 1 MB secuencial de SSD 1 ms · búsqueda en disco 10 ms ·
- *   leer 1 MB secuencial de disco 20 ms · paquete California → Países Bajos → California 150 ms.
- * - Colin Scott, «Latency trends» (2012): los números de Dean son de 2001 (los difundió Norvig) y la versión interactiva por año
- *   son extrapolaciones «aproximadas»; el hardware mejoró, la velocidad de la luz no.
- * - Brendan Gregg, «Systems Performance» (1.ª ed., 2013), tabla de escalas de tiempo: memoria principal ~120 ns,
- *   E/S de disco giratorio 1–10 ms, internet San Francisco → Nueva York ~40 ms.
- * - Jeff Dean, charla «Designs, Lessons and Advice from Building Large Distributed Systems» (LADIS 2009): cálculos «back-of-the-envelope».
- * Todo lo demás (DAU, peticiones por usuario, factor de pico, proporción lectura/escritura, tamaños) son SUPUESTOS marcados como tales.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * DAU, peticiones por usuario, factor de pico, proporción lectura/escritura y tamaños son SUPUESTOS marcados como tales.
  */
 const lesson: Lesson = {
   id: 'calculo-rapido',
@@ -313,6 +304,12 @@ const lesson: Lesson = {
       edges: [{ id: 'e1', from: 'client', to: 'api', type: 'response', label: 'Diseño racional' }],
       sequence: [{ edgeId: 'e1', durationMs: 950, dwellMs: 420, burst: 'ok' }],
     },
+  ],
+  references: [
+    { title: 'Latency Numbers Every Programmer Should Know', publisher: 'J. Dean y P. Norvig (gist de J. Bonér)', year: 2012, url: 'https://gist.github.com/jboner/2841832', confidence: 'media', note: 'Tabla de latencias usada en las estimaciones (versión ~2012, valores de 2001).' },
+    { title: 'Numbers Every Programmer Should Know By Year', publisher: 'Colin Scott', year: 2012, url: 'https://colin-scott.github.io/personal_website/research/interactive_latency.html', confidence: 'media', note: 'Los valores por año son extrapolaciones aproximadas del hardware.' },
+    { title: 'Systems Performance: Enterprise and the Cloud', publisher: 'Prentice Hall (B. Gregg)', year: 2013, url: 'https://www.brendangregg.com/sysperfbook.html', confidence: 'media', note: 'Segunda tabla de escalas de tiempo: RAM ~120 ns, disco 1–10 ms.' },
+    { title: 'Designs, Lessons and Advice from Building Large Distributed Systems', publisher: 'J. Dean (Google), LADIS 2009', year: 2009, url: 'https://www.cs.cornell.edu/projects/ladis2009/talks/dean-keynote-ladis2009.pdf', confidence: 'media', note: 'Cálculos «back-of-the-envelope» como herramienta de diseño.' },
   ],
 }
 

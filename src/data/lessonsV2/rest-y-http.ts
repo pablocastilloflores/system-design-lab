@@ -4,22 +4,7 @@ import type { Lesson } from '../types'
  * Módulo 02 · Comunicación — reescritura v2 de `rest-y-http` (primera lección del módulo, orden 10).
  * Solo se apoya en el módulo 01 (cómo viaja una petición, latencia, QPS). Versionado, deprecación,
  * paginación y API Gateway los enseña `api-gateway-versionado` (orden 35): aquí solo se anuncian.
- * Fuentes verificadas (dic. 2026):
- * - Roy T. Fielding, «Architectural Styles and the Design of Network-based Software Architectures», tesis doctoral, 2000,
- *   cap. 5: interfaz uniforme; 5.1.3 Stateless (visibilidad, fiabilidad, escalabilidad; desventaja: datos repetidos
- *   en cada petición); 5.1.4 Cache (las respuestas deben marcarse como cacheables o no).
- * - RFC 9110, «HTTP Semantics» (junio 2022): 9.2.1 métodos seguros, 9.2.2 métodos idempotentes (seguros + PUT + DELETE),
- *   sección 15 códigos de estado (201, 204, 304, 400, 401, 403, 404, 409, 422 Unprocessable Content, 500, 503),
- *   8.8.3 ETag y 13.1.2 If-None-Match. MDN «Idempotent», «Safe (HTTP Methods)» y «304 Not Modified».
- * - RFC 6585 (2012): 429 Too Many Requests.
- * - RFC 9111, «HTTP Caching» (junio 2022) y MDN «Cache-Control»: max-age, no-cache (guardar pero validar antes de
- *   reutilizar), no-store (no guardar), private (solo cachés privadas).
- * - Stripe Docs, «Idempotent requests»: todos los POST aceptan Idempotency-Key; se sugiere UUID v4; las claves pueden
- *   borrarse cuando tienen al menos 24 horas; compara parámetros y da error si la clave se reutiliza con otros.
- * - IETF draft-ietf-httpapi-idempotency-key-header-09 (21 nov. 2026, aún Internet-Draft, no RFC): 400 si falta la clave,
- *   409 si el original sigue en proceso, 422 si se reutiliza la clave con otro cuerpo.
- * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), cap. 5 «Encoding and Evolution» (índice de O'Reilly):
- *   JSON y variantes binarias, «Dataflow Through Services: REST and RPC».
+ * Fuentes: ver `references` (visibles para el alumno).
  */
 const lesson: Lesson = {
   id: 'rest-y-http',
@@ -309,7 +294,7 @@ const lesson: Lesson = {
       callout: {
         kind: 'warning',
         title: 'Guarda la clave y el cobro juntos',
-        text: 'Registra la clave y el resultado del cobro en la misma transacción de la base de datos. Si los guardas en pasos separados, una caída entre ambos vuelve a abrir la puerta al doble cobro (lo verás a fondo en el módulo 06).',
+        text: 'Registra la clave y el resultado del cobro en la misma transacción de la base de datos. Si los guardas en pasos separados, una caída entre ambos vuelve a abrir la puerta al doble cobro (lo verás a fondo en el módulo 07).',
       },
       hudPills: [
         { label: 'Reintento', value: 'Misma clave → mismo recibo', tone: 'olive' },
@@ -547,6 +532,14 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 840, dwellMs: 420, burst: 'ok' },
       ],
     },
+  ],
+  references: [
+    { title: 'Architectural Styles and the Design of Network-based Software Architectures, ch. 5: REST', publisher: 'University of California, Irvine (R. T. Fielding)', year: 2000, url: 'https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm', confidence: 'alta', note: 'Restricciones de REST: interfaz uniforme, sin estado (5.1.3) y caché (5.1.4).' },
+    { title: 'RFC 9110: HTTP Semantics', publisher: 'IETF', year: 2022, url: 'https://www.rfc-editor.org/rfc/rfc9110', confidence: 'alta', note: 'Métodos seguros e idempotentes, códigos de estado, ETag e If-None-Match.' },
+    { title: 'RFC 9111: HTTP Caching', publisher: 'IETF', year: 2022, url: 'https://www.rfc-editor.org/rfc/rfc9111', confidence: 'alta', note: 'Cache-Control: max-age, no-cache, no-store y private.' },
+    { title: 'RFC 6585: Additional HTTP Status Codes', publisher: 'IETF', year: 2012, url: 'https://www.rfc-editor.org/rfc/rfc6585', confidence: 'alta', note: 'Código 429 Too Many Requests.' },
+    { title: 'Idempotent requests', publisher: 'Stripe Docs', year: 2026, url: 'https://docs.stripe.com/api/idempotent_requests', confidence: 'alta', note: 'Idempotency-Key en POST, UUID v4 y claves que se pueden borrar tras 24 h.' },
+    { title: 'The Idempotency-Key HTTP Header Field (draft-09)', publisher: 'IETF HTTPAPI WG', year: 2026, url: 'https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/', confidence: 'media', note: 'Borrador, aún no RFC: respuestas 400, 409 y 422 según el uso de la clave.' },
   ],
 }
 

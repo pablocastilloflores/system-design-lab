@@ -75,6 +75,8 @@ const ext: GlossaryExtension = {
     probe: 'Probe',
     probes: 'Probe',
     Probes: 'Probe',
+    Liveness: 'Probe',
+    liveness: 'Probe',
     'rolling update': 'Rolling update',
     'Horizontal Pod Autoscaler': 'HPA',
     namespace: 'Namespace',

@@ -3,39 +3,9 @@ import type { Lesson } from '../types'
 /**
  * Módulo 08 · Despliegue — lección NUEVA (orden 40, después de `iac-gitops-serverless` y antes del módulo 09):
  * costo y energía como requisitos no funcionales del diseño.
- * Fuentes verificadas (dic. 2026):
- * - IEA, «Energy and AI» (2025), cap. «Energy demand from AI»: centros de datos ≈ 415 TWh en 2024 (≈ 1.5 % de la
- *   electricidad mundial); escenario base ≈ 945 TWh en 2030 («just under 3 %»).
- * - FinOps Foundation, FinOps Framework, capacidad «Unit Economics»: métricas por transacción, por cliente, por tenant
- *   y de eficiencia (costo por GB guardado, por vCPU). FinOps ya se definió en `ai-system-design-rag-finops`.
- * - Barroso y Hölzle, «The Case for Energy-Proportional Computing», IEEE Computer 40 (2007): los servidores pasan la
- *   mayor parte del tiempo entre 10 % y 50 % de uso y uno eficiente consumía cerca de la mitad de su potencia máxima
- *   casi sin trabajar (hardware de 2007: se cita como principio, no como cifra actual).
- * - AWS, «Best practices for Amazon EC2 Spot»: ahorro de hasta 90 % frente a On-Demand, aviso de interrupción de dos
- *   minutos; recomendadas para cargas sin estado, tolerantes a fallos y flexibles; no para cargas con estado,
- *   inflexibles o muy acopladas. Google Cloud docs: «Spot VMs are the latest version of preemptible VMs».
- * - ISO/IEC 30134-2:2016 «Power usage effectiveness (PUE)» (IEC Webstore; retirada el 16 ene 2026 y reemplazada por la
- *   edición 2026).
- * - Google, datacenters.google/efficiency: PUE promedio anual de la flota 1.09 en 2025; cita 1.54 como promedio de los
- *   encuestados en el Uptime Institute Global Data Center Survey 2025 (Uptime confirma que el PUE promedio casi no
- *   cambia por sexto año consecutivo).
- * - Google, «Our data centers now work harder when the sun shines and wind blows» (22 abr 2020): desplazamiento
- *   temporal con pronósticos de Electricity Maps, «without additional computer hardware and without impacting the
- *   performance». Google, «We now do more computing where there's cleaner energy» (18 may 2021): desplazamiento entre
- *   centros de datos, respetando límites legales como las leyes de privacidad.
- * - Google Cloud Well-Architected Framework, pilar de sostenibilidad, «Use regions that consume low-carbon energy»:
- *   CFE % horario, time-shifting para entrenamiento e inferencia por lotes; residencia de datos, latencia, costo y
- *   disponibilidad pueden pesar más que el carbono.
- * - Green Software Foundation, especificación SCI (SPEC.md): SCI = ((E × I) + M) por R; I en gCO2eq/kWh; «SCI is a
- *   rate»; «an SCI score cannot be reduced through carbon offsets». Norma ISO/IEC 21031:2024, publicada el 21 mar 2024
- *   (Standards Council of Canada); anuncio de la GSF del 25 abr 2024.
- * - AWS What's New (2 dic 2021): pilar de sostenibilidad en Well-Architected; el marco tiene seis pilares. AWS,
- *   «The shared responsibility model» (sostenibilidad «de» la nube vs. «en» la nube).
- * - Microsoft Learn, «Sustainable workloads on Azure» (actualizado 26 jun 2026): la sostenibilidad no es un pilar
- *   separado, se mapea a los cinco pilares. InfoQ (22 oct 2022): guía presentada en Ignite 2022, con la Green Software
- *   Foundation.
- * - AWS What's New (24 jun 2025): el Customer Carbon Footprint Tool añade emisiones por método basado en ubicación,
- *   además del basado en mercado.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * También consultadas: FinOps Framework («Unit Economics»), ISO/IEC 30134-2 (PUE), Google (blogs de 2020 y 2021 sobre
+ * desplazamiento de carga), Google Cloud y AWS Well-Architected (sostenibilidad), Microsoft Learn (26 jun 2026).
  * Supuestos didácticos (no son datos reales): la app de reservas de canchas, +10 % de usuarios y +40 % de factura,
  * 9,000 USD/mes y 3 millones de reservas, la política de 30/365 días, el trabajo de 40 kWh y las redes de 500 y
  * 100 gCO2eq/kWh. En la mini-misión, el costo mensual es la estimación pedagógica del simulador.
@@ -585,6 +555,48 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 600, dwellMs: 140 },
         { edgeId: 'e3', durationMs: 650, dwellMs: 300, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'Energy and AI: Energy demand from AI',
+      publisher: 'International Energy Agency',
+      year: 2025,
+      url: 'https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai',
+      confidence: 'alta',
+      note: 'Consumo de centros de datos en 2024 y 2030.',
+    },
+    {
+      title: 'The Case for Energy-Proportional Computing',
+      publisher: 'L. A. Barroso y U. Hölzle, IEEE Computer',
+      year: 2007,
+      url: 'https://research.google/pubs/the-case-for-energy-proportional-computing/',
+      confidence: 'alta',
+      note: 'Servidores poco usados gastan casi media potencia.',
+    },
+    {
+      title: 'Best practices for Amazon EC2 Spot',
+      publisher: 'Amazon Web Services',
+      year: 2026,
+      url: 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-best-practices.html',
+      confidence: 'alta',
+      note: 'Ahorro de Spot y aviso de dos minutos.',
+    },
+    {
+      title: 'Efficiency',
+      publisher: 'Google Data Centers',
+      year: 2026,
+      url: 'https://www.datacenters.google/efficiency',
+      confidence: 'media',
+      note: 'PUE de la flota de Google frente al promedio.',
+    },
+    {
+      title: 'Software Carbon Intensity (SCI) Specification',
+      publisher: 'Green Software Foundation',
+      year: 2024,
+      url: 'https://greensoftware.foundation/standards/sci/',
+      confidence: 'alta',
+      note: 'Fórmula SCI (ISO/IEC 21031:2024).',
     },
   ],
 }

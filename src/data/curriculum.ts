@@ -27,7 +27,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
     subtitle:
       'Protege tu sistema contra picos de tráfico, fallos en cascada, caídas de región, ataques de autenticación y despliegues riesgosos, y coordina varios servicios sin perder datos.',
     recommendedNote: 'Enfócate en Seguridad y CI/CD primero',
-    moduleIds: ['05-fiabilidad', '06-arquitectura', '07-seguridad', '08-despliegue'],
+    moduleIds: ['05-fiabilidad', '07-seguridad', '06-arquitectura', '08-despliegue'],
   },
   {
     id: 4,
@@ -35,7 +35,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
     title: 'HLD, LLD y 8 Casos Reales',
     subtitle:
       'Combina todas las piezas para diseñar desde cero: Acortador de URLs, Chat en tiempo real, Reservas (2 compradores, 1 asiento), News Feed, Asistente RAG, Notificaciones, Pagos con Ledger y Búsqueda por proximidad.',
-    recommendedNote: 'Para cuando domines Niveles 1 y 2',
+    recommendedNote: 'Para cuando domines los Niveles 1 a 3',
     moduleIds: ['09-sistemas-completos'],
   },
 ]
@@ -86,23 +86,25 @@ export const COURSE_MODULES: CourseModule[] = [
     color: 'coral',
     recommended4thSem: false,
   },
-  {
-    id: '06-arquitectura',
-    number: '06',
-    levelId: 3,
-    title: 'Arquitectura',
-    shortDesc: 'Monolito modular, colas, Outbox/CDC, Sagas, streaming con Kafka y OLAP, RAG, FinOps y agentes de IA con MCP y el Reglamento de IA de la UE.',
-    color: 'blue',
-    recommended4thSem: false,
-  },
+  // Seguridad va antes que Arquitectura: RAG y agentes usan OAuth, RBAC y menor privilegio.
+  // Los ids conservan su prefijo histórico; el número visible es el de `number`.
   {
     id: '07-seguridad',
-    number: '07',
+    number: '06',
     levelId: 3,
     title: 'Seguridad',
     shortDesc: 'Argon2id, OAuth/OIDC + PKCE, RBAC/ABAC, mTLS, OWASP Top 10:2025, SBOM/SLSA y post-cuántica.',
     color: 'olive',
     recommended4thSem: true,
+  },
+  {
+    id: '06-arquitectura',
+    number: '07',
+    levelId: 3,
+    title: 'Arquitectura',
+    shortDesc: 'Monolito modular, colas, Outbox/CDC, Sagas, streaming con Kafka y OLAP, RAG, FinOps y agentes de IA con MCP y el Reglamento de IA de la UE.',
+    color: 'blue',
+    recommended4thSem: false,
   },
   {
     id: '08-despliegue',

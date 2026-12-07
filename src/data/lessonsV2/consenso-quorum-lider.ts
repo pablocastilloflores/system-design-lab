@@ -3,22 +3,7 @@ import type { Lesson } from '../types'
 /**
  * Módulo 04 · Almacenamiento — lección NUEVA: consenso, quórum y elección de líder.
  * Se ubica justo después de `replicacion-sharding-cap` (orden 20) y antes de `objetos-busqueda-media` (orden 30).
- * Fuentes verificadas (dic. 2026):
- * - Diego Ongaro y John Ousterhout, «In Search of an Understandable Consensus Algorithm», USENIX ATC 2014:
- *   términos como reloj lógico, a lo sumo un líder por término, timeout de elección aleatorio (150–300 ms recomendado),
- *   commit al replicar en la mayoría, «Paxos is exceptionally difficult to understand», estudio con 43 estudiantes
- *   de Stanford y Berkeley (33 de 43 rindieron mejor en Raft).
- * - Documentación de etcd, FAQ (v3.3): tabla tamaño/mayoría/tolerancia (3 → 1 fallo, 5 → 2), número impar, máximo ~7.
- * - Kubernetes docs, «Operating etcd clusters for Kubernetes»: etcd guarda todos los datos del clúster.
- * - Apache Kafka, anuncio de la versión 4.0.0 (18-mar-2025): primera versión mayor sin ZooKeeper, KRaft por defecto.
- * - GitHub, «October 21 post-incident analysis» (2018): 43 s sin conectividad, Orchestrator promovió primarios en la
- *   costa oeste, escrituras no replicadas en ambos lados, 24 h 11 min de degradación.
- * - Martin Kleppmann, «How to do distributed locking» (2016): pausas de GC, leases, fencing tokens 33/34.
- * - Martin Kleppmann, «Designing Data-Intensive Applications» (2017): cap. 5 (quórum w + r > n, límites),
- *   cap. 8 (red asíncrona, relojes poco fiables, pausas de proceso) y cap. 9 (consenso, FLP). En la 2.ª ed.
- *   (Kleppmann y Riccomini, O'Reilly, 2026; índice de O'Reilly) esos temas están en el cap. 6 (replicación sin líder),
- *   cap. 9 (relojes poco fiables, pausas de proceso, locks distribuidos y leases) y cap. 10 (consenso).
- * - Fischer, Lynch y Paterson, «Impossibility of Distributed Consensus with One Faulty Process», JACM (1985).
+ * Fuentes: ver `references` (visibles para el alumno).
  */
 const lesson: Lesson = {
   id: 'consenso-quorum-lider',
@@ -380,7 +365,7 @@ const lesson: Lesson = {
       title: 'Dónde usas consenso sin saberlo y cuándo NO necesitas el tuyo',
       paragraphs: [
         'etcd es un almacén clave-valor que replica sus datos con Raft. Kubernetes guarda en él todo el estado del clúster: cada vez que aplicas un manifiesto, esa escritura pasa por un quórum de etcd. Por eso un clúster de producción se monta con 3 o 5 miembros de etcd, nunca con 2.',
-        'ZooKeeper es el veterano: un servicio de coordinación (candados, elección de líder, configuración) que usa su propio protocolo de consenso, ZAB. Durante años, el broker de eventos que estudiarás en el módulo 06 dependió de él; desde su versión 4.0 (marzo de 2025) ya no lo necesita y usa KRaft, su propio quórum basado en Raft.',
+        'ZooKeeper es el veterano: un servicio de coordinación (candados, elección de líder, configuración) que usa su propio protocolo de consenso, ZAB. Durante años, el broker de eventos que estudiarás en el módulo 07 dependió de él; desde su versión 4.0 (marzo de 2025) ya no lo necesita y usa KRaft, su propio quórum basado en Raft.',
         'Herramientas como Patroni hacen lo mismo con PostgreSQL: usan etcd, Consul o ZooKeeper para decidir quién es el primario, en vez de que cada servidor se autopromueva por su cuenta. Es exactamente la pieza que faltaba en el failover ingenuo del paso 1.',
       ],
       whenNotToUse:
@@ -481,6 +466,14 @@ const lesson: Lesson = {
         { edgeId: 'e3', durationMs: 620, dwellMs: 300, burst: 'ok', parallelWithPrev: true },
       ],
     },
+  ],
+  references: [
+    { title: 'In Search of an Understandable Consensus Algorithm', publisher: 'USENIX ATC (D. Ongaro y J. Ousterhout)', year: 2014, url: 'https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro', confidence: 'alta', note: 'Raft: términos, elección con timeout aleatorio y commit por mayoría.' },
+    { title: 'etcd FAQ (v3.3)', publisher: 'etcd Docs', year: 2018, url: 'https://etcd.io/docs/v3.3/faq/', confidence: 'alta', note: 'Tamaño del clúster, mayoría y fallos tolerados (3 → 1, 5 → 2).' },
+    { title: 'Apache Kafka 4.0.0 Release Announcement', publisher: 'Apache Software Foundation', year: 2025, url: 'https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/', confidence: 'alta', note: 'Primera versión mayor sin ZooKeeper: KRaft por defecto.' },
+    { title: 'October 21 post-incident analysis', publisher: 'GitHub Blog', year: 2018, url: 'https://github.blog/news-insights/company-news/oct21-post-incident-analysis/', confidence: 'media', note: '43 s sin red, primarios promovidos en otra costa y 24 h de degradación.' },
+    { title: 'How to do distributed locking', publisher: 'M. Kleppmann', year: 2016, url: 'https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html', confidence: 'media', note: 'Pausas de GC, leases y fencing tokens.' },
+    { title: 'Impossibility of Distributed Consensus with One Faulty Process', publisher: 'Journal of the ACM (M. Fischer, N. Lynch y M. Paterson)', year: 1985, url: 'https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf', confidence: 'alta', note: 'Resultado FLP: en una red asíncrona, si un proceso puede caer, no hay acuerdo garantizado.' },
   ],
 }
 

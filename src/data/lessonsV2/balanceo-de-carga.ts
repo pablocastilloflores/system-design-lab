@@ -3,14 +3,8 @@ import type { Lesson } from '../types'
 /**
  * Módulo 03 · Escalado — reescritura v2 de «Balanceo de Carga y Servicios sin Estado».
  * Primera lección del Nivel 2: solo se apoya en módulos 01–02 (latencia, p95, QPS, REST, Stateless, SPOF, JWT).
- * Fuentes verificadas (dic. 2026):
- * - AWS Elastic Load Balancing, «How Elastic Load Balancing works»: ALB usa round robin por defecto; NLB elige destino
- *   con un hash de flujo (protocolo, IP y puerto de origen y destino); el ALB exige al menos dos AZ.
- * - AWS, «Health checks for Application Load Balancer target groups»: intervalo 30 s, timeout 5 s, 5 éxitos para
- *   volver a sano y 2 fallos para salir; si todos los destinos están enfermos, el ALB reparte entre todos igual.
- * - AWS Whitepaper «AWS Fault Isolation Boundaries», Availability Zones: «uno o más centros de datos con energía,
- *   red y conectividad independientes y redundantes», separadas hasta ~100 km y con latencia de un dígito de ms.
- * - Cálculos propios (aritmética): disponibilidad de 1 y 2 servidores independientes; claves que cambian de servidor
+ * Fuentes: ver `references` (visibles para el alumno).
+ * Cálculos propios (aritmética): disponibilidad de 1 y 2 servidores independientes; claves que cambian de servidor
  *   con hash módulo N al pasar de 3 a 4 servidores (75 %).
  */
 const lesson: Lesson = {
@@ -435,6 +429,11 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 750, dwellMs: 380, burst: 'ok' },
       ],
     },
+  ],
+  references: [
+    { title: 'How Elastic Load Balancing works', publisher: 'AWS Documentation', year: 2026, url: 'https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html', confidence: 'alta', note: 'ALB reparte con round robin; NLB usa hash de flujo; ALB exige al menos dos AZ.' },
+    { title: 'Health checks for Application Load Balancer target groups', publisher: 'AWS Documentation', year: 2026, url: 'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html', confidence: 'alta', note: 'Valores por defecto de los health checks y qué pasa si todos fallan.' },
+    { title: 'Availability Zones (AWS Fault Isolation Boundaries)', publisher: 'AWS Whitepapers', year: 2026, url: 'https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html', confidence: 'alta', note: 'Qué es una zona de disponibilidad, distancia y latencia entre zonas.' },
   ],
 }
 

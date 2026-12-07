@@ -5,35 +5,7 @@ import type { Lesson } from '../types'
  * Siete pasos de documento de diseño: requisitos, estimación, API, modelo de datos, HLD, LLD a fondo, fallos y 10×.
  * Construye sobre `rate-limiting-retries`, `monolito-microservicios-colas`, `outbox-cdc-idempotencia` y
  * `caso-chat-tiempo-real` (que delega el aviso offline a un worker de notificaciones): no los repite, los aplica.
- * Fuentes verificadas (dic. 2026):
- * - Apple Developer, «Sending notification requests to APNs» (2026): HTTP/2 + TLS 1.2 contra api.push.apple.com;
- *   payload máx. 4 KB (4096 bytes), 5 KB para VoIP; apns-priority 10 = inmediato, 5 = según energía del dispositivo,
- *   1 = prioriza la energía; apns-collapse-id ≤ 64 bytes «para fusionar varias solicitudes en un solo aviso»;
- *   apns-expiration (0 = un solo intento, sin guardar); APNs es «best-effort», puede reordenar, agrupar, limitar o no
- *   entregar; «Don't make assumptions about device token size».
- * - Apple Developer, «Handling notification responses from APNs» (2026): 410 = el token ya no está activo para el
- *   topic (Unregistered / ExpiredToken), con `timestamp` (ms) de cuándo dejó de serlo; 429 TooManyRequests al mismo
- *   token; los 5xx se pueden reintentar pasados 15 minutos; no reintentar BadDeviceToken, DeviceTokenNotForTopic,
- *   Forbidden, ExpiredToken, Unregistered ni PayloadTooLarge.
- * - Apple Developer Forums, respuesta de Apple (WWDR) en «What should your server do when APNs returns a 410…» (2025):
- *   410 es final; borrar el token, sin interpretarlo necesariamente como «desinstaló la app».
- * - Apple Developer, «Generating a remote notification» (2026): no poner datos sensibles en el payload sin cifrar;
- *   `interruption-level` passive / active / time-sensitive / critical; `thread-id` para agrupar.
- * - Firebase, «FCM Error Codes» (2026): UNREGISTERED (404) → borrar el token; INVALID_ARGUMENT (400) incluye payload
- *   > 4096 bytes; QUOTA_EXCEEDED (429) → backoff exponencial con espera inicial mínima de 1 minuto; UNAVAILABLE (503)
- *   e INTERNAL (500) → reintentar con backoff, respetar Retry-After y añadir jitter.
- * - Firebase, «FCM Throttling and Quotas» (2026): 600k mensajes/min por proyecto por defecto; en Android, 240 mensajes
- *   por minuto y 5,000 por hora a un mismo dispositivo; mensajes colapsables con ráfaga de 20 por app y dispositivo.
- * - Firebase, «Best practices for FCM registration management» (2026): guardar cada token con su marca de tiempo;
- *   registro «stale» tras un mes sin conectarse (umbral por defecto); en Android vence tras 270 días inactivo;
- *   borrar ante INVALID_ARGUMENT solo si el payload es válido.
- * - Firebase, «Migrate from legacy FCM APIs to HTTP v1» (2026): APIs heredadas obsoletas el 20/06/2023 y apagado a
- *   partir del 22/07/2024; HTTP v1 = POST /v1/projects/{id}/messages:send con token OAuth 2.0 de vida corta.
- * - Twilio Docs, «What is the SMS character limit?» (2026): 160 caracteres GSM-7 (153 por segmento si se parte),
- *   70 en UCS-2 (67 por segmento); un emoji o cualquier carácter fuera de GSM-7 fuerza UCS-2; se cobra por segmento.
- * - Google Workspace Admin Help, «Email sender guidelines» (vigente desde el 1/02/2024): >5,000 correos/día a Gmail
- *   exigen SPF, DKIM y DMARC, baja con un clic (RFC 8058) en marketing y tasa de spam < 0.30%; recomienda IPs y
- *   remitentes distintos para avisos de cuenta y para promociones.
+ * Fuentes: ver `references` (visibles para el alumno).
  * SUPUESTOS didácticos (no mediciones): 50 M de cuentas, 10 M de usuarios activos/día, 1.5 dispositivos por persona,
  * 2 transaccionales por usuario activo/día, campaña de 20 M en 1 h, ~300 bytes por fila de entrega, 0.01 USD por
  * segmento SMS, 1 M de SMS/día, código 2FA válido 5 min, límites de marketing (3/día, 1/h), lapso de agregación de 15 min.
@@ -529,6 +501,56 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 620, dwellMs: 200, burst: 'fail' },
         { edgeId: 'e3', durationMs: 650, dwellMs: 320, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'Sending notification requests to APNs',
+      publisher: 'Apple Developer',
+      year: 2026,
+      url: 'https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns',
+      confidence: 'alta',
+      note: 'Payload máx. 4 KB, prioridades, collapse-id y entrega best-effort.',
+    },
+    {
+      title: 'Handling notification responses from APNs',
+      publisher: 'Apple Developer',
+      year: 2026,
+      url: 'https://developer.apple.com/documentation/usernotifications/handling-notification-responses-from-apns',
+      confidence: 'alta',
+      note: '410 = token inactivo; qué errores no reintentar.',
+    },
+    {
+      title: 'FCM Error Codes',
+      publisher: 'Firebase (Google)',
+      year: 2026,
+      url: 'https://firebase.google.com/docs/cloud-messaging/error-codes',
+      confidence: 'alta',
+      note: 'UNREGISTERED, QUOTA_EXCEEDED y backoff con jitter.',
+    },
+    {
+      title: 'FCM Throttling and Quotas',
+      publisher: 'Firebase (Google)',
+      year: 2026,
+      url: 'https://firebase.google.com/docs/cloud-messaging/throttling-and-quotas',
+      confidence: 'alta',
+      note: '600k mensajes/min por proyecto y límites por dispositivo.',
+    },
+    {
+      title: 'How long can a message be?',
+      publisher: 'Twilio',
+      year: 2026,
+      url: 'https://www.twilio.com/docs/glossary/what-sms-character-limit',
+      confidence: 'alta',
+      note: '160 caracteres GSM-7, 70 en UCS-2 y cobro por segmento.',
+    },
+    {
+      title: 'Email sender guidelines',
+      publisher: 'Google Workspace Admin Help',
+      year: 2024,
+      url: 'https://support.google.com/a/answer/81126',
+      confidence: 'alta',
+      note: 'Más de 5,000 correos/día: SPF, DKIM, DMARC y baja con un clic.',
     },
   ],
 }

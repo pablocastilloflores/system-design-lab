@@ -22,6 +22,11 @@ const ext: GlossaryExtension = {
       simple:
         'Cada uno de los muchos puntos que ocupa un mismo servidor en el anillo de consistent hashing. Reparten la carga más parejo y, si un servidor cae, su parte se reparte entre muchos.',
     },
+    LSN: {
+      term: 'LSN (Log Sequence Number)',
+      simple:
+        'Posición en el registro WAL de PostgreSQL: un número que solo crece con cada cambio. Comparar el LSN del líder con el de una réplica dice si esa réplica ya aplicó una escritura.',
+    },
     PACELC: {
       term: 'PACELC',
       simple:
@@ -43,6 +48,7 @@ const ext: GlossaryExtension = {
     vnodes: 'Nodo virtual',
     linealizabilidad: 'Linearizability',
     'consistent hashing': 'Consistent Hashing',
+    'Log Sequence Number': 'LSN',
   },
 }
 

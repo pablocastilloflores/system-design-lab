@@ -33,6 +33,8 @@ const ext: GlossaryExtension = {
     'Backend for Frontend': 'BFF',
     'Backends for Frontends': 'BFF',
     'Backends For Frontends': 'BFF',
+    'Single Point of Failure': 'SPOF',
+    'punto único de falla': 'SPOF',
   },
 }
 

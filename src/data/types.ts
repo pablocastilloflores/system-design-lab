@@ -124,6 +124,29 @@ export interface LessonMission {
   solutionHintPatch?: Partial<SimParams>
 }
 
+/** Nivel de confianza de una fuente (regla 2 de contexto.md: fuente, año y confianza). */
+export type ReferenceConfidence = 'alta' | 'media' | 'baja'
+
+/** Fuente citada por una lección; se muestra al alumno en la sección «Fuentes». */
+export interface LessonReference {
+  /** Título del documento, capítulo o página. */
+  title: string
+  /** Autor, organización o editorial (p. ej. «PostgreSQL Global Development Group», «O'Reilly»). */
+  publisher: string
+  /** Año de publicación o de la versión citada. */
+  year: number
+  /** Enlace https clicable y verificado. */
+  url: string
+  /**
+   * alta: documentación oficial, estándar, RFC o artículo revisado por pares.
+   * media: blog técnico de un proveedor, libro o informe de la industria.
+   * baja: dato anecdótico, encuesta pequeña o cifra difícil de reproducir.
+   */
+  confidence: ReferenceConfidence
+  /** Qué respalda la fuente en la lección (una frase corta). */
+  note?: string
+}
+
 /** Plantilla pedagógica: 'v2' activa las reglas estrictas de profundidad en integrity.test.ts. */
 export type LessonTemplate = 'v1' | 'v2'
 
@@ -151,6 +174,8 @@ export interface Lesson {
   defaultSim: Partial<SimParams>
   mission?: LessonMission
   steps: LessonStep[]
+  /** Fuentes verificadas de la lección (≥ 2 enlaces https; lo exige curriculumDepth.test.ts). */
+  references?: LessonReference[]
 }
 
 export interface CourseModule {

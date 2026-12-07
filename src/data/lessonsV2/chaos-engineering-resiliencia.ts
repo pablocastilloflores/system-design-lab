@@ -3,36 +3,9 @@ import type { Lesson } from '../types'
 /**
  * Módulo 05 · Fiabilidad — lección NUEVA: chaos engineering y resiliencia.
  * Se ubica después de `observabilidad-opentelemetry` (orden 20) y cierra el módulo antes de 06-arquitectura.
- * Fuentes verificadas (dic. 2026):
- * - principlesofchaos.org, «Principles of Chaos Engineering» (última revisión: marzo de 2019): definición; cuatro pasos
- *   (definir estado estable como salida medible, hipótesis en grupo de control y experimental, variables del mundo real
- *   como servidores que se caen o conexiones cortadas, intentar refutar la hipótesis); principios avanzados (hipótesis
- *   sobre la salida medible y no atributos internos; variar eventos reales priorizando por impacto o frecuencia;
- *   experimentar en producción; automatizar y correr de forma continua; minimizar el radio de impacto).
- * - A. Basiri et al., «Chaos Engineering», IEEE Software 33(3), 2016 (arXiv 1702.05843).
- * - Y. Izrailevsky y A. Tseitlin, «The Netflix Simian Army», Netflix Tech Blog (19 jul. 2011): Chaos Monkey apaga
- *   instancias de producción al azar, en horario laboral y con ingenieros atentos; Latency Monkey inyecta demoras en la
- *   capa cliente-servidor REST; Chaos Gorilla simula la caída de una zona de disponibilidad entera de Amazon.
- *   Chaos Monkey se liberó como código abierto en julio de 2012 (InfoQ, 2012).
- * - Netflix Tech Blog, «SPS: the Pulse of Netflix Streaming» (feb. 2015): inicios de reproducción por segundo como métrica.
- * - A. Basiri, L. Hochstein, N. Jones y H. Tucker, «Automating chaos experiments in production» (arXiv 1905.04648, 2019):
- *   ChAP compara KPIs de un grupo experimental contra uno de control (ej. 1% + 1% de usuarios), todos los experimentos
- *   concurrentes no pueden afectar más del 5% del tráfico de una región, y se detiene antes si detecta impacto excesivo.
- * - AWS FIS, guía del usuario: «Stop conditions for AWS FIS» (una alarma de CloudWatch detiene el experimento y un
- *   experimento detenido no se puede reanudar); historial de documentación: lanzamiento 15 mar. 2021, nombre actual
- *   «AWS Fault Injection Service» desde el 15 nov. 2023. AWS What's New (30 nov. 2023): escenarios «AZ Availability:
- *   Power Interruption» y «Cross-Region: Connectivity».
- * - Microsoft: Azure Chaos Studio, disponibilidad general anunciada en noviembre de 2023 (InfoQ, 30 nov. 2023); fallos
- *   «service-direct» y basados en agente.
- * - CNCF, páginas de proyecto: Chaos Mesh (aceptado jul. 2020, Incubating desde 16 feb. 2022) y LitmusChaos (aceptado
- *   jun. 2020, Incubating desde 11 ene. 2022); ambos siguen en Incubating en dic. 2026. Documentación de Chaos Mesh:
- *   PodChaos, NetworkChaos, DNSChaos, HTTPChaos, StressChaos, IOChaos, TimeChaos, KernelChaos, AWSChaos, GCPChaos, JVMChaos.
- * - AWS Well-Architected, REL12-BP05 «Conduct game days regularly»: definición, participantes, antipatrones (procedimientos
- *   que nunca se ejercitan, culpar a los equipos), revisión posterior.
- * - J. Robbins, K. Krishnan, J. Allspaw y T. Limoncelli, «Resilience Engineering: Learning to Embrace Failure», ACM Queue
- *   10(9), sept. 2012: Amazon creó GameDay a principios de los 2000 provocando a propósito fallas grandes en sistemas críticos
- *   para descubrir defectos y dependencias ocultas. J. Robbins, «GameDay: Creating Resiliency Through Destruction», USENIX LISA (2011).
- * - Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 9 «The Trouble with Distributed Systems»: fallas parciales.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * Citadas en prosa sin entrada propia: Netflix Tech Blog «SPS: the Pulse of Netflix Streaming» (2015), Basiri et al.
+ * IEEE Software (2016), Azure Chaos Studio (GA nov. 2023), páginas CNCF de Chaos Mesh y LitmusChaos, DDIA 2.ª ed. cap. 9.
  * Supuestos didácticos: la tienda, el 1% de tráfico del ejemplo y los umbrales del SLO (p95 < 100 ms, 0% errores) son
  * ilustrativos; la mini-misión usa el modelo determinista del simulador, no mediciones reales.
  */
@@ -115,6 +88,7 @@ const lesson: Lesson = {
         'Esas pruebas verifican tu lógica, no el comportamiento del sistema completo bajo fallos reales: una dependencia lenta, una red que corta solo entre dos servicios, una zona entera sin energía. Son fallas parciales y difíciles de reproducir, justo el tipo que Kleppmann y Riccomini describen en DDIA 2.ª ed. (2026), cap. 9.',
         'En las lecciones anteriores agregaste defensas: timeouts, reintentos con Backoff y jitter, Circuit Breaker, Load Shedding, Multi-AZ y un plan de recuperación con su RTO. La pregunta incómoda es: ¿alguna vez las viste funcionar? Un breaker que nunca se abrió y un failover que nunca ocurrió son, por ahora, solo promesas.',
       ],
+      why: 'Kleppmann y Riccomini (DDIA 2.ª ed., 2026, cap. 9) explican que en un sistema distribuido las fallas son parciales y no deterministas: la misma llamada a veces funciona y a veces no, y puede que ni sepas si llegó. Una prueba en una sola máquina con dependencias falsas no reproduce eso; hacía falta probar el sistema completo con fallos reales.',
       commonMistake:
         'Confiar en la configuración en vez de en la evidencia: «el breaker está puesto, el timeout está en 2 s, tenemos dos zonas». Un timeout mal propagado, una réplica que comparte la misma base de datos o un failover que requiere un paso manual olvidado solo aparecen cuando el fallo ocurre de verdad.',
       hudPills: [
@@ -229,6 +203,7 @@ const lesson: Lesson = {
         'principlesofchaos.org propone cuatro pasos: definir el estado estable, suponer que se mantendrá en un grupo de control y en uno experimental, introducir eventos del mundo real (servidores que se caen, conexiones cortadas) e intentar refutar la hipótesis buscando diferencias entre ambos grupos.',
         'Si no aparece diferencia, ganas confianza. Si aparece, encontraste una debilidad antes que tus clientes: ese es el resultado valioso. Arreglas, repites el experimento y, cuando pasa, lo automatizas para que corra de forma continua, otro de los principios.',
       ],
+      why: 'Netflix eligió los inicios de reproducción por segundo porque siguen un patrón predecible y cambian bruscamente cuando falla la interfaz, un dispositivo o un servidor: una desviación avisa a toda la empresa de que hay un problema (Netflix Tech Blog, 2015). Sin una medida así no puedes decir si un experimento salió bien o mal.',
       commonMistake:
         'Formular la hipótesis sobre atributos internos («la CPU no pasará del 80 %») en vez de sobre la salida que nota el usuario. Los principios lo dicen explícito: céntrate en la salida medible del sistema, no en sus atributos internos. Una CPU al 95 % con pagos sanos no refuta nada.',
       infoCard: {
@@ -289,6 +264,7 @@ const lesson: Lesson = {
         'En AWS, Fault Injection Service (FIS) se lanzó en 2021 y tiene ese nombre desde noviembre de 2023; ese mismo mes sumó escenarios como «AZ Availability: Power Interruption», que simula la pérdida de energía de una zona. En Azure, Chaos Studio alcanzó disponibilidad general en noviembre de 2023.',
         'Para Kubernetes, la CNCF aloja Chaos Mesh y LitmusChaos, ambos en nivel Incubating desde 2022. Chaos Mesh, por ejemplo, ofrece fallos de red (latencia, pérdida de paquetes, partición), de DNS, de HTTP, de disco, de reloj y de estrés de CPU o memoria, y permite encadenarlos en flujos de trabajo.',
       ],
+      why: 'Apagar instancias prueba solo una clase de fallo. Una dependencia lenta es más traicionera que una caída, porque retiene hilos en vez de fallar rápido; por eso Netflix creó en 2011 Latency Monkey, para probar la tolerancia a fallos de un servicio simulando que sus dependencias fallan (Izrailevsky y Tseitlin, Netflix Tech Blog, 2011).',
       whenNotToUse:
         'No empieces por el fallo más espectacular (la caída de una zona) si nunca probaste lo básico: matar una instancia o sumar latencia a una dependencia. Y no compres una plataforma de caos antes de tener una hipótesis: la herramienta solo inyecta fallos, no decide qué vale la pena probar.',
       infoCard: {
@@ -405,6 +381,7 @@ const lesson: Lesson = {
         'AWS Well-Architected (REL12-BP05) recomienda hacerlos con regularidad, en entornos parecidos a producción, con los mismos equipos que atenderían el incidente real, avisando antes a todos los involucrados e incluyendo a quienes toman decisiones de negocio. Al final se hace una revisión de lo aprendido.',
         'Es el lugar natural para medir tu RTO real: cuánto tardó de verdad el equipo en detectar, decidir y completar el failover. El simulacro de restauración de la lección de DR es un caso particular de game day. La práctica nació en Amazon a principios de los 2000 con un programa llamado GameDay, que provocaba a propósito fallas grandes en sistemas críticos (ACM Queue, 2012).',
       ],
+      why: 'Un procedimiento que nadie ejecutó puede tener pasos obsoletos o permisos que ya no existen, y eso solo se descubre al usarlo. Por eso AWS Well-Architected (REL12-BP05) lista como antipatrón documentar procedimientos que nunca se ejercitan, y Amazon ya ensayaba sus incidentes con GameDay a principios de los 2000 (Robbins et al., ACM Queue, 2012).',
       commonMistake:
         'Usar el game day para buscar culpables. AWS lo lista como antipatrón, junto con documentar procedimientos que nunca se ejercitan. Si alguien teme quedar mal, esconderá justo los problemas que el ejercicio debía revelar. Se revisa el sistema y el proceso, no a la persona.',
       infoCard: {
@@ -462,6 +439,7 @@ const lesson: Lesson = {
         'Cada defensa del módulo tiene su experimento natural. Latencia en la pasarela: ¿el timeout corta y el Circuit Breaker se abre? Errores 503: ¿los reintentos esperan con backoff o desatan una tormenta de reintentos? Caída de zona: ¿Multi-AZ absorbe el tráfico sin perder datos? Game day de región: ¿se cumple el RTO prometido?',
         'El caos tiene requisitos previos. Sin observabilidad no hay experimento: si no puedes medir el SLI por grupo, solo estás rompiendo cosas. Sin forma rápida de revertir, cualquier sorpresa se vuelve incidente. Y sin redundancia ya sabes la respuesta: si hay una sola réplica, matarla tumba el servicio; primero agrega la copia.',
       ],
+      why: 'Los principios advierten que experimentar en producción puede causar daño innecesario a los clientes, y que quien experimenta debe minimizar y contener ese impacto (principlesofchaos.org, 2019). Netflix tampoco empezó a ciegas: corría Chaos Monkey en horario laboral y con ingenieros atentos, listos para responder (Netflix Tech Blog, 2011).',
       whenNotToUse:
         'No inyectes fallos en producción si no tienes observabilidad del SLI, condición de parada y vuelta atrás probada, ni en un sistema sin redundancia. En sistemas regulados o críticos (pagos, salud) empieza fuera de producción y con aprobación explícita: el radio de impacto aceptable lo decide también el negocio, no solo ingeniería.',
       commonMistake:
@@ -550,6 +528,56 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 620, dwellMs: 140 },
         { edgeId: 'e3', durationMs: 650, dwellMs: 300, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'Principles of Chaos Engineering',
+      publisher: 'principlesofchaos.org',
+      year: 2019,
+      url: 'https://principlesofchaos.org/',
+      confidence: 'media',
+      note: 'Definición, hipótesis de estado estable, producción, automatización y radio de impacto mínimo.',
+    },
+    {
+      title: 'The Netflix Simian Army',
+      publisher: 'Netflix Tech Blog (Y. Izrailevsky y A. Tseitlin)',
+      year: 2011,
+      url: 'https://techblog.netflix.com/2011/07/netflix-simian-army.html',
+      confidence: 'media',
+      note: 'Chaos Monkey, Latency Monkey y Chaos Gorilla.',
+    },
+    {
+      title: 'Automating chaos experiments in production',
+      publisher: 'arXiv (A. Basiri et al., Netflix)',
+      year: 2019,
+      url: 'https://arxiv.org/abs/1905.04648',
+      confidence: 'alta',
+      note: 'Grupos de control y experimental (1 % + 1 %), tope del 5 % y parada automática.',
+    },
+    {
+      title: 'Stop conditions for AWS FIS',
+      publisher: 'Amazon Web Services',
+      year: 2026,
+      url: 'https://docs.aws.amazon.com/fis/latest/userguide/stop-conditions.html',
+      confidence: 'alta',
+      note: 'Una alarma de CloudWatch detiene el experimento y no se puede reanudar.',
+    },
+    {
+      title: 'REL12-BP05 Conduct game days regularly',
+      publisher: 'AWS Well-Architected Framework',
+      year: 2026,
+      url: 'https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_testing_resiliency_game_days_resiliency.html',
+      confidence: 'alta',
+      note: 'Cómo organizar game days y sus antipatrones.',
+    },
+    {
+      title: 'Resilience Engineering: Learning to Embrace Failure',
+      publisher: 'ACM Queue (J. Robbins, K. Krishnan, J. Allspaw y T. Limoncelli)',
+      year: 2012,
+      url: 'https://queue.acm.org/detail.cfm?id=2371297',
+      confidence: 'alta',
+      note: 'Origen de GameDay en Amazon a principios de los 2000.',
     },
   ],
 }

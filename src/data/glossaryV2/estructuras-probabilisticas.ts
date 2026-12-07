@@ -12,6 +12,16 @@ const ext: GlossaryExtension = {
       simple:
         'Cuando una prueba dice «sí» y la respuesta real es «no». En un Filtro de Bloom: el filtro dice «quizá está», pero el elemento nunca se agregó. Se acota eligiendo bien la memoria, no se elimina.',
     },
+    'Árbol LSM': {
+      term: 'Árbol LSM (log-structured merge tree)',
+      simple:
+        'Forma de guardar datos que junta las escrituras en memoria y las vuelca a disco como archivos ordenados que no se modifican (SSTables); de fondo los fusiona. Escribe muy rápido; leer puede tocar varios archivos. Lo usan Cassandra y RocksDB.',
+    },
+    SSTable: {
+      term: 'SSTable (Sorted String Table)',
+      simple:
+        'Archivo en disco con pares clave-valor ordenados por clave que nunca se modifica después de escribirse. Un árbol LSM tiene muchas y las fusiona con el tiempo; cada una suele llevar su propio filtro de Bloom.',
+    },
     HyperLogLog: {
       term: 'HyperLogLog (HLL)',
       simple:
@@ -32,6 +42,10 @@ const ext: GlossaryExtension = {
     'falso positivo': 'Falso positivo',
     'falsos positivos': 'Falso positivo',
     'Falsos positivos': 'Falso positivo',
+    LSM: 'Árbol LSM',
+    'árbol LSM': 'Árbol LSM',
+    'árboles LSM': 'Árbol LSM',
+    SSTables: 'SSTable',
     HLL: 'HyperLogLog',
     'count-min sketch': 'Count-Min Sketch',
   },

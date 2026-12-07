@@ -135,6 +135,22 @@ describe('Profundidad pedagógica del currículo', () => {
     expect(ids('09-sistemas-completos')[0]).toBe('diseno-acortador-urls')
   })
 
+  it('cada lección muestra al menos 2 fuentes con enlace https, año y confianza (regla 2)', () => {
+    const thisYear = new Date().getFullYear()
+    for (const lesson of LESSONS) {
+      const refs = lesson.references ?? []
+      expect(refs.length, `${lesson.id} necesita >= 2 fuentes en references`).toBeGreaterThanOrEqual(2)
+      expect(new Set(refs.map((r) => r.url)).size, `${lesson.id} repite una URL en references`).toBe(refs.length)
+      for (const ref of refs) {
+        expect(ref.url, `${lesson.id}: «${ref.title}» necesita una URL https`).toMatch(/^https:\/\/[^\s]+$/)
+        expect(ref.title.trim().length, `${lesson.id}: fuente sin título`).toBeGreaterThan(0)
+        expect(ref.publisher.trim().length, `${lesson.id}: «${ref.title}» sin autor o editorial`).toBeGreaterThan(0)
+        expect(Number.isInteger(ref.year) && ref.year >= 1950 && ref.year <= thisYear + 1, `${lesson.id}: «${ref.title}» con año inválido`).toBe(true)
+        expect(['alta', 'media', 'baja']).toContain(ref.confidence)
+      }
+    }
+  })
+
   it('todas las lecciones del curso usan la plantilla v2 y declaran su orden en el módulo', () => {
     for (const lesson of LESSONS) {
       expect(lesson.template, `${lesson.id} debe usar la plantilla v2`).toBe('v2')

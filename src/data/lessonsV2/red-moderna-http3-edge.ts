@@ -3,21 +3,8 @@ import type { Lesson } from '../types'
 /**
  * Módulo 02 · Comunicación — reescritura v2 de «Red Moderna: HTTP/3 (QUIC) y Edge Computing».
  * Va después de `api-gateway-versionado` (orden 35) y cierra el módulo 02.
- * Fuentes verificadas (dic. 2026):
- * - RFC 9114, «HTTP/3» (junio 2022), secciones 1.1 y 1.2: con HTTP/2 sobre TCP, un paquete perdido o desordenado
- *   pausa todas las transacciones activas; QUIC da confiabilidad por flujo.
- * - RFC 9000, «QUIC» (mayo 2021): handshake combinado de transporte y cifrado; migración de conexión con
- *   identificadores de conexión (sección 9).
- * - RFC 9001, «Using TLS to Secure QUIC» (mayo 2021), sección 9.2: riesgo de repetición con 0-RTT; desactivarlo es la
- *   defensa más efectiva.
- * - RFC 7540 (2015) y RFC 9113 (2022): HTTP/2. RFC 9112 (2022): HTTP/1.1.
- * - Cloudflare, «Network performance update: Security Week 2024» (marzo 2024): tiempo de conexión con HTTP/3 vs. sin
- *   HTTP/3, p50 130 vs. 174 ms y p95 579 vs. 695 ms.
- * - Cloudflare Radar, «2025 Year in Review» (dic. 2025): 50 % de peticiones por HTTP/2, 29 % HTTP/1.x y 21 % HTTP/3.
- * - W3Techs, «Usage statistics of HTTP/3 for websites» (dic. 2026): 41.3 % de los sitios.
- * - Cloudflare Developers, documentación de Placement (2026): usuario en Sídney y BD en Fráncfort; los viajes repetidos
- *   se suman y ubicar la función cerca de la BD reduce la duración total.
- * - Cálculo propio: luz en fibra ≈ 200,000 km/s; Lima–Virginia ≈ 5,700 km en línea recta (≈ 57 ms de RTT mínimo).
+ * Fuentes: ver `references` (visibles para el alumno).
+ * Cálculo propio: luz en fibra ≈ 200,000 km/s; Lima–Virginia ≈ 5,700 km en línea recta (≈ 57 ms de RTT mínimo).
  */
 const lesson: Lesson = {
   id: 'red-moderna-http3-edge',
@@ -415,6 +402,14 @@ const lesson: Lesson = {
       edges: [{ id: 'e1', from: 'client', to: 'edge', type: 'response', label: 'Red optimizada' }],
       sequence: [{ edgeId: 'e1', durationMs: 780, dwellMs: 360, burst: 'ok' }],
     },
+  ],
+  references: [
+    { title: 'RFC 9114: HTTP/3', publisher: 'IETF (M. Bishop, ed.)', year: 2022, url: 'https://www.rfc-editor.org/rfc/rfc9114', confidence: 'alta', note: 'Head-of-line blocking de HTTP/2 sobre TCP y flujos independientes en QUIC.' },
+    { title: 'RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport', publisher: 'IETF', year: 2021, url: 'https://www.rfc-editor.org/rfc/rfc9000', confidence: 'alta', note: 'Saludo combinado de transporte y cifrado; migración de conexión.' },
+    { title: 'RFC 9001: Using TLS to Secure QUIC', publisher: 'IETF', year: 2021, url: 'https://www.rfc-editor.org/rfc/rfc9001', confidence: 'alta', note: 'Riesgo de repetición con 0-RTT (sección 9.2).' },
+    { title: 'Network performance update: Security Week 2024', publisher: 'Cloudflare (D. Tuber)', year: 2024, url: 'https://blog.cloudflare.com/network-performance-update-security-week-2024/', confidence: 'media', note: 'Tiempo de conexión p50 130 vs. 174 ms y p95 579 vs. 695 ms con y sin HTTP/3.' },
+    { title: 'The 2025 Cloudflare Radar Year in Review', publisher: 'Cloudflare (D. Belson)', year: 2025, url: 'https://blog.cloudflare.com/radar-2025-year-in-review/', confidence: 'media', note: 'Peticiones en 2025: 50 % HTTP/2, 29 % HTTP/1.x y 21 % HTTP/3.' },
+    { title: 'Usage statistics of HTTP/3 for websites', publisher: 'W3Techs', year: 2026, url: 'https://w3techs.com/technologies/details/ce-http3', confidence: 'media', note: '41.3 % de los sitios usa HTTP/3 (diciembre de 2026).' },
   ],
 }
 

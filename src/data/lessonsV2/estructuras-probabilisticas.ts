@@ -3,26 +3,7 @@ import type { Lesson } from '../types'
 /**
  * Módulo 04 · Almacenamiento — lección NUEVA: estructuras probabilísticas (Filtro de Bloom, HyperLogLog, Count-Min Sketch).
  * Va después de `objetos-busqueda-media` (orden 30) y cierra el módulo 04 antes de Fiabilidad.
- * Fuentes verificadas (dic. 2026):
- * - Burton H. Bloom, «Space/time trade-offs in hash coding with allowable errors», Communications of the ACM 13(7), 1970.
- * - Chang et al., «Bigtable: A Distributed Storage System for Structured Data», OSDI 2006: Bloom filters por SSTable;
- *   «la mayoría de búsquedas de filas o columnas inexistentes no necesitan tocar el disco».
- * - Documentación de Apache Cassandra 4.0, «Bloom Filters»: estados «definitivamente no» / «probablemente sí»;
- *   bloom_filter_fp_chance típico entre 0.01 y 0.1; por defecto 0.01 (0.1 con LeveledCompactionStrategy);
- *   un filtro de 0.01 ocupa unas tres veces lo que uno de 0.1; vive en RAM fuera del heap.
- * - Wiki de RocksDB, «RocksDB Bloom Filter»: cada SST nuevo lleva su filtro; NewBloomFilterPolicy(10) ≈ 10 bits por clave;
- *   su tabla da ~9.9 bits por clave para 1 % de falsos positivos.
- * - Fan, Andersen, Kaminsky y Mitzenmacher, «Cuckoo Filter: Practically Better Than Bloom», CoNEXT 2014: los Bloom
- *   estándar no permiten borrar; el filtro cuckoo sí.
- * - Flajolet, Fusy, Gandouet y Meunier, «HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm»,
- *   AofA 2007 (DMTCS proc. AH): error estándar ≈ 1.04/√m.
- * - Documentación de Redis, «HyperLogLog» (2026): hasta 12 KB por clave, error estándar 0.81 %, PFADD/PFCOUNT/PFMERGE,
- *   hasta 2^64 elementos. Salvatore Sanfilippo (antirez), «Redis new data structure: the HyperLogLog»: 16,384 registros de 6 bits.
- * - Cormode y Muthukrishnan, «An improved data stream summary: the count-min sketch and its applications»,
- *   Journal of Algorithms 55(1):58-75, 2005: w = ⌈e/ε⌉, d = ⌈ln(1/δ)⌉; nunca subestima; sobreestima ≤ ε·N con prob. ≥ 1 − δ;
- *   aplicación a heavy hitters.
- * - Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 4 «Storage and Retrieval» (almacenamiento estructurado en log, LSM).
- *   Solo se cita para el diseño LSM/SSTable: su índice confirma esas secciones; el detalle de Bloom se cita a Bigtable y Cassandra.
+ * Fuentes: ver `references` (visibles para el alumno).
  * Cálculos propios (fórmulas estándar, no benchmarks): bits por clave y k óptimo de un Filtro de Bloom
  * (m/n = −ln p / (ln 2)², k = (m/n)·ln 2), tasa al duplicar n, memoria de conjuntos exactos y tamaño del Count-Min Sketch.
  * SUPUESTOS didácticos: 100 millones de productos, 50 millones de visitantes por día, IDs de 16 bytes, 1,100 QPS en la misión.
@@ -41,7 +22,7 @@ const lesson: Lesson = {
   recommended4thSem: true,
   available: true,
   prerequisites: ['sql-vs-nosql-indices', 'cache-y-cdn'],
-  introducesTerms: ['Filtro de Bloom', 'Falso positivo', 'HyperLogLog', 'Count-Min Sketch'],
+  introducesTerms: ['Filtro de Bloom', 'Falso positivo', 'Árbol LSM', 'SSTable', 'HyperLogLog', 'Count-Min Sketch'],
   relatedChallengeIds: ['reto-indice-bloqueos', 'reto-hot-shard'],
   youWillLearn: [
     'Por qué «¿existe?», «¿cuántos distintos?» y «¿cuántas veces?» cuestan memoria proporcional a los datos si se responden exacto',
@@ -231,12 +212,58 @@ const lesson: Lesson = {
     // ---------------------------------------------------------------------
     {
       id: 'prob-3',
+      shortTitle: 'Árbol LSM',
+      tag: 'TÉCNICA',
+      title: 'Antes del filtro: árboles LSM y SSTables',
+      paragraphs: [
+        'Muchas bases NoSQL pensadas para escribir muchísimo (Cassandra, RocksDB, Bigtable de Google) usan un árbol LSM (log-structured merge tree): las escrituras se juntan en memoria y, cuando ese bloque se llena, se vuelca a disco de una vez como un archivo ordenado e inmutable, una SSTable. Nunca se reescribe un archivo viejo: solo se agregan nuevos.',
+        'De vez en cuando, un proceso de fondo fusiona varias SSTables en una más grande y descarta las versiones viejas de cada clave (compactación). Kleppmann y Riccomini explican este diseño en DDIA 2.ª ed. (2026), cap. 4. El precio aparece al leer: con muchas SSTables, una clave puede estar en cualquiera, y buscar una que no existe obligaría a abrirlas todas.',
+      ],
+      why: 'Un B-Tree modifica páginas en su sitio, repartidas por el disco. Un árbol LSM convierte muchas escrituras pequeñas en pocos volcados secuenciales grandes, que el disco hace mejor. Por eso aparece donde se escribe mucho más de lo que se lee: mensajes, eventos, métricas.',
+      hudPills: [
+        { label: 'Escribir', value: 'Volcados secuenciales', tone: 'olive' },
+        { label: 'Leer una clave', value: 'Puede revisar varias SSTables', tone: 'amber' },
+      ],
+      diagramNote: 'Las escrituras se acumulan en memoria y bajan a disco como SSTables inmutables; leer puede tocar varias',
+      changedNodeIds: ['mem', 'sst1', 'sst2'],
+      nodes: [
+        { id: 'api', label: 'Escrituras', sublabel: 'put(user:42)', kind: 'api', x: 115, y: 220, tone: 'blue', status: 'normal' },
+        {
+          id: 'mem',
+          label: 'Memoria',
+          sublabel: 'Bloque ordenado',
+          kind: 'cache',
+          x: 390,
+          y: 220,
+          tone: 'olive',
+          status: 'highlighted',
+          inspector: {
+            role: 'Junta las escrituras recientes, ordenadas por clave, hasta que el bloque se llena.',
+            analogy: 'Anotar en una libreta y pasar en limpio a un tomo nuevo cuando se llena, sin tocar los tomos viejos.',
+          },
+        },
+        { id: 'sst1', label: 'SSTable 1', sublabel: 'Inmutable', kind: 'storage', x: 645, y: 120, tone: 'lavender', status: 'normal' },
+        { id: 'sst2', label: 'SSTable 2', sublabel: 'Recién volcada', kind: 'storage', x: 645, y: 320, tone: 'lavender', status: 'highlighted', badge: 'NUEVA' },
+      ],
+      edges: [
+        { id: 'e1', from: 'api', to: 'mem', type: 'request', label: 'Escribe en RAM' },
+        { id: 'e2', from: 'mem', to: 'sst2', type: 'event', label: 'Vuelca al llenarse' },
+        { id: 'e3', from: 'sst1', to: 'sst2', type: 'event', label: 'Compactación', dashed: true },
+      ],
+      sequence: [
+        { edgeId: 'e1', durationMs: 600, dwellMs: 140 },
+        { edgeId: 'e2', durationMs: 650, dwellMs: 200, burst: 'ok' },
+        { edgeId: 'e3', durationMs: 650, dwellMs: 300 },
+      ],
+    },
+    // ---------------------------------------------------------------------
+    {
+      id: 'prob-4',
       shortTitle: 'Bloom en LSM',
       tag: 'TÉCNICA',
-      title: 'Dónde vive de verdad: SSTables en Cassandra, RocksDB y Bigtable',
+      title: 'Un filtro por SSTable: Cassandra, RocksDB y Bigtable',
       paragraphs: [
-        'Muchas bases NoSQL pensadas para escribir muchísimo (Cassandra, RocksDB, Bigtable de Google) usan un árbol LSM: las escrituras se juntan en memoria y se vuelcan a disco como archivos ordenados e inmutables, las SSTables. Kleppmann y Riccomini explican este diseño en DDIA 2.ª ed. (2026), cap. 4.',
-        'El precio: con el tiempo hay muchas SSTables y una clave puede estar en cualquiera. Buscar una clave que no existe obligaría a abrir todas. Por eso cada SSTable lleva su propio filtro de Bloom en RAM: si responde «no», ese archivo ni se lee. El paper de Bigtable (OSDI 2006) lo dice así: la mayoría de búsquedas de filas o columnas inexistentes no tocan el disco.',
+        'Por eso cada SSTable lleva su propio filtro de Bloom en RAM: antes de abrir un archivo, la lectura le pregunta a su filtro y, si responde «no», ese archivo ni se lee. El paper de Bigtable (OSDI 2006) lo dice así: la mayoría de búsquedas de filas o columnas inexistentes no tocan el disco.',
         'La documentación de Cassandra lo describe con los mismos dos estados: «definitivamente no está» o «probablemente está». Su parámetro bloom_filter_fp_chance va típicamente de 0.01 a 0.1 (por defecto 0.01); más bajo significa menos lecturas inútiles pero más RAM: uno de 0.01 ocupa unas tres veces lo que uno de 0.1. RocksDB usa unos 10 bits por clave, cerca de 1 %.',
         '¿Y borrar? No puedes apagar un bit: quizá también lo encendió otra clave, y el filtro diría «no» sobre algo que sí existe, el único error que nunca debe cometer. Las SSTables lo esquivan porque son inmutables: al fusionar archivos se construye un filtro nuevo. Si necesitas borrar en línea, existen variantes como el filtro cuckoo (Fan y otros, CoNEXT 2014).',
       ],
@@ -293,7 +320,7 @@ const lesson: Lesson = {
     },
     // ---------------------------------------------------------------------
     {
-      id: 'prob-4',
+      id: 'prob-5',
       shortTitle: 'HyperLogLog',
       tag: 'TÉCNICA',
       title: 'HyperLogLog: contar visitantes distintos con 12 KB',
@@ -357,7 +384,7 @@ const lesson: Lesson = {
     },
     // ---------------------------------------------------------------------
     {
-      id: 'prob-5',
+      id: 'prob-6',
       shortTitle: 'Count-Min Sketch',
       tag: 'TÉCNICA',
       title: 'Count-Min Sketch: cuántas veces, y quiénes son los más pedidos',
@@ -368,6 +395,11 @@ const lesson: Lesson = {
         'Ojo: el margen depende del TOTAL. Con N = 1,000 millones de vistas, puede inflar hasta 1 millón. A un producto con 30 millones no le importa; a uno con 200 vistas lo vuelve ruido. Por eso brilla con los más frecuentes (heavy hitters): un top-K se arma con el sketch y un pequeño montículo con los K mejores candidatos.',
         'Usos típicos: detectar la clave popular antes de que convierta su partición en un shard caliente (y llevarla a la caché), o contar peticiones por IP para frenar a un cliente abusivo sin guardar un contador exacto por cada IP. En el módulo 05 verás cómo limitar el tráfico con reglas exactas.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Listas para usar',
+        text: 'Redis 8 (GA en mayo de 2025, que suma la licencia AGPLv3 como opción) ya trae de serie el filtro de Bloom, el filtro cuckoo, Count-Min Sketch y Top-K, antes módulos aparte. Si prefieres una licencia BSD, Valkey es el fork de Redis que mantiene la Linux Foundation desde 2024.',
+      },
       whenNotToUse:
         'Para la frecuencia de elementos raros (la cola larga) el margen ε·N se come la señal. Y si el número tiene consecuencias (cuántas veces cobraste a un cliente, cuántas llamadas de pago consumió), usa contadores exactos en la BD o en Redis.',
       infoCard: {
@@ -419,7 +451,7 @@ const lesson: Lesson = {
     },
     // ---------------------------------------------------------------------
     {
-      id: 'prob-6',
+      id: 'prob-7',
       shortTitle: 'Límites',
       tag: 'CLAVE',
       title: 'Cuándo la exactitud no se negocia: dinero, permisos y unicidad',
@@ -474,7 +506,7 @@ const lesson: Lesson = {
     },
     // ---------------------------------------------------------------------
     {
-      id: 'prob-7',
+      id: 'prob-8',
       shortTitle: 'Resumen',
       tag: 'RESUMEN',
       title: 'Resumen: memoria fija a cambio de un error conocido',
@@ -509,6 +541,56 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 650, dwellMs: 140, burst: 'ok' },
         { edgeId: 'e3', durationMs: 650, dwellMs: 300, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'Space/time trade-offs in hash coding with allowable errors',
+      publisher: 'Communications of the ACM (Burton H. Bloom)',
+      year: 1970,
+      url: 'https://doi.org/10.1145/362686.362692',
+      confidence: 'alta',
+      note: 'Paper original del filtro de Bloom.',
+    },
+    {
+      title: 'Bloom Filters',
+      publisher: 'Apache Cassandra',
+      year: 2026,
+      url: 'https://cassandra.apache.org/doc/latest/cassandra/managing/operating/bloom_filters.html',
+      confidence: 'alta',
+      note: '«Definitivamente no» / «probablemente sí» y bloom_filter_fp_chance.',
+    },
+    {
+      title: 'HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm',
+      publisher: 'DMTCS Proceedings, AofA 2007 (Flajolet y otros)',
+      year: 2007,
+      url: 'https://dmtcs.episciences.org/3545',
+      confidence: 'alta',
+      note: 'Error estándar ≈ 1.04/√m.',
+    },
+    {
+      title: 'An improved data stream summary: the count-min sketch and its applications',
+      publisher: 'Journal of Algorithms (Cormode y Muthukrishnan)',
+      year: 2005,
+      url: 'https://doi.org/10.1016/j.jalgor.2003.12.001',
+      confidence: 'alta',
+      note: 'Tamaño w × d, nunca subestima y heavy hitters.',
+    },
+    {
+      title: 'Redis 8 is now GA, loaded with new features and more than 30 performance improvements',
+      publisher: 'Redis',
+      year: 2025,
+      url: 'https://redis.io/blog/redis-8-ga/',
+      confidence: 'media',
+      note: 'Bloom, cuckoo, Count-Min y Top-K de serie; opción AGPLv3.',
+    },
+    {
+      title: 'Valkey: History',
+      publisher: 'Valkey (Linux Foundation)',
+      year: 2026,
+      url: 'https://valkey.io/topics/history/',
+      confidence: 'alta',
+      note: 'Fork de Redis con código BSD, proyecto de la Linux Foundation.',
     },
   ],
 }

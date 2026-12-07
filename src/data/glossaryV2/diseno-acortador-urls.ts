@@ -5,7 +5,7 @@ const ext: GlossaryExtension = {
     'Snowflake ID': {
       term: 'Snowflake ID',
       simple:
-        'Identificador de 64 bits que combina marca de tiempo, número de máquina y un contador. Cada máquina genera IDs únicos y ordenados por tiempo sin preguntarle a nadie (Twitter, 2010).',
+        'Identificador de 64 bits que combina marca de tiempo, número de máquina y un contador. Cada máquina genera IDs únicos y aproximadamente ordenados por tiempo sin preguntarle a nadie (Twitter, 2010): los relojes de las máquinas no coinciden del todo.',
     },
     'Caché negativa': {
       term: 'Caché negativa (negative caching)',

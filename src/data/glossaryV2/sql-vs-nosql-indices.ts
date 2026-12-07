@@ -12,6 +12,21 @@ const ext: GlossaryExtension = {
       simple:
         'Cuánto se «ven» entre sí las transacciones simultáneas. En PostgreSQL: Read Committed (por defecto), Repeatable Read y Serializable; más alto = menos anomalías, más esperas o reintentos.',
     },
+    WAL: {
+      term: 'WAL (Write-Ahead Log, registro de escritura anticipada)',
+      simple:
+        'Registro secuencial en disco donde la base de datos anota cada cambio ANTES de aplicarlo a sus archivos. Tras un apagón lo relee y rehace lo confirmado; las réplicas y el CDC también lo leen.',
+    },
+    'Actualización perdida': {
+      term: 'Actualización perdida (lost update)',
+      simple:
+        'Dos transacciones leen el mismo valor, lo modifican en el código y lo escriben: el segundo cambio pisa al primero. Se evita con un UPDATE atómico (saldo = saldo + 10), SELECT … FOR UPDATE o Repeatable Read.',
+    },
+    'Write skew': {
+      term: 'Write skew (sesgo de escritura)',
+      simple:
+        'Dos transacciones leen el mismo conjunto, cada una decide que una regla se cumple y escriben filas distintas: juntas la rompen (más entradas de las permitidas). Lo evita Serializable o bloquear una fila común.',
+    },
     'Bloqueo pesimista': {
       term: 'Bloqueo pesimista (pessimistic locking)',
       simple:
@@ -28,6 +43,13 @@ const ext: GlossaryExtension = {
     'nivel de aislamiento': 'Nivel de aislamiento',
     'niveles de aislamiento': 'Nivel de aislamiento',
     'Niveles de aislamiento': 'Nivel de aislamiento',
+    'Write-Ahead Log': 'WAL',
+    'write-ahead log': 'WAL',
+    'lost update': 'Actualización perdida',
+    'Lost update': 'Actualización perdida',
+    'actualización perdida': 'Actualización perdida',
+    'actualizaciones perdidas': 'Actualización perdida',
+    'write skew': 'Write skew',
     'bloqueo pesimista': 'Bloqueo pesimista',
     'bloqueo optimista': 'Bloqueo optimista',
     invariante: 'Invariante',

@@ -3,27 +3,7 @@ import type { Lesson } from '../types'
 /**
  * Módulo 09 · Caso completo HLD/LLD — Búsqueda por proximidad (lugares y repartidores cercanos). Último caso del curso.
  * Siete pasos de documento de diseño: requisitos, estimación, API, modelo de datos, HLD, LLD a fondo, fallos y 10×.
- * Fuentes verificadas (dic. 2026):
- * - Documentación de Redis, GEOADD: los datos se guardan en un sorted set; latitud y longitud se intercalan en un entero de
- *   52 bits (geohash); las búsquedas revisan «las 1+8 áreas» que cubren la forma y descartan lo de fuera; distancias con
- *   haversine (la Tierra como esfera), error de hasta 0.5% en el peor caso; latitudes válidas ±85.05112878°, longitudes ±180°;
- *   no hay GEODEL: el índice es un sorted set y se borra con ZREM.
- * - Documentación de Redis, GEOSEARCH (desde 6.2.0): FROMMEMBER/FROMLONLAT, BYRADIUS/BYBOX, ASC/DESC, COUNT [ANY], WITHDIST;
- *   O(N + log M). GEOHASH: devuelve el geohash estándar de 11 caracteres; prefijo parecido ⇒ cerca, pero no al revés.
- * - Documentación de Redis, HEXPIRE (desde 7.4.0): vencimiento por campo, solo en hashes; EXPIRE actúa sobre la clave completa.
- * - h3geo.org, «Tables of Cell Statistics Across Resolutions»: resoluciones 0–15; área promedio res 7 ≈ 5.161 km²,
- *   res 8 ≈ 0.737 km², res 9 ≈ 0.105 km²; 12 pentágonos por resolución; apertura 7. h3geo.org, «Aggregation»: en hexágonos
- *   todos los vecinos son equidistantes.
- * - Uber Engineering, «H3: Uber's Hexagonal Hierarchical Spatial Index» (27 jun. 2018): uso para precios dinámicos, código
- *   abierto ese año, celdas hijas de 1/7 del área y solo aproximadamente contenidas en la celda padre.
- * - Documentación de PostGIS: ST_DWithin (geography en metros, use_spheroid = true por defecto, prefiltro con índice),
- *   FAQ «How do I use spatial indexes?» (USING GIST; sin él se crea un B-Tree no espacial) y taller «Spatial Indexing»
- *   (GiST implementa un R-Tree sobre cajas envolventes; dos pasadas: índice y prueba exacta) y «Geography» (el índice
- *   geography maneja polos y antimeridiano; cálculos esféricos más caros).
- * - Documentación de Elasticsearch, «Geohash grid aggregation»: dimensiones de celda en el ecuador (peor caso):
- *   5 caracteres 4.9 km × 4.9 km; 6 → 1.2 km × 609.4 m; 7 → 152.9 m × 152.4 m.
- * - R. A. Finkel y J. L. Bentley, «Quad trees: a data structure for retrieval on composite keys», Acta Informatica (1974).
- * - Reglamento (UE) 2016/679 (RGPD), art. 4.1: los «datos de localización» son un identificador de datos personales.
+ * Fuentes: ver `references` (visibles para el alumno).
  * Las cifras de carga del caso (20 M lugares, 50 M usuarios diarios, 500,000 repartidores, posición cada 4 s, SLO de 30 s,
  * 3,000 pedidos/s) son SUPUESTOS didácticos, no mediciones.
  */
@@ -535,6 +515,56 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 700, dwellMs: 200, burst: 'ok', parallelWithPrev: true },
         { edgeId: 'e3', durationMs: 760, dwellMs: 360, burst: 'fail' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'GEOADD',
+      publisher: 'Redis',
+      year: 2026,
+      url: 'https://redis.io/docs/latest/commands/geoadd/',
+      confidence: 'alta',
+      note: 'Sorted set con geohash de 52 bits y error de hasta 0.5 %.',
+    },
+    {
+      title: 'Tables of Cell Statistics Across Resolutions',
+      publisher: 'H3 (h3geo.org)',
+      year: 2026,
+      url: 'https://h3geo.org/docs/core-library/restable/',
+      confidence: 'alta',
+      note: 'Áreas promedio de celda por resolución.',
+    },
+    {
+      title: 'H3: Uber\'s Hexagonal Hierarchical Spatial Index',
+      publisher: 'Uber Engineering',
+      year: 2018,
+      url: 'https://www.uber.com/us/en/blog/h3/',
+      confidence: 'media',
+      note: 'Por qué hexágonos y uso en precios dinámicos.',
+    },
+    {
+      title: 'ST_DWithin',
+      publisher: 'PostGIS Project',
+      year: 2026,
+      url: 'https://postgis.net/docs/ST_DWithin.html',
+      confidence: 'alta',
+      note: 'Distancia en metros con prefiltro por índice espacial.',
+    },
+    {
+      title: 'Geohash grid aggregation',
+      publisher: 'Elastic',
+      year: 2026,
+      url: 'https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-geohashgrid-aggregation',
+      confidence: 'alta',
+      note: 'Tamaño de celda por longitud de geohash.',
+    },
+    {
+      title: 'Quad trees: a data structure for retrieval on composite keys',
+      publisher: 'Acta Informatica (Springer)',
+      year: 1974,
+      url: 'https://doi.org/10.1007/BF00288933',
+      confidence: 'alta',
+      note: 'Paper original del quadtree (Finkel y Bentley).',
     },
   ],
 }

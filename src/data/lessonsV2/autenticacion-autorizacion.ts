@@ -1,14 +1,8 @@
 import type { Lesson } from '../types'
 
 /**
- * Fuentes verificadas (consultadas en diciembre de 2026):
- * - OWASP Password Storage Cheat Sheet (Argon2id m=19 MiB, t=2, p=1 y equivalentes; bcrypt mín. 10 y 72 bytes; PBKDF2-SHA256 600,000).
- * - OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization.
- * - RFC 7636 (PKCE, 2015) y RFC 9700 / BCP 240 (OAuth 2.0 Security BCP, enero 2025).
- * - draft-ietf-oauth-v2-1 rev. 17 (31 oct 2026), todavía borrador.
- * - FIDO Alliance, «Passkeys: The Journey to Prevent Phishing Attacks», parte 3 (marzo 2025).
- * - SecurityWeek (2016): ~117 millones de contraseñas de la brecha de LinkedIn de 2012, hasheadas sin salt.
- * - NIST SP 800-207, Zero Trust Architecture (2020).
+ * Fuentes: ver `references` (visibles para el alumno).
+ * Citadas en prosa sin entrada propia: draft-ietf-oauth-v2-1 rev. 17 (oct. 2026, borrador) y FIDO Alliance (2025).
  */
 const lesson: Lesson = {
   id: 'autenticacion-autorizacion',
@@ -386,7 +380,7 @@ const lesson: Lesson = {
       ],
       why: 'Durante años se asumió que «dentro del perímetro todo es confiable», y bastaba entrar a una máquina interna para moverse libremente. El enfoque de confianza cero (NIST SP 800-207, 2020) exige que cada llamada pruebe su identidad, también las internas.',
       whenNotToUse:
-        'mTLS sobra en un monolito con una sola base de datos: no hay llamadas entre servicios que proteger y gestionar certificados añade trabajo real. Empieza por TLS hacia afuera, secretos bien guardados y autorización en servidor.',
+        'mTLS sobra en una aplicación de un solo proceso con una sola base de datos: no hay llamadas entre servicios que proteger y gestionar certificados añade trabajo real. Empieza por TLS hacia afuera, secretos bien guardados y autorización en servidor.',
       commonMistake:
         'Borrar el archivo .env del repositorio y creer que el secreto ya no está expuesto: sigue en el historial. Si un secreto llegó a Git, se considera filtrado y se rota de inmediato.',
       hudPills: [
@@ -456,6 +450,56 @@ const lesson: Lesson = {
         { edgeId: 'e1', durationMs: 760, dwellMs: 160 },
         { edgeId: 'e2', durationMs: 760, dwellMs: 380, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'Password Storage Cheat Sheet',
+      publisher: 'OWASP Cheat Sheet Series',
+      year: 2026,
+      url: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html',
+      confidence: 'alta',
+      note: 'Parámetros de Argon2id, bcrypt y PBKDF2 para guardar contraseñas.',
+    },
+    {
+      title: 'API1:2023 Broken Object Level Authorization',
+      publisher: 'OWASP API Security Project',
+      year: 2023,
+      url: 'https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/',
+      confidence: 'alta',
+      note: 'Autorizar cada objeto en el servidor, no solo ocultar botones.',
+    },
+    {
+      title: 'RFC 7636: Proof Key for Code Exchange by OAuth Public Clients',
+      publisher: 'IETF',
+      year: 2015,
+      url: 'https://www.rfc-editor.org/rfc/rfc7636',
+      confidence: 'alta',
+      note: 'Origen de PKCE para apps móviles y clientes públicos.',
+    },
+    {
+      title: 'RFC 9700: Best Current Practice for OAuth 2.0 Security',
+      publisher: 'IETF',
+      year: 2025,
+      url: 'https://www.rfc-editor.org/rfc/rfc9700.html',
+      confidence: 'alta',
+      note: 'PKCE obligatorio para clientes públicos y abandono del flujo implícito.',
+    },
+    {
+      title: 'SP 800-207: Zero Trust Architecture',
+      publisher: 'NIST',
+      year: 2020,
+      url: 'https://csrc.nist.gov/pubs/sp/800/207/final',
+      confidence: 'alta',
+      note: 'Confianza cero: cada llamada prueba su identidad, también las internas.',
+    },
+    {
+      title: 'Scrub 6.5 Million - It Was 117 Million Passwords Stolen From LinkedIn in 2012',
+      publisher: 'SecurityWeek',
+      year: 2016,
+      url: 'https://www.securityweek.com/scrub-65-million-it-was-117-million-passwords-stolen-linkedin-2012/',
+      confidence: 'baja',
+      note: 'Cifra de unos 117 millones de contraseñas de la brecha de LinkedIn.',
     },
   ],
 }

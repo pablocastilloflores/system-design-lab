@@ -2,17 +2,10 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 03 · Escalado — reescritura v2 de «Estrategias de Caché y CDN».
- * Va después de `balanceo-de-carga` y se apoya en `red-moderna-http3-edge` (que presenta CDN y Edge)
+ * Va después de `balanceo-de-carga` y se apoya en `red-moderna-http3-edge` (que define CDN y Edge: aquí solo se remite)
  * y en `rest-y-http` (Cache-Control).
- * Fuentes verificadas (dic. 2026):
- * - Martin Fowler, bliki «TwoHardThings» (14 jul. 2009): frase atribuida a Phil Karlton.
- * - Documentación de Redis, «Key eviction» (2026): políticas noeviction, allkeys-lru, allkeys-lfu, volatile-*;
- *   LRU aproximado por muestreo; LFU disponible desde Redis 4.0; allkeys-lru como buena opción por defecto.
- * - Nishtala et al., «Scaling Memcache at Facebook», NSDI 2013: permisos de regeneración (leases) contra
- *   las estampidas por clave popular.
- * - Vattani, Chierichetti y Lowenstein, «Optimal Probabilistic Cache Stampede Prevention», PVLDB 8 (VLDB 2015).
- * - RFC 9111, «HTTP Caching» (junio 2022): directiva Cache-Control private.
- * - Cálculos propios (aritmética): QPS que llegan a la BD según la tasa de aciertos; tamaño de la estampida.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * Cálculos propios (aritmética): QPS que llegan a la BD según la tasa de aciertos; tamaño de la estampida.
  */
 const lesson: Lesson = {
   id: 'cache-y-cdn',
@@ -22,7 +15,7 @@ const lesson: Lesson = {
   template: 'v2',
   title: 'Estrategias de Caché y CDN',
   summary:
-    'Cómo una caché quita trabajo repetido a tu base de datos y qué precio cobra: Cache-Aside paso a paso, TTL, invalidación y evicción (LRU/LFU), Write-Through vs. Write-Back, cómo evitar una estampida cuando vence la clave popular, CDN vs. Redis y qué nunca debes cachear con una clave compartida.',
+    'Cómo una caché quita trabajo repetido a tu base de datos y qué precio cobra: Cache-Aside paso a paso, TTL, invalidación y evicción (LRU/LFU), Write-Through vs. Write-Back, cómo evitar una estampida cuando vence la clave popular, CDN vs. Redis (purga y stale-while-revalidate) y qué nunca debes cachear con una clave compartida.',
   durationMin: 14,
   difficulty: 'Principiante',
   recommended4thSem: true,
@@ -38,6 +31,7 @@ const lesson: Lesson = {
     'Coalescing',
     'Jitter',
     'Cache-Busting',
+    'stale-while-revalidate',
   ],
   relatedChallengeIds: ['reto-cache-stampede', 'audit-rag-cache-leak'],
   youWillLearn: [
@@ -45,7 +39,7 @@ const lesson: Lesson = {
     'Las tres formas en que un dato sale de la caché: TTL, invalidación y evicción (LRU/LFU)',
     'Cuándo escribir con Write-Through y cuándo (casi nunca) con Write-Back',
     'Qué es un Cache Stampede y cómo lo frenan el coalescing, el jitter y el refresco anticipado',
-    'Qué va en la CDN, qué va en Redis y qué NO se cachea con una clave compartida',
+    'Qué va en la CDN (y cómo purgarla), qué va en Redis y qué NO se cachea con una clave compartida',
   ],
   defaultSim: {
     scenarioKind: 'stampede',
@@ -342,10 +336,12 @@ const lesson: Lesson = {
       id: 'cache-6',
       shortTitle: 'CDN vs. Redis',
       tag: 'CLAVE',
-      title: 'CDN vs. Redis, y qué NO cachear',
+      title: 'CDN vs. Redis: purgar, servir lo vencido y qué NO cachear',
       paragraphs: [
-        'La CDN guarda respuestas HTTP públicas cerca del usuario: imágenes, JavaScript, CSS y páginas iguales para todos. Redis guarda datos de tu aplicación junto a tus servidores: resultados de consultas, rankings, sesiones. Se suman: la CDN evita que la petición llegue a tu API, y Redis evita que la API llegue a la base de datos.',
-        'Para archivos estáticos usa Cache-Busting: incluye un hash del contenido en el nombre (app.3f9a.js) y deja que la CDN lo guarde un año. Al desplegar una versión nueva el nombre cambia, así que nadie ve código viejo y no tienes que invalidar nada.',
+        'Qué es una CDN ya lo viste en la lección «Red moderna». Aquí importa cómo se combina con Redis, que guarda datos de tu aplicación junto a tus servidores: resultados de consultas, rankings, sesiones. Se suman: la CDN evita que la petición llegue a tu API, y Redis evita que la API llegue a la base de datos.',
+        'Cuando un contenido cambia, la CDN también necesita invalidación; ahí se llama purga. Le pides al proveedor que borre una URL (lo recomendado), todo lo de una etiqueta o un prefijo, o la caché completa. Purgar todo es arriesgado: cada nodo pierde sus copias y, por un rato, las peticiones vuelven en masa a tu servidor de origen. Purga solo lo que cambió.',
+        'Para archivos estáticos, mejor evita purgar con Cache-Busting: incluye un hash del contenido en el nombre (app.3f9a.js) y deja que la CDN lo guarde un año. Al desplegar una versión nueva el nombre cambia, así que nadie ve código viejo y no hay nada que purgar.',
+        'Para páginas públicas que cambian seguido existe stale-while-revalidate (RFC 5861, 2010). Con Cache-Control: max-age=600, stale-while-revalidate=30, la copia vale 10 minutos y, ya vencida, puede servirse 30 s más mientras la caché pide la nueva en segundo plano. Es la idea del paso anterior: el usuario recibe la copia anterior unos instantes y no espera al origen.',
         'Qué NO cachear con una clave compartida: datos de un usuario (su perfil, su carrito) ni decisiones de permiso. Si la CDN guarda /mi-perfil usando solo la URL como clave, el segundo visitante recibe el perfil del primero. Marca esas respuestas con Cache-Control: private (RFC 9111, 2022) y, en Redis, incluye el id del usuario en la clave.',
       ],
       whenNotToUse: 'No pongas caché delante de datos que cambian en cada lectura o que casi nunca se repiten (búsquedas únicas, saldos en tiempo real): la tasa de aciertos será baja y solo agregarás un salto más y otra copia que puede mentir.',
@@ -415,7 +411,8 @@ const lesson: Lesson = {
           ['Write-Through', 'Caché al día después de escribir', 'Cada escritura paga dos pasos', '—'],
           ['Write-Back', 'Escrituras muy rápidas, en lotes', 'Pierde lo pendiente si la caché cae', '—'],
           ['Defensas contra Cache Stampede', 'Coalescing, jitter en el TTL y refresco anticipado', 'El candado de refresco necesita timeout', 'Facebook, NSDI 2013; Vattani et al., VLDB 2015'],
-          ['CDN + Cache-Busting', 'Estáticos y páginas públicas cerca del usuario', 'Nunca datos por usuario sin Cache-Control: private', 'RFC 9111 (2022)'],
+          ['CDN + Cache-Busting', 'Estáticos y páginas públicas cerca del usuario', 'Purga solo lo que cambió; nunca datos por usuario sin Cache-Control: private', 'RFC 9111 (2022); Cloudflare, «Purge cache»'],
+          ['stale-while-revalidate', 'Servir la copia vencida unos segundos mientras se refresca', 'Solo para datos que toleran unos segundos de atraso', 'RFC 5861 (2010)'],
           ['Redis', 'Datos dinámicos junto a la API', 'La clave debe incluir usuario, permisos y versión', '—'],
         ],
       },
@@ -434,6 +431,14 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 750, dwellMs: 260, burst: 'ok', parallelWithPrev: true },
       ],
     },
+  ],
+  references: [
+    { title: 'Key eviction', publisher: 'Redis Docs', year: 2026, url: 'https://redis.io/docs/latest/develop/reference/eviction/', confidence: 'alta', note: 'Políticas de evicción, LRU aproximado por muestreo y LFU desde Redis 4.0.' },
+    { title: 'Scaling Memcache at Facebook', publisher: 'USENIX NSDI (R. Nishtala et al.)', year: 2013, url: 'https://www.usenix.org/conference/nsdi13/technical-sessions/presentation/nishtala', confidence: 'alta', note: 'Permisos de regeneración (leases) contra la estampida en claves populares.' },
+    { title: 'Optimal Probabilistic Cache Stampede Prevention', publisher: 'PVLDB 8(8) (A. Vattani, F. Chierichetti y K. Lowenstein)', year: 2015, url: 'https://www.vldb.org/pvldb/vol8/p886-vattani.pdf', confidence: 'alta', note: 'Refresco anticipado con probabilidad creciente al acercarse el vencimiento.' },
+    { title: 'RFC 9111: HTTP Caching', publisher: 'IETF', year: 2022, url: 'https://www.rfc-editor.org/rfc/rfc9111', confidence: 'alta', note: 'Cache-Control: private para respuestas de un solo usuario.' },
+    { title: 'RFC 5861: HTTP Cache-Control Extensions for Stale Content', publisher: 'IETF (M. Nottingham)', year: 2010, url: 'https://www.rfc-editor.org/rfc/rfc5861', confidence: 'alta', note: 'stale-while-revalidate: servir la copia vencida mientras se refresca en segundo plano.' },
+    { title: 'Purge cache', publisher: 'Cloudflare Docs', year: 2026, url: 'https://developers.cloudflare.com/cache/how-to/purge-cache/', confidence: 'alta', note: 'Purga en la CDN por URL (recomendada), por etiqueta, por prefijo o de todo.' },
   ],
 }
 

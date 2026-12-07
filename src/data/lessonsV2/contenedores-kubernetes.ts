@@ -4,21 +4,8 @@ import type { Lesson } from '../types'
  * Módulo 08 · Despliegue — lección NUEVA: contenedores y Kubernetes.
  * Va después de `pruebas-y-cicd` (orden 10). La lección siguiente del módulo trata la automatización
  * de la infraestructura; aquí solo se anuncia.
- * Fuentes verificadas (consultadas en diciembre de 2026):
- * - Kubernetes Blog, «10 Years of Kubernetes» (6 jun 2024): primer commit el 6 de junio de 2014; Borg adoptó
- *   contenedores de Linux desde mediados de los 2000; Docker se presentó en una charla relámpago de 5 min en PyCon (marzo 2013).
- * - Open Container Initiative, «About the OCI»: creada el 22 de junio de 2015 bajo la Linux Foundation por Docker,
- *   CoreOS y otras empresas; especificaciones runtime-spec, image-spec y distribution-spec.
- * - Docker Docs, «Building best practices»: builds multi-etapa, base mínima, fijar la imagen base por digest
- *   (las etiquetas son mutables), USER sin privilegios.
- * - Kubernetes docs, «Liveness, Readiness, and Startup Probes»: liveness reinicia el contenedor; readiness quita la IP
- *   del Pod de los Services; startup retrasa a las demás.
- * - Kubernetes docs, «Deployments»: RollingUpdate con maxUnavailable y maxSurge de 25 % por defecto.
- * - Kubernetes docs, «Horizontal Pod Autoscaling»: ciclo de 15 s por defecto; sin requests no actúa sobre la CPU.
- * - Kubernetes docs, «Pod Security Standards»: el perfil Restricted exige correr sin root.
- * - CNCF, anuncio del Annual Cloud Native Survey 2025 (20 ene 2026): 82 % de usuarios de contenedores con Kubernetes
- *   en producción; 66 % de las organizaciones que hospedan modelos de IA generativa usan Kubernetes para parte o toda
- *   su inferencia; 44 % aún no corre cargas de IA/ML en Kubernetes.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * También consultadas: OCI, «About the OCI» (22 jun 2015), y Kubernetes docs, «Deployments» y «Pod Security Standards».
  */
 const lesson: Lesson = {
   id: 'contenedores-kubernetes',
@@ -540,6 +527,48 @@ const lesson: Lesson = {
       ],
       edges: [{ id: 'e1', from: 'img', to: 'k8s', type: 'response', label: 'Despliegue seguro' }],
       sequence: [{ edgeId: 'e1', durationMs: 820, dwellMs: 380, burst: 'ok' }],
+    },
+  ],
+  references: [
+    {
+      title: '10 Years of Kubernetes',
+      publisher: 'Kubernetes Blog',
+      year: 2024,
+      url: 'https://kubernetes.io/blog/2024/06/06/10-years-of-kubernetes/',
+      confidence: 'media',
+      note: 'Historia: Borg, Docker (2013) y primer commit (2014).',
+    },
+    {
+      title: 'Building best practices',
+      publisher: 'Docker Docs',
+      year: 2026,
+      url: 'https://docs.docker.com/build/building/best-practices/',
+      confidence: 'alta',
+      note: 'Multi-etapa, base mínima, digest y USER.',
+    },
+    {
+      title: 'Liveness, Readiness, and Startup Probes',
+      publisher: 'Kubernetes Docs',
+      year: 2026,
+      url: 'https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/',
+      confidence: 'alta',
+      note: 'Qué hace cada sonda.',
+    },
+    {
+      title: 'Horizontal Pod Autoscaling',
+      publisher: 'Kubernetes Docs',
+      year: 2026,
+      url: 'https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/',
+      confidence: 'alta',
+      note: 'Ciclo de 15 s y requests de CPU.',
+    },
+    {
+      title: 'CNCF Annual Cloud Native Survey 2025 (anuncio)',
+      publisher: 'Cloud Native Computing Foundation',
+      year: 2026,
+      url: 'https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/',
+      confidence: 'baja',
+      note: 'Encuesta: 82 % usa Kubernetes en producción.',
     },
   ],
 }

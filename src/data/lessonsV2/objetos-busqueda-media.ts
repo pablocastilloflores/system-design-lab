@@ -2,15 +2,7 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 04 · Almacenamiento — reescritura v2 de `objetos-busqueda-media` (orden 30, después de `consenso-quorum-lider`).
- * Fuentes verificadas (dic. 2026):
- * - AWS, Amazon S3 User Guide, «Download and upload objects with presigned URLs»: las URL prefirmadas son
- *   «bearer tokens», se pueden usar varias veces hasta vencer y duran como máximo 7 días con Signature Version 4.
- * - PostgreSQL 18 docs, «Index Types» (11.2): LIKE solo usa B-tree si el patrón está anclado al inicio; GIN es un índice invertido.
- * - PostgreSQL 18 docs, «Controlling Text Search» (12.3): ts_rank / ts_rank_cd ordenan por frecuencia, cercanía y zona
- *   del documento y «do not use any global information».
- * - Stephen Robertson y Hugo Zaragoza, «The Probabilistic Relevance Framework: BM25 and Beyond»,
- *   Foundations and Trends in Information Retrieval 3(4), 2009: saturación de frecuencia (k1), largo (b) e IDF.
- * - Elasticsearch Reference 5.0, «Similarity module»: BM25 es la similitud por defecto.
+ * Fuentes: ver `references` (visibles para el alumno).
  */
 const lesson: Lesson = {
   id: 'objetos-busqueda-media',
@@ -352,7 +344,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Empieza con FTS de PostgreSQL: los datos y el índice viven juntos, se actualizan en la misma transacción y no hay nada más que operar. Alcanza para mucho más de lo que se suele creer en catálogos, foros o plataformas de cursos.',
         'Separa un motor dedicado (Elasticsearch, OpenSearch) cuando lo pida una medición o una necesidad concreta: relevancia ajustable con BM25 y sinónimos, tolerancia a errores de tipeo, facetas (filtros con conteos: «Redes (12) · Bases de datos (8)»), autocompletado, o tantas búsquedas que compiten con las transacciones por la CPU de la BD.',
-        'El precio: ahora hay dos copias de los datos. La BD sigue siendo la fuente de verdad y el motor se actualiza de forma asíncrona, con consistencia eventual: un curso recién creado puede tardar unos segundos en aparecer. Copiar cada cambio sin perder ninguno no es trivial; en el módulo 06 verás un patrón confiable para hacerlo.',
+        'El precio: ahora hay dos copias de los datos. La BD sigue siendo la fuente de verdad y el motor se actualiza de forma asíncrona, con consistencia eventual: un curso recién creado puede tardar unos segundos en aparecer. Copiar cada cambio sin perder ninguno no es trivial; en el módulo 07 verás un patrón confiable para hacerlo.',
       ],
       whenNotToUse:
         'No montes un clúster de búsqueda para 5,000 filas y un filtro: es otro sistema que monitorear, actualizar, respaldar y mantener sincronizado. Y nunca lo uses como fuente de verdad: si se corrompe, debes poder reconstruirlo desde la BD.',
@@ -409,7 +401,7 @@ const lesson: Lesson = {
           ['Guardar fotos, PDFs, videos', 'Object Storage + metadatos en PostgreSQL', 'Archivos diminutos: la BD también sirve', 'Criterio de diseño (sin cifra)'],
           ['Subir archivos grandes', 'URL prefirmada de minutos + verificación posterior', 'Reutilizable hasta vencer; máx. 7 días (SigV4)', 'AWS, Amazon S3 User Guide'],
           ['Descargar rápido y barato', 'CDN con claves inmutables (v4.webp)', 'Poco útil si nadie repite descargas', 'Lección «Caché y CDN» (módulo 03)'],
-          ['Buscar palabras', 'PostgreSQL FTS (tsvector + índice GIN)', 'LIKE \'%x%\' no usa B-Tree', 'PostgreSQL 18 docs, «Index Types»'],
+          ['Buscar palabras', 'PostgreSQL FTS (tsvector + índice GIN)', 'LIKE \'%x%\' no usa B-Tree', 'PostgreSQL 19 docs, «Index Types»'],
           ['Ordenar por relevancia', 'BM25 (motor dedicado)', 'ts_rank no usa información global (IDF)', 'Robertson y Zaragoza (2009); PostgreSQL docs 12.3; Elasticsearch 5.0'],
           ['Motor de búsqueda aparte', 'Solo con necesidad medida', 'Segunda copia con consistencia eventual', 'Criterio de diseño (sin cifra)'],
         ],
@@ -422,6 +414,13 @@ const lesson: Lesson = {
       edges: [{ id: 'e1', from: 'db', to: 's3', type: 'response', label: 'Referencia por clave' }],
       sequence: [{ edgeId: 'e1', durationMs: 780, dwellMs: 360, burst: 'ok' }],
     },
+  ],
+  references: [
+    { title: 'Download and upload objects with presigned URLs', publisher: 'AWS Documentation (Amazon S3)', year: 2026, url: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html', confidence: 'alta', note: 'URL prefirmadas: reutilizables hasta vencer, máximo 7 días con SigV4.' },
+    { title: 'Index Types (PostgreSQL 19, §11.2)', publisher: 'PostgreSQL Global Development Group', year: 2026, url: 'https://www.postgresql.org/docs/19/indexes-types.html', confidence: 'alta', note: 'LIKE solo usa B-tree con patrón anclado al inicio; GIN es un índice invertido.' },
+    { title: 'Controlling Text Search (PostgreSQL 19, §12.3)', publisher: 'PostgreSQL Global Development Group', year: 2026, url: 'https://www.postgresql.org/docs/19/textsearch-controls.html', confidence: 'alta', note: 'ts_rank y ts_rank_cd no usan información global de la colección.' },
+    { title: 'The Probabilistic Relevance Framework: BM25 and Beyond', publisher: 'Foundations and Trends in IR (S. Robertson y H. Zaragoza)', year: 2009, url: 'https://nowpublishers.com/article/Details/INR-019', confidence: 'alta', note: 'BM25: saturación de frecuencia (k1), largo del documento (b) e IDF.' },
+    { title: 'Similarity module (Elasticsearch Reference 5.0)', publisher: 'Elastic', year: 2016, url: 'https://www.elastic.co/guide/en/elasticsearch/reference/5.0/index-modules-similarity.html', confidence: 'alta', note: 'BM25 es la similitud por defecto desde Elasticsearch 5.0.' },
   ],
 }
 

@@ -1,29 +1,10 @@
 import type { Lesson } from '../types'
 
 /**
- * Fuentes verificadas (consultadas en diciembre de 2026):
- * - Martin Fowler, bliki «SnowflakeServer» (10 jul 2012) e «InfrastructureAsCode» (1 mar 2016).
- * - Licencia de Terraform (github.com/hashicorp/terraform/LICENSE): Business Source License 1.1 desde la 1.6.0,
- *   anunciada en agosto de 2023 (InfoQ, 15 ago 2023); cada versión pasa a MPL 2.0 cuatro años después de publicarse.
- *   IBM completó la compra de HashiCorp el 27 feb 2025 (IBM Newsroom).
- * - OpenTofu: bifurcación bajo MPL 2.0 (sept. 2023), en la Linux Foundation; sandbox de la CNCF desde el 23 abr 2025
- *   (cncf.io/projects/opentofu). OpenTofu 1.7 añadió cifrado del estado (Linux Foundation, 30 abr 2024).
- * - Terraform docs, «Manage sensitive data»: el estado guarda secretos en texto plano; `sensitive` no los saca del
- *   estado; valores efímeros (1.10) y argumentos de solo escritura (1.11).
- * - OpenGitOps Principles v1.0.0 (opengitops.dev): declarativo, versionado e inmutable, obtenido automáticamente,
- *   reconciliado continuamente. Argo y Flux, proyectos graduados de la CNCF (dic. y nov. 2022).
- * - CNCF Annual Cloud Native Survey 2025 (comunicado del 20 ene 2026): 58 % de los «innovadores» usa principios
- *   GitOps de forma extensiva frente al 23 % de los «adoptadores»; 0 % de los «exploradores».
- * - AWS Compute Blog (19-nov-2026): 30 min para Event Functions, 15 min para Web Functions; 3 s por defecto; 1,000 ejecuciones concurrentes
- *   por región por defecto. AWS Compute Blog (7 ago 2025): los arranques en frío suelen afectar a < 1 % de las
- *   peticiones; Provisioned Concurrency y SnapStart los mitigan. AWS Compute Blog (2019): RDS Proxy con Lambda.
- * - Cloud Run docs: tiempo límite de petición por defecto 5 min, máximo 60 min.
- * - PostgreSQL docs, max_connections: «normalmente 100» por defecto.
- * - CNCF TAG App Delivery, «Platforms White Paper» (abr. 2023): reducir la carga cognitiva, plataforma como producto,
- *   portales (Backstage), métricas de adopción y satisfacción; plataformas desconectadas encuentran resistencia.
- * - Martin Fowler, bliki «TeamTopologies» (2023), sobre el libro de Skelton y Pais (2019).
- * - Spotify Engineering, «How We Use Golden Paths to Solve Fragmentation…» (17 ago 2020).
- * - CNCF Blog (15 mar 2022): Backstage, creado en Spotify, código abierto en 2020, incubado en la CNCF.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * También consultadas: Fowler, «SnowflakeServer» (2012); licencia de Terraform (BSL 1.1 desde 1.6) e IBM Newsroom
+ * (27 feb 2025); cncf.io/projects/opentofu; Cloud Run docs (timeout); PostgreSQL docs (max_connections); CNCF Annual
+ * Survey 2025 (20 ene 2026); Spotify Engineering (17 ago 2020); AWS, resumen del incidente de S3 (2017).
  */
 const lesson: Lesson = {
   id: 'iac-gitops-serverless',
@@ -168,6 +149,7 @@ const lesson: Lesson = {
           { label: 'Flujo', value: 'plan (revisar) → apply (ejecutar)' },
         ],
       },
+      why: 'Con la nube, crear un servidor pasó a ser una llamada a una API, y los equipos empezaron a manejar más recursos de los que podían cuidar a mano: los copos de nieve se multiplicaban. Fowler (2016) resume la respuesta: tratar la infraestructura como software, en archivos versionados y revisados, para recrearla igual cuantas veces haga falta.',
       whenNotToUse:
         'Para un experimento de una tarde que borrarás hoy, escribir módulos es excesivo. Pero en cuanto algo tenga usuarios o haya que repetirlo, pásalo a código: ambas herramientas pueden importar recursos que se crearon a mano.',
       commonMistake:
@@ -291,6 +273,7 @@ const lesson: Lesson = {
         title: 'Mitigar el arranque en frío cuesta dinero',
         text: 'Instancias siempre calientes (Provisioned Concurrency en Lambda, instancias mínimas en Cloud Run) o SnapStart reducen la espera. Funcionan, pero vuelves a pagar por capacidad ociosa: es el mismo trade-off con otra perilla.',
       },
+      why: 'Para un servicio pequeño, tener servidores encendidos todo el día significaba pagar y parchar máquinas que pasaban horas sin peticiones. AWS presentó Lambda en noviembre de 2014 para ejecutar código en respuesta a eventos sin administrar servidores y cobrar solo por el cómputo usado (AWS, 2014).',
       whenNotToUse:
         'Con tráfico alto y constante las 24 horas, pagar por invocación suele salir más caro que instancias encendidas que ya aprovechas. Y si cada milisegundo de la cola de latencia importa (pagos, juegos en tiempo real), los arranques en frío estorban.',
       hudPills: [
@@ -348,6 +331,7 @@ const lesson: Lesson = {
           ['Operación', 'Casi nula', 'Baja', 'Alta: actualizar y asegurar el clúster'],
         ],
       },
+      why: 'Cada nueva forma de desplegar (máquinas virtuales, contenedores, funciones) quitó trabajo operativo a cambio de control, y ninguna reemplazó del todo a las anteriores. Muchos equipos eligieron por moda y luego pagaron la mudanza o la operación: por eso se decide con los criterios del caso, no con la herramienta más popular.',
       commonMistake:
         'Elegir Kubernetes «porque lo usan las grandes» para un equipo de tres personas con dos servicios: la operación del clúster se come el tiempo de producto. Empieza por lo más gestionado que cumpla tus requisitos y sube de nivel cuando un límite real te obligue.',
       hudPills: [
@@ -442,6 +426,7 @@ const lesson: Lesson = {
         'IaC sin revisión: el código de infraestructura tiene un radio de impacto enorme. Un apply sin leer el plan puede reemplazar una BD (destruirla y crearla vacía) por un cambio que parecía inocente, como renombrarla. Exige revisión humana del plan en cada PR y marca los recursos con datos con prevent_destroy.',
         'Secretos en el estado: la documentación de Terraform advierte que el archivo de estado guarda en texto plano los valores sensibles, como la contraseña de la BD, aunque los marques como sensitive. Guárdalo en un almacenamiento remoto cifrado y con acceso restringido. OpenTofu 1.7 (2024) añadió cifrado del estado, y Terraform 1.11, argumentos de solo escritura que no se guardan.',
       ],
+      why: 'En febrero de 2017, un comando de mantenimiento de Amazon S3 con un parámetro mal escrito retiró más servidores de los previstos y dejó el servicio caído durante horas en la región US-EAST-1 (AWS, resumen del incidente, 2017). La automatización amplifica los errores igual que los aciertos: por eso se revisa el plan y se limita lo que un cambio puede destruir.',
       commonMistake:
         'Tratar el código de infraestructura como «solo configuración» y aprobar PRs sin leer el plan. Un «destroy and then create» sobre la BD de producción ocupa en el diff lo mismo que cambiar una etiqueta.',
       hudPills: [
@@ -516,6 +501,48 @@ const lesson: Lesson = {
       ],
       edges: [{ id: 'e1', from: 'git', to: 'prod', type: 'response', label: 'GitOps' }],
       sequence: [{ edgeId: 'e1', durationMs: 820, dwellMs: 380, burst: 'ok' }],
+    },
+  ],
+  references: [
+    {
+      title: 'InfrastructureAsCode',
+      publisher: 'Martin Fowler',
+      year: 2016,
+      url: 'https://martinfowler.com/bliki/InfrastructureAsCode.html',
+      confidence: 'media',
+      note: 'Definición de IaC.',
+    },
+    {
+      title: 'Manage sensitive data in your configuration',
+      publisher: 'HashiCorp, Terraform Docs',
+      year: 2026,
+      url: 'https://developer.hashicorp.com/terraform/language/manage-sensitive-data',
+      confidence: 'alta',
+      note: 'Secretos en texto plano en el estado.',
+    },
+    {
+      title: 'OpenGitOps Principles v1.0.0',
+      publisher: 'OpenGitOps (CNCF)',
+      year: 2021,
+      url: 'https://opengitops.dev/',
+      confidence: 'alta',
+      note: 'Los cuatro principios de GitOps.',
+    },
+    {
+      title: 'Announcing 30-minute timeout for on-demand AWS Lambda Event Functions',
+      publisher: 'AWS Compute Blog',
+      year: 2026,
+      url: 'https://aws.amazon.com/blogs/compute/announcing-30-minute-timeout-for-on-demand-aws-lambda-event-functions/',
+      confidence: 'media',
+      note: 'Límites de tiempo de Lambda.',
+    },
+    {
+      title: 'Announcing a white paper on platforms for cloud native computing',
+      publisher: 'CNCF TAG App Delivery',
+      year: 2023,
+      url: 'https://www.cncf.io/blog/2023/04/11/announcing-a-white-paper-on-platforms-for-cloud-native-computing/',
+      confidence: 'media',
+      note: 'Plataforma como producto; medir adopción.',
     },
   ],
 }

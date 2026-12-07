@@ -1,9 +1,10 @@
 import type { Lesson } from '../types'
 
 /**
- * Módulo 06 · Nivel 3 — Reescritura v2 de «AI System Design (RAG) y FinOps».
+ * Módulo 07 · Nivel 3 — Reescritura v2 de «AI System Design (RAG) y FinOps».
  * Un concepto principal por paso: problema → flujo RAG → permisos por tenant → latencia y cachés
- * → evaluación → FinOps → resumen. Fuentes verificadas (2020–2026) citadas en prosa e infoCards.
+ * → evaluación → FinOps → resumen.
+ * Fuentes: ver `references` (visibles para el alumno).
  */
 const lesson: Lesson = {
   id: 'ai-system-design-rag-finops',
@@ -18,7 +19,7 @@ const lesson: Lesson = {
   difficulty: 'Avanzado',
   recommended4thSem: false,
   available: true,
-  prerequisites: ['websockets-y-tiempo-real', 'cache-y-cdn', 'objetos-busqueda-media', 'rate-limiting-retries'],
+  prerequisites: ['websockets-y-tiempo-real', 'cache-y-cdn', 'objetos-busqueda-media', 'rate-limiting-retries', 'autenticacion-autorizacion'],
   introducesTerms: [
     'Alucinación',
     'RAG',
@@ -620,6 +621,48 @@ const lesson: Lesson = {
       ],
       edges: [{ id: 'e1', from: 'llm', to: 'otel', type: 'response', label: 'Mejora con evidencia' }],
       sequence: [{ edgeId: 'e1', durationMs: 780, dwellMs: 360, burst: 'ok' }],
+    },
+  ],
+  references: [
+    {
+      title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+      publisher: 'P. Lewis et al., NeurIPS',
+      year: 2020,
+      url: 'https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html',
+      confidence: 'alta',
+      note: 'Artículo que define RAG.',
+    },
+    {
+      title: 'LLM01:2026 Prompt Injection',
+      publisher: 'OWASP GenAI Security Project',
+      year: 2026,
+      url: 'https://genai.owasp.org/llm2026/llm012026-prompt-injection/',
+      confidence: 'alta',
+      note: 'Inyección de prompt, riesgo n.º 1.',
+    },
+    {
+      title: 'Prompt caching',
+      publisher: 'Anthropic',
+      year: 2026,
+      url: 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching',
+      confidence: 'alta',
+      note: 'Lectura en caché a 0.1× y 5 min por defecto.',
+    },
+    {
+      title: 'LLM Benchmarking: Metrics',
+      publisher: 'NVIDIA NIM',
+      year: 2026,
+      url: 'https://docs.nvidia.com/nim/benchmarking/llm/latest/metrics.html',
+      confidence: 'alta',
+      note: 'Definición de TTFT y tiempo por token.',
+    },
+    {
+      title: 'What is FinOps?',
+      publisher: 'FinOps Foundation',
+      year: 2026,
+      url: 'https://www.finops.org/introduction/what-is-finops/',
+      confidence: 'media',
+      note: 'Definición de FinOps.',
     },
   ],
 }

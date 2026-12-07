@@ -1,11 +1,8 @@
 import type { Lesson } from '../types'
 
 /**
- * Módulo 06 · Arquitectura — reescritura v2 de «Monolito, Microservicios y Colas de Mensajes».
- * Fuentes verificadas (dic. 2026):
- * - Documentación de Apache Kafka, «Introduction» (modelos cola vs. publicar/suscribir, grupos de consumidores, retención, offsets, orden por partición).
- * - AWS, «Using dead-letter queues in Amazon SQS» (maxReceiveCount, redrive policy, aviso sobre FIFO).
- * - Martin Fowler, «Monolith First» (2015), «Microservice Premium» (2015) y «Conway's Law» (2022), que cita a Melvin Conway (Datamation, 1968).
+ * Módulo 07 · Arquitectura — reescritura v2 de «Monolito, Microservicios y Colas de Mensajes».
+ * Fuentes: ver `references` (visibles para el alumno).
  * Esta lección NO nombra los patrones de consistencia de eventos: los enseña `outbox-cdc-idempotencia`.
  */
 const lesson: Lesson = {
@@ -134,6 +131,7 @@ const lesson: Lesson = {
         { type: '+', text: 'Workers que procesan en segundo plano y confirman al terminar' },
         { type: '-', text: 'La caída del proveedor de correo ya no rompe la compra' },
       ],
+      why: 'Las colas de mensajes nacieron para comunicar programas que no avanzan al mismo ritmo: el emisor deja el mensaje y sigue, aunque el receptor esté ocupado o caído. Es el problema del paso anterior: la compra del usuario no debería depender de que el proveedor de correo responda a tiempo.',
       whenNotToUse:
         'Si el usuario necesita el resultado para continuar (validar la tarjeta, comprobar que el asiento está libre), eso va en la petición, no en una cola. Encolar una tarea de 20 ms tampoco gana nada: solo agregas una pieza más que operar.',
       commonMistake:
@@ -258,6 +256,7 @@ const lesson: Lesson = {
         title: 'Recuerda',
         text: 'Como la cola reentrega lo que no se confirmó, el mismo mensaje puede llegar dos veces. El worker debe tolerarlo con idempotencia: enviar el boleto 42 dos veces no debe cobrar ni duplicar nada.',
       },
+      why: 'Una cola que reentrega lo no confirmado protege contra fallos pasajeros, pero un mensaje que falla siempre vuelve una y otra vez. La idea de apartarlo viene del correo postal, que enviaba las cartas imposibles de entregar a una oficina de «cartas muertas»; SQS y otras colas la adoptaron para que una persona lo revise sin frenar al resto.',
       commonMistake:
         'Configurar la DLQ y olvidarla. Sin una alarma que avise cuando entra un mensaje, los incidentes se acumulan en silencio. Y nunca reinyectes toda la DLQ a ciegas: primero corrige la causa, o el mismo mensaje volverá a atascar la cola.',
       hudPills: [
@@ -359,6 +358,7 @@ const lesson: Lesson = {
         'Pierdes además la transacción única. En el monolito, guardar el pedido y descontar inventario cabe en una transacción ACID; con dos servicios y dos bases de datos, ya no. Mantener los datos coherentes entre servicios se vuelve un problema de diseño, y lo verás de cerca en la siguiente lección.',
         'Por eso Fowler recomienda «Monolith First» (2015): la mayoría de los sistemas de microservicios exitosos empezaron como un monolito que creció demasiado. Al inicio las fronteras entre módulos son difíciles de acertar, y moverlas dentro de un monolito es mucho más barato que entre servicios.',
       ],
+      why: 'Hacia 2015 los microservicios estaban de moda y muchos equipos los adoptaron en sistemas pequeños, pagando la complejidad de la red sin necesitar la autonomía. Fowler escribió «Microservice Premium» (2015) para advertirlo: no los consideres salvo que el sistema sea demasiado complejo para manejarlo como un monolito.',
       whenNotToUse:
         'No partas en microservicios si tu equipo cabe en una sala, si el dominio todavía cambia cada semana o si nadie ha operado un sistema distribuido. Extrae un servicio cuando un módulo necesite desplegarse, escalar o fallar de forma independiente, no antes.',
       commonMistake:
@@ -423,6 +423,48 @@ const lesson: Lesson = {
         { edgeId: 'e1', durationMs: 820, dwellMs: 300, burst: 'ok' },
         { edgeId: 'e2', durationMs: 700, dwellMs: 300 },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'Introduction',
+      publisher: 'Apache Software Foundation',
+      year: 2026,
+      url: 'https://kafka.apache.org/intro',
+      confidence: 'alta',
+      note: 'Log que no borra al consumir, retención y orden por partición.',
+    },
+    {
+      title: 'Using dead-letter queues in Amazon SQS',
+      publisher: 'Amazon Web Services',
+      year: 2026,
+      url: 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html',
+      confidence: 'alta',
+      note: 'DLQ, maxReceiveCount y redrive policy.',
+    },
+    {
+      title: 'Monolith First',
+      publisher: 'Martin Fowler',
+      year: 2015,
+      url: 'https://martinfowler.com/bliki/MonolithFirst.html',
+      confidence: 'media',
+      note: 'Empezar con un monolito y partir después.',
+    },
+    {
+      title: 'Microservice Premium',
+      publisher: 'Martin Fowler',
+      year: 2015,
+      url: 'https://martinfowler.com/bliki/MicroservicePremium.html',
+      confidence: 'media',
+      note: 'El sobrecosto de los microservicios.',
+    },
+    {
+      title: "Conway's Law",
+      publisher: 'Martin Fowler',
+      year: 2022,
+      url: 'https://martinfowler.com/bliki/ConwaysLaw.html',
+      confidence: 'media',
+      note: 'Ley de Conway (Datamation, 1968).',
     },
   ],
 }

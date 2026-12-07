@@ -1,38 +1,14 @@
 import type { Lesson } from '../types'
 
 /**
- * Módulo 06 · Arquitectura — lección NUEVA: streaming y procesamiento de eventos (de la cola al log, ventanas y OLAP).
+ * Módulo 07 · Arquitectura — lección NUEVA: streaming y procesamiento de eventos (de la cola al log, ventanas y OLAP).
  * Se ubica después de `sagas-transacciones-distribuidas` (orden 17) y antes de `ai-system-design-rag-finops` (orden 20).
  * Construye sobre `monolito-microservicios-colas` (cola vs. Pub/Sub vs. log) y `outbox-cdc-idempotencia` (at-least-once,
  * consumidor idempotente, exactly-once solo dentro de Kafka) sin repetirlas.
- * Fuentes verificadas (dic. 2026):
- * - Apache Kafka, «Apache Kafka 4.0.0 Release Announcement» (18/03/2025): primera versión mayor sin ZooKeeper (KRaft por
- *   defecto); KIP-848 (nuevo protocolo de rebalanceo) GA, elimina los rebalanceos «stop-the-world»; KIP-932 en early access.
- * - Documentación de Apache Kafka 4.3, «Consumer Rebalance Protocol»: el servidor calcula la asignación, protocolo
- *   «totalmente incremental» sin barrera global de sincronización; en el cliente se activa con group.protocol=consumer y
- *   está previsto que sea el valor por defecto en Kafka 5.0.
- * - Apache Kafka, «Apache Kafka 4.2.0 Release Announcement» (17/02/2026): «Kafka Queues (Share Groups) is now production-ready».
- * - Javadoc de KafkaShareConsumer (Kafka 4.1): los share groups reparten registros de las mismas particiones entre varios
- *   consumidores «at the expense of record ordering»; confirmación por registro (acknowledge / release / reject).
- * - Javadoc de KafkaConsumer (Kafka 4.2): posición = offset del próximo registro; el total de hilos consumidores queda
- *   limitado por el total de particiones; guardar offset y resultado en el mismo sistema, de forma atómica, da exactly-once.
- * - Documentación de Apache Kafka 4.2, «Design»: la posición del consumidor en cada partición es un solo entero; productor
- *   idempotente (id de productor + número de secuencia); transacciones atómicas sobre varias particiones (desde 0.11.0.0);
- *   read_committed vs. read_uncommitted (por defecto); exactly-once hacia otros sistemas «requiere su cooperación».
- * - KIP-679 «Producer will enable the strongest delivery guarantee by default» (idempotencia activada por defecto).
- * - Documentación de Apache Flink, «Timely Stream Processing» y «Windows»: definiciones de tiempo de evento y de
- *   procesamiento (este último no determinista), Watermark(t), tiempo de evento de un operador = mínimo de sus entradas,
- *   ventanas tumbling / deslizantes / de sesión, allowed lateness = 0 por defecto y salida lateral para datos tardíos.
- *   Apache Flink 2.0.0 se publicó el 24/03/2025.
- * - T. Akidau et al., «The Dataflow Model: A Practical Approach to Balancing Correctness, Latency, and Cost in
- *   Massive-Scale, Unbounded, Out-of-Order Data Processing», PVLDB 8(12), VLDB 2015: desfase variable entre tiempo de
- *   evento y de procesamiento; watermarks como cota heurística; «never rely on any notion of completeness».
- * - Documentación de ClickHouse, «What is OLAP?» y «What is a columnar database?» (lee solo las columnas usadas,
- *   compresión por columna; las operaciones sobre filas completas se encarecen) y «Kafka table engine».
- * - Documentación de Apache Druid, «Apache Kafka ingestion» (supervisor; partición + offset para ingesta exactly-once).
- * - Documentación de Apache Pinot, «Import from Apache Kafka» (una tabla REALTIME consume todas las particiones del tema).
- * - Kleppmann y Riccomini, «Designing Data-Intensive Applications», 2.ª ed. (O'Reilly, 2026), cap. 12 «Stream Processing»
- *   (índice de O'Reilly): brokers basados en log, CDC, razonar sobre el tiempo, joins de streams, tolerancia a fallos.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * También consultadas: anuncios de Kafka 4.0.0 (18/03/2025) y 4.2.0 (17/02/2026, share groups listos para producción),
+ * javadoc de KafkaConsumer y KafkaShareConsumer, KIP-98, KIP-679, KIP-1274 (aceptado: KIP-848 por defecto en 5.0),
+ * docs de Apache Druid y Apache Pinot, y DDIA 2.ª ed., cap. 12.
  * Supuestos didácticos: la app de delivery, los horarios del ejemplo, el tema con 4 particiones y los 1,500 eventos/s de la
  * mini-misión son ilustrativos. El simulador modela los «consumidores» con el control de réplicas.
  */
@@ -219,7 +195,7 @@ const lesson: Lesson = {
         'Para repartir el trabajo, varios consumidores se registran con el mismo nombre de grupo. Así funcionan los grupos de consumidores: Kafka asigna cada partición a un solo miembro, de modo que el orden por clave se mantiene. Otro grupo (fraude, panel) recibe su propia copia de todo el flujo y lleva sus propios offsets.',
         'Consecuencia directa: el paralelismo máximo de un grupo es su número de particiones. Con 4 particiones y 6 consumidores, 2 se quedan sin nada que leer. La documentación del cliente de Kafka lo dice así: el total de hilos consumidores queda limitado por el total de particiones. Por eso las particiones se dimensionan pensando en el crecimiento.',
         'Cuando un consumidor entra, sale o deja de responder, el grupo hace un rebalanceo: reasigna las particiones entre los miembros vivos. Con el protocolo clásico, los miembros se coordinaban en una barrera de sincronización global; en el peor caso, todo el grupo dejaba de leer mientras se decidía la nueva asignación.',
-        'Kafka 4.0 (marzo de 2025) declaró listo para producción el nuevo protocolo de rebalanceo (KIP-848): el broker calcula la asignación y la aplica de forma incremental, sin barrera global, así que solo se mueven las particiones que cambian de dueño. En el cliente se activa con group.protocol=consumer; la documentación prevé que sea el valor por defecto en Kafka 5.0.',
+        'Kafka 4.0 (marzo de 2025) declaró listo para producción el nuevo protocolo de rebalanceo (KIP-848): el broker calcula la asignación y la aplica de forma incremental, sin barrera global, así que solo se mueven las particiones que cambian de dueño. En el cliente se activa con group.protocol=consumer; la documentación prevé que sea el valor por defecto en Kafka 5.0 (KIP-1274, aceptado).',
       ],
       callout: {
         kind: 'idea',
@@ -515,6 +491,48 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 620, dwellMs: 140 },
         { edgeId: 'e3', durationMs: 650, dwellMs: 300, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'Design',
+      publisher: 'Apache Software Foundation (Kafka 4.2)',
+      year: 2026,
+      url: 'https://kafka.apache.org/42/design/design/',
+      confidence: 'alta',
+      note: 'Offsets, productor idempotente, transacciones y read_committed.',
+    },
+    {
+      title: 'Consumer Rebalance Protocol',
+      publisher: 'Apache Software Foundation (Kafka 4.4)',
+      year: 2026,
+      url: 'https://kafka.apache.org/44/operations/consumer-rebalance-protocol/',
+      confidence: 'alta',
+      note: 'KIP-848: rebalanceo incremental; por defecto previsto en Kafka 5.0.',
+    },
+    {
+      title: 'Timely Stream Processing',
+      publisher: 'Apache Flink',
+      year: 2026,
+      url: 'https://ci.apache.org/projects/flink/flink-docs-master/docs/concepts/time/',
+      confidence: 'alta',
+      note: 'Tiempo de evento, de procesamiento y Watermark(t).',
+    },
+    {
+      title: 'The Dataflow Model',
+      publisher: 'T. Akidau et al., PVLDB 8(12)',
+      year: 2015,
+      url: 'https://research.google/pubs/the-dataflow-model-a-practical-approach-to-balancing-correctness-latency-and-cost-in-massive-scale-unbounded-out-of-order-data-processing/',
+      confidence: 'alta',
+      note: 'Desfase entre relojes y watermark como apuesta.',
+    },
+    {
+      title: 'What is OLAP?',
+      publisher: 'ClickHouse',
+      year: 2026,
+      url: 'https://clickhouse.com/docs/concepts/olap',
+      confidence: 'alta',
+      note: 'Bases OLAP para agregaciones amplias.',
     },
   ],
 }

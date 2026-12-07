@@ -1,12 +1,7 @@
 import type { Lesson } from '../types'
 
 /**
- * Fuentes verificadas (consultadas en diciembre de 2026):
- * - SEC, comunicado 2013-222 (Knight Capital, 1 ago 2012: código nuevo mal desplegado, >460 M USD en 45 min).
- * - Martin Fowler, «TestPyramid» (2012), que atribuye la pirámide a Mike Cohn, «Succeeding with Agile» (2009).
- * - Martin Fowler, «ContinuousDelivery» (2013): entrega continua vs. despliegue continuo.
- * - Google Cloud Blog (abril 2018): Kayenta, análisis automático de canarios de Google y Netflix.
- * - Danilo Sato, «ParallelChange», martinfowler.com (2014): expandir, migrar, contraer.
+ * Fuentes: ver `references` (visibles para el alumno).
  */
 const lesson: Lesson = {
   id: 'pruebas-y-cicd',
@@ -443,6 +438,48 @@ const lesson: Lesson = {
       ],
       edges: [{ id: 'e1', from: 'ci', to: 'prod', type: 'response', label: 'Release seguro' }],
       sequence: [{ edgeId: 'e1', durationMs: 820, dwellMs: 380, burst: 'ok' }],
+    },
+  ],
+  references: [
+    {
+      title: 'SEC Charges Knight Capital With Violations of Market Access Rule (2013-222)',
+      publisher: 'U.S. Securities and Exchange Commission',
+      year: 2013,
+      url: 'https://www.sec.gov/news/press-release/2013-222',
+      confidence: 'alta',
+      note: 'Incidente de Knight Capital (2012).',
+    },
+    {
+      title: 'TestPyramid',
+      publisher: 'Martin Fowler',
+      year: 2012,
+      url: 'https://martinfowler.com/bliki/TestPyramid.html',
+      confidence: 'media',
+      note: 'Pirámide de pruebas (Mike Cohn, 2009).',
+    },
+    {
+      title: 'ContinuousDelivery',
+      publisher: 'Martin Fowler',
+      year: 2013,
+      url: 'https://martinfowler.com/bliki/ContinuousDelivery.html',
+      confidence: 'media',
+      note: 'Entrega continua vs. despliegue continuo.',
+    },
+    {
+      title: 'Introducing Kayenta: An open automated canary analysis tool from Google and Netflix',
+      publisher: 'Google Cloud Blog',
+      year: 2018,
+      url: 'https://cloud.google.com/blog/products/gcp/introducing-kayenta-an-open-automated-canary-analysis-tool-from-google-and-netflix',
+      confidence: 'media',
+      note: 'Análisis automático de canarios.',
+    },
+    {
+      title: 'ParallelChange',
+      publisher: 'Danilo Sato, martinfowler.com',
+      year: 2014,
+      url: 'https://martinfowler.com/bliki/ParallelChange.html',
+      confidence: 'media',
+      note: 'Expandir, migrar, contraer.',
     },
   ],
 }

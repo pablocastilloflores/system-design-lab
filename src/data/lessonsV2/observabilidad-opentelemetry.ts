@@ -2,19 +2,9 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 05 · Fiabilidad — reescritura v2 de «Observabilidad: OpenTelemetry, RED/USE y Error Budgets».
- * Fuentes verificadas (dic. 2026):
- * - Google, «Site Reliability Engineering» (2016): cap. 3 «Embracing Risk» (error budget, frenar lanzamientos al agotarse),
- *   cap. 4 «Service Level Objectives» (definiciones de SLI, SLO y SLA), cap. 6 «Monitoring Distributed Systems»
- *   (qué está roto y por qué; cuatro señales doradas; esforzarse más en síntomas que en causas).
- * - Google, «The Site Reliability Workbook» (2018), cap. 5 «Alerting on SLOs»: burn rate; ventana de 30 días,
- *   2 % del presupuesto en 1 h = burn rate 14.4 y 5 % en 6 h = burn rate 6 (aviso a la guardia).
- * - Documentación de OpenTelemetry: «Collector» (recibe, procesa y exporta; neutral respecto al proveedor),
- *   «Instrumentation» (zero-code y basada en código), «Context propagation» (W3C TraceContext, traceparent),
- *   «Specification Status Summary» (protocolo OTLP estable para trazas, métricas y logs; perfiles en desarrollo).
- * - CNCF, anuncio de graduación de OpenTelemetry (21 may. 2026): nació en 2019 de la fusión de OpenTracing y OpenCensus.
- * - Grafana Labs, «The RED Method: How to instrument your services» (2018), charla de Tom Wilkie.
- * - Brendan Gregg, «The USE Method» (2012, ACM Queue «Thinking Methodically about Performance»).
- * - Prometheus, «Metric and label naming» (buenas prácticas): no usar etiquetas de alta cardinalidad (IDs, emails).
+ * Fuentes: ver `references` (visibles para el alumno).
+ * Citadas en prosa sin entrada propia: SRE Book cap. 6 «Monitoring Distributed Systems» (2016), B. Gregg «The USE
+ * Method» (2012) y Prometheus «Metric and label naming». Ventana del SLO: 30 días en toda la lección (igual que el Workbook).
  */
 const lesson: Lesson = {
   id: 'observabilidad-opentelemetry',
@@ -229,7 +219,7 @@ const lesson: Lesson = {
       tag: 'CLAVE',
       title: 'SLI, SLO y SLA: medir lo que el usuario siente',
       paragraphs: [
-        'Un SLI (indicador) es una medida concreta del servicio, por ejemplo: el porcentaje de pagos que responden bien en menos de 300 ms. Un SLO es la meta interna sobre ese indicador: «99.9 % de los pagos, medido en 28 días».',
+        'Un SLI (indicador) es una medida concreta del servicio, por ejemplo: el porcentaje de pagos que responden bien en menos de 300 ms. Un SLO es la meta interna sobre ese indicador: «99.9 % de los pagos, medido en 30 días».',
         'Un SLA es un contrato con el cliente que incluye consecuencias si no se cumple, casi siempre dinero (reembolsos o créditos). Por eso el SLO interno suele ser más exigente que el SLA: te avisa antes de romper la promesa comercial.',
         'Elige indicadores que el usuario note (latencia, errores y disponibilidad de la ruta de pago), no los que son más fáciles de medir. Las definiciones siguen al SRE Book de Google (cap. 4, 2016).',
       ],
@@ -237,7 +227,7 @@ const lesson: Lesson = {
       whenNotToUse: 'No pongas un SLO de 100 %: es imposible de cumplir y te prohíbe cambiar cualquier cosa. Tampoco definas SLOs para cada métrica interna; unos pocos sobre los recorridos críticos (pagar, iniciar sesión) bastan.',
       hudPills: [
         { label: 'SLI', value: '% pagos OK < 300 ms', tone: 'blue' },
-        { label: 'SLO', value: '99.9 % en 28 días', tone: 'olive' },
+        { label: 'SLO', value: '99.9 % en 30 días', tone: 'olive' },
       ],
       changedNodeIds: ['slo'],
       nodes: [
@@ -351,6 +341,56 @@ const lesson: Lesson = {
       ],
       edges: [{ id: 'e1', from: 'api', to: 'otel', type: 'response', label: 'Telemetría acotada' }],
       sequence: [{ edgeId: 'e1', durationMs: 780, dwellMs: 360, burst: 'ok' }],
+    },
+  ],
+  references: [
+    {
+      title: 'The Site Reliability Workbook, cap. 5: Alerting on SLOs',
+      publisher: 'Google (O\'Reilly)',
+      year: 2018,
+      url: 'https://sre.google/workbook/alerting-on-slos/',
+      confidence: 'alta',
+      note: 'Burn rate con ventana de 30 días: 2 % en 1 h = 14.4 y 5 % en 6 h = 6.',
+    },
+    {
+      title: 'Site Reliability Engineering, cap. 3: Embracing Risk',
+      publisher: 'Google (O\'Reilly)',
+      year: 2016,
+      url: 'https://sre.google/sre-book/embracing-risk/',
+      confidence: 'alta',
+      note: 'Error budget y frenar lanzamientos cuando se agota.',
+    },
+    {
+      title: 'Site Reliability Engineering, cap. 4: Service Level Objectives',
+      publisher: 'Google (O\'Reilly)',
+      year: 2016,
+      url: 'https://sre.google/sre-book/service-level-objectives/',
+      confidence: 'alta',
+      note: 'Definiciones de SLI, SLO y SLA.',
+    },
+    {
+      title: 'Specification Status Summary',
+      publisher: 'OpenTelemetry',
+      year: 2026,
+      url: 'https://opentelemetry.io/docs/specs/status/',
+      confidence: 'alta',
+      note: 'OTLP estable para trazas, métricas y logs; perfiles en desarrollo.',
+    },
+    {
+      title: 'Cloud Native Computing Foundation Announces OpenTelemetry\'s Graduation',
+      publisher: 'CNCF',
+      year: 2026,
+      url: 'https://www.cncf.io/announcements/2026/05/21/cloud-native-computing-foundation-announces-opentelemetrys-graduation/',
+      confidence: 'alta',
+      note: 'Graduación en mayo de 2026 y origen en la fusión de OpenTracing y OpenCensus.',
+    },
+    {
+      title: 'The RED Method: How to Instrument Your Services',
+      publisher: 'Grafana Labs (T. Wilkie)',
+      year: 2018,
+      url: 'https://grafana.com/blog/the-red-method-how-to-instrument-your-services/',
+      confidence: 'media',
+      note: 'Método RED y por qué USE no encaja con servicios.',
     },
   ],
 }

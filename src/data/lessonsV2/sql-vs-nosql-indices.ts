@@ -2,17 +2,7 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 04 · Almacenamiento — reescritura v2 de `sql-vs-nosql-indices` (orden 10, primera del módulo).
- * Fuentes verificadas (dic. 2026):
- * - PostgreSQL 18 docs, «Index Types» (11.2): CREATE INDEX crea un B-tree por defecto; LIKE solo usa B-tree con patrón anclado al inicio.
- * - PostgreSQL, anuncio «PostgreSQL 18 Released!» (25-sep-2025): «skip scan» en índices B-tree multicolumna.
- * - PostgreSQL 18 docs, «Transaction Isolation» (13.2): las 4 anomalías, tabla 13.1, Read Committed por defecto,
- *   Read Uncommitted se comporta como Read Committed, fallas de serialización con SQLSTATE 40001 y reintento completo.
- * - PostgreSQL 18 docs, «MVCC Introduction» (13.1): «reading never blocks writing and writing never blocks reading».
- * - Theo Härder y Andreas Reuter, «Principles of Transaction-Oriented Database Recovery», ACM Computing Surveys (1983): acrónimo ACID.
- * - Stack Overflow Developer Survey 2025, sección Databases: PostgreSQL 55.6 % de uso (la más usada).
- * - DeCandia et al., «Dynamo: Amazon's Highly Available Key-value Store», SOSP (2007).
- * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), según el índice de O'Reilly: cap. 3 (modelo relacional vs.
- *   documental), cap. 4 (B-trees, LSM, índices secundarios) y cap. 8 (ACID, niveles de aislamiento, snapshot isolation).
+ * Fuentes: ver `references` (visibles para el alumno).
  * Las cifras de páginas y saltos del árbol son ESTIMACIONES didácticas con supuestos explícitos en la prosa.
  */
 const lesson: Lesson = {
@@ -35,7 +25,10 @@ const lesson: Lesson = {
     'EXPLAIN',
     'ACID',
     'Nivel de aislamiento',
+    'WAL',
     'MVCC',
+    'Actualización perdida',
+    'Write skew',
     'Invariante',
     'Bloqueo pesimista',
     'Bloqueo optimista',
@@ -45,7 +38,7 @@ const lesson: Lesson = {
   youWillLearn: [
     'Por qué una consulta sin índice lee la tabla completa y cómo un índice B-Tree la reduce a 3 o 4 lecturas',
     'Cuánto cuesta cada índice en escrituras y cómo comprobar el plan real con EXPLAIN',
-    'Qué garantiza una transacción ACID y qué anomalías evita cada nivel de aislamiento',
+    'Qué garantiza una transacción ACID, qué anomalías evita cada nivel de aislamiento y cómo evitar lost update y write skew',
     'Cómo resolver «dos compradores, un asiento» con bloqueo pesimista u optimista, y qué aporta MVCC',
     'Por qué SQL es la opción por defecto y qué problema resuelve cada una de las 4 familias NoSQL',
   ],
@@ -217,7 +210,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Transfieres S/ 100 a un amigo. Son dos pasos: (1) restar 100 de tu cuenta y (2) sumar 100 a la suya. Si el servidor se apaga justo entre el paso 1 y el 2, el dinero desaparece: salió de tu cuenta y nunca llegó a la otra.',
         'Una transacción agrupa ambos pasos: BEGIN; UPDATE … −100; UPDATE … +100; COMMIT. ACID son sus cuatro garantías: Atomicidad (todo o nada; si algo falla, ROLLBACK deshace lo hecho), Consistencia (nunca se violan las reglas declaradas, como saldo >= 0), Aislamiento (las transacciones simultáneas no se pisan) y Durabilidad (tras el COMMIT, el dato sobrevive a un apagón).',
-        'La durabilidad se logra anotando cada cambio en un registro secuencial en disco (en PostgreSQL, el WAL) antes de confirmar; tras un apagón, la base de datos relee ese registro y rehace lo confirmado. La A y la D vienen casi gratis; la I es la más delicada y es el tema del siguiente paso.',
+        'La durabilidad se logra anotando cada cambio en un registro secuencial en disco antes de confirmar (en PostgreSQL, el WAL o Write-Ahead Log, «registro de escritura anticipada»); tras un apagón, la base de datos relee ese registro y rehace lo confirmado. La A y la D vienen casi gratis; la I es la más delicada y es el tema del siguiente paso.',
       ],
       why: 'El acrónimo ACID lo propusieron Theo Härder y Andreas Reuter en 1983 («Principles of Transaction-Oriented Database Recovery», ACM Computing Surveys) para nombrar lo que un sistema debe garantizar tras una caída. Antes, cada aplicación inventaba su propia recuperación y los errores se pagaban en dinero.',
       callout: {
@@ -264,27 +257,86 @@ const lesson: Lesson = {
       id: 'sql-4',
       shortTitle: 'Aislamiento',
       tag: 'TÉCNICA',
-      title: 'Aislamiento: qué ve una transacción de las demás (y MVCC)',
+      title: 'Aislamiento: qué anomalías permite cada nivel',
       paragraphs: [
         'Aislar por completo cada transacción, como si corrieran una detrás de otra, es caro: obligaría a muchas a esperar. Por eso el estándar SQL define niveles de aislamiento: cuanto más alto el nivel, menos anomalías permites y más esperas o reintentos pagas.',
         'Las anomalías típicas, según la documentación de PostgreSQL: lectura sucia (lees un cambio que otro aún no confirma), lectura no repetible (relees una fila y cambió porque otro confirmó), lectura fantasma (repites una consulta y aparecen o desaparecen filas) y anomalía de serialización (el resultado no coincide con ningún orden «uno detrás de otro»).',
-        'PostgreSQL usa Read Committed por defecto: cada sentencia ve solo datos confirmados, pero dos lecturas de la misma transacción pueden diferir. Repeatable Read ve una sola foto durante toda la transacción. Serializable evita las cuatro anomalías: si detecta un conflicto, aborta una transacción con el código SQLSTATE 40001 y tu backend debe repetirla completa.',
-        'La «foto» se logra con MVCC (control de concurrencia multiversión): al actualizar una fila, PostgreSQL crea una versión nueva y conserva la vieja mientras alguna transacción la necesite. Así, como dice su documentación, leer nunca bloquea escribir y escribir nunca bloquea leer.',
+        'PostgreSQL usa Read Committed por defecto: cada sentencia ve solo datos confirmados, pero dos lecturas de la misma transacción pueden diferir. Repeatable Read ve una sola foto de los datos durante toda la transacción. Serializable evita las cuatro anomalías: el resultado equivale a correrlas una tras otra, y su precio lo verás en el siguiente paso.',
       ],
       commonMistake:
-        'Creer que «estoy dentro de una transacción» significa «nadie puede cambiar lo que leí». En Read Committed, otro puede confirmar un cambio entre tu SELECT y tu UPDATE. El otro error: tratar el 40001 como culpa del usuario (HTTP 400) en lugar de reintentar la transacción completa.',
+        'Creer que «estoy dentro de una transacción» significa «nadie puede cambiar lo que leí». En Read Committed, otro puede confirmar un cambio entre tu SELECT y tu UPDATE, y tu código decide con un dato que ya no es cierto.',
       infoCard: {
         title: 'Niveles en PostgreSQL (docs, tabla 13.1)',
         rows: [
           { label: 'Read Committed (defecto)', value: 'Evita lectura sucia', highlight: 'warn' },
           { label: 'Repeatable Read', value: '+ no repetible y fantasma', highlight: 'good' },
-          { label: 'Serializable', value: 'Evita las 4 · reintenta 40001', highlight: 'good' },
+          { label: 'Serializable', value: 'Evita las 4 anomalías', highlight: 'good' },
           { label: 'Read Uncommitted', value: 'En PostgreSQL = Read Committed' },
         ],
       },
       hudPills: [
         { label: 'Por defecto', value: 'Read Committed', tone: 'amber' },
+        { label: 'Más alto', value: 'Menos anomalías, más reintentos', tone: 'blue' },
+      ],
+      diagramNote: 'En Read Committed, B relee la misma fila y obtiene otro valor porque A confirmó en medio: lectura no repetible',
+      changedNodeIds: ['db'],
+      nodes: [
+        { id: 'txa', label: 'Transacción A', sublabel: 'UPDATE saldo + COMMIT', kind: 'api', x: 130, y: 120, tone: 'amber', status: 'normal' },
+        { id: 'txb', label: 'Transacción B', sublabel: 'SELECT saldo (2 veces)', kind: 'api', x: 130, y: 320, tone: 'blue', status: 'normal' },
+        {
+          id: 'db',
+          label: 'PostgreSQL',
+          sublabel: 'Read Committed',
+          kind: 'db',
+          x: 540,
+          y: 220,
+          tone: 'amber',
+          status: 'highlighted',
+          badge: '100 → 50',
+          inspector: {
+            role: 'Cada sentencia de B ve lo confirmado en ese instante: la segunda lectura ya incluye el cambio de A.',
+            analogy: 'Mirar dos veces el marcador de un partido en curso: entre una mirada y otra puede cambiar.',
+            samplePayload: 'B: SELECT saldo → 100 · A: UPDATE … ; COMMIT · B: SELECT saldo → 50',
+          },
+        },
+      ],
+      edges: [
+        { id: 'e1', from: 'db', to: 'txb', type: 'response', label: '1.ª lectura: 100' },
+        { id: 'e2', from: 'txa', to: 'db', type: 'request', label: 'Escribe 50 y confirma' },
+        { id: 'e3', from: 'db', to: 'txb', type: 'error', label: '2.ª lectura: 50' },
+      ],
+      sequence: [
+        { edgeId: 'e1', durationMs: 650, dwellMs: 200 },
+        { edgeId: 'e2', durationMs: 650, dwellMs: 200 },
+        { edgeId: 'e3', durationMs: 650, dwellMs: 360, burst: 'fail' },
+      ],
+    },
+    // ---------------------------------------------------------------------
+    {
+      id: 'sql-5',
+      shortTitle: 'MVCC y write skew',
+      tag: 'TÉCNICA',
+      title: 'MVCC, actualizaciones perdidas y write skew',
+      paragraphs: [
+        'La «foto» de Repeatable Read se logra con MVCC (control de concurrencia multiversión): al actualizar una fila, PostgreSQL crea una versión nueva y conserva la vieja mientras alguna transacción la necesite. Así, como dice su documentación, leer nunca bloquea escribir y escribir nunca bloquea leer.',
+        'Actualización perdida (lost update): dos transacciones leen saldo = 100, cada una suma 10 en su código y escribe 110; una de las sumas desaparece. La evitas con un UPDATE atómico (SET saldo = saldo + 10), con SELECT … FOR UPDATE o con Repeatable Read, donde PostgreSQL aborta a la segunda con «could not serialize access due to concurrent update».',
+        'Write skew: dos transacciones leen el MISMO conjunto, cada una decide que hay sitio y escriben filas DISTINTAS. Con un tope de 4 entradas por persona, dos compras simultáneas de Ana cuentan 3 cada una, insertan una fila cada una y Ana termina con 5. Nadie tocó la fila del otro, así que Repeatable Read no lo detecta; Kleppmann y Riccomini lo explican en DDIA (cap. 8).',
+        'Serializable sí lo detecta: aborta una de las dos con el código SQLSTATE 40001 y tu backend debe repetir la transacción completa, desde el BEGIN. Sin Serializable, la salida es hacer que el choque caiga en una sola fila: bloquear con FOR UPDATE la fila del usuario antes de contar sus entradas.',
+      ],
+      why: 'Estas dos anomalías no están en la lista clásica del estándar SQL, pero son las que rompen reglas de negocio: un abono que se suma una vez en vez de dos, más entradas de las permitidas. Por eso DDIA las trata aparte y conviene saber qué nivel o qué técnica evita cada una.',
+      commonMistake:
+        'Tratar el 40001 como culpa del usuario (HTTP 400) o reintentar solo la última sentencia. Hay que repetir la transacción completa, porque lo que leíste al inicio ya no vale; limita los reintentos y responde 503 si se agotan.',
+      infoCard: {
+        title: 'Qué evita cada técnica (PostgreSQL)',
+        rows: [
+          { label: 'Lost update', value: 'UPDATE atómico, FOR UPDATE o Repeatable Read', highlight: 'good' },
+          { label: 'Write skew', value: 'Serializable o FOR UPDATE de una fila común', highlight: 'warn' },
+          { label: 'SQLSTATE 40001', value: 'Repetir la transacción completa', highlight: 'bad' },
+        ],
+      },
+      hudPills: [
         { label: 'MVCC', value: 'Leer no bloquea escribir', tone: 'olive' },
+        { label: '40001', value: 'Reintenta todo', tone: 'amber' },
       ],
       diagramNote: 'La transacción B lee la versión confirmada (v1) mientras A escribe la v2: ninguna espera a la otra',
       changedNodeIds: ['db'],
@@ -320,7 +372,7 @@ const lesson: Lesson = {
     },
     // ---------------------------------------------------------------------
     {
-      id: 'sql-5',
+      id: 'sql-6',
       shortTitle: 'Un asiento',
       tag: 'PROBLEMA',
       title: 'Dos compradores, un asiento: bloqueo pesimista vs. optimista',
@@ -380,7 +432,7 @@ const lesson: Lesson = {
     },
     // ---------------------------------------------------------------------
     {
-      id: 'sql-6',
+      id: 'sql-7',
       shortTitle: 'SQL y NoSQL',
       tag: 'CLAVE',
       title: 'SQL por defecto y las 4 familias NoSQL (con el porqué de cada una)',
@@ -423,7 +475,7 @@ const lesson: Lesson = {
     },
     // ---------------------------------------------------------------------
     {
-      id: 'sql-7',
+      id: 'sql-8',
       shortTitle: 'Resumen',
       tag: 'RESUMEN',
       title: 'Resumen: índices para leer, transacciones para no perder, SQL por defecto',
@@ -433,11 +485,12 @@ const lesson: Lesson = {
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Límite o costo', 'Fuente'],
         rows: [
-          ['Índice B-Tree', 'De escaneo completo a 3–4 saltos (log N)', 'Cada escritura actualiza cada índice', 'PostgreSQL 18 docs, «Index Types»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 4'],
-          ['EXPLAIN (ANALYZE, BUFFERS)', 'Muestra el plan y las páginas leídas reales', 'Mide con datos de tamaño realista', 'PostgreSQL 18 docs'],
+          ['Índice B-Tree', 'De escaneo completo a 3–4 saltos (log N)', 'Cada escritura actualiza cada índice', 'PostgreSQL 19 docs, «Index Types»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 4'],
+          ['EXPLAIN (ANALYZE, BUFFERS)', 'Muestra el plan y las páginas leídas reales', 'Mide con datos de tamaño realista', 'PostgreSQL 19 docs'],
           ['Transacción ACID', 'Todo o nada; sobrevive a apagones', 'La «I» depende del nivel elegido', 'Härder y Reuter, ACM Computing Surveys (1983); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 8'],
-          ['Niveles de aislamiento', 'Read Committed por defecto; Serializable evita las 4 anomalías', 'Serializable exige reintentar ante 40001', 'PostgreSQL 18 docs, «Transaction Isolation»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 8'],
-          ['MVCC', 'Leer no bloquea escribir (y viceversa)', 'Guarda versiones viejas que luego hay que limpiar', 'PostgreSQL 18 docs, «MVCC Introduction»'],
+          ['Niveles de aislamiento', 'Read Committed por defecto; Serializable evita las 4 anomalías', 'Más alto = más esperas o reintentos', 'PostgreSQL 19 docs, «Transaction Isolation»'],
+          ['Lost update y write skew', 'UPDATE atómico, FOR UPDATE o Serializable', 'Serializable exige reintentar ante 40001', 'Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 8; PostgreSQL 19 docs'],
+          ['MVCC', 'Leer no bloquea escribir (y viceversa)', 'Guarda versiones viejas que luego hay que limpiar', 'PostgreSQL 19 docs, «MVCC Introduction»'],
           ['Bloqueo pesimista / optimista', 'Un solo ganador por asiento', 'Esperas vs. reintentos; nunca con la transacción abierta', 'PostgreSQL docs (FOR UPDATE)'],
           ['SQL vs. 4 familias NoSQL', 'Elegir por patrón de acceso', 'NoSQL pierde JOINs y transacciones amplias', 'Stack Overflow Developer Survey 2025; Dynamo, SOSP 2007; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 3'],
         ],
@@ -455,6 +508,56 @@ const lesson: Lesson = {
         { edgeId: 'e1', durationMs: 750, dwellMs: 200 },
         { edgeId: 'e2', durationMs: 750, dwellMs: 380, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: '11.2. Index Types (PostgreSQL 19)',
+      publisher: 'PostgreSQL Global Development Group',
+      year: 2026,
+      url: 'https://www.postgresql.org/docs/19/indexes-types.html',
+      confidence: 'alta',
+      note: 'CREATE INDEX crea un B-tree por defecto.',
+    },
+    {
+      title: '13.2. Transaction Isolation (PostgreSQL 19)',
+      publisher: 'PostgreSQL Global Development Group',
+      year: 2026,
+      url: 'https://www.postgresql.org/docs/19/transaction-iso.html',
+      confidence: 'alta',
+      note: 'Anomalías por nivel, Read Committed por defecto y reintento ante 40001.',
+    },
+    {
+      title: '13.1. Introduction: MVCC (PostgreSQL 19)',
+      publisher: 'PostgreSQL Global Development Group',
+      year: 2026,
+      url: 'https://www.postgresql.org/docs/19/mvcc-intro.html',
+      confidence: 'alta',
+      note: 'Leer nunca bloquea escribir y escribir nunca bloquea leer.',
+    },
+    {
+      title: 'Principles of Transaction-Oriented Database Recovery',
+      publisher: 'ACM Computing Surveys (Härder y Reuter)',
+      year: 1983,
+      url: 'https://doi.org/10.1145/289.291',
+      confidence: 'alta',
+      note: 'Origen del acrónimo ACID.',
+    },
+    {
+      title: 'Designing Data-Intensive Applications, 2nd Edition',
+      publisher: 'O\'Reilly Media (Kleppmann y Riccomini)',
+      year: 2026,
+      url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/',
+      confidence: 'media',
+      note: 'Cap. 4 (B-tree, LSM) y cap. 8 (lost update, write skew).',
+    },
+    {
+      title: 'Stack Overflow Developer Survey 2025: Technology',
+      publisher: 'Stack Overflow',
+      year: 2025,
+      url: 'https://survey.stackoverflow.co/2025/technology',
+      confidence: 'baja',
+      note: 'PostgreSQL, la base más usada (55.6 %). Es una encuesta.',
     },
   ],
 }

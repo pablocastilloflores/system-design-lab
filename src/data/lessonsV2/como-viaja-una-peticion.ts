@@ -2,13 +2,7 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 01 · Fundamentos — PRIMERA lección del curso (reescritura v2 de `como-viaja-una-peticion`).
- * Fuentes verificadas (dic. 2026):
- * - P. Mockapetris, RFC 1034 y RFC 1035 (1987): especificación del DNS y del TTL de cada registro.
- * - E. Rescorla, RFC 8446 (ago. 2018): TLS 1.3. Actualizado por RFC 9846 (jul. 2026), que lo reemplaza.
- * - Cloudflare, «RFC 8446 (aka TLS 1.3)» (2018): el handshake baja de dos viajes de ida y vuelta (TLS 1.2) a uno (TLS 1.3).
- * - J. Dean / P. Norvig, «Latency numbers every programmer should know» (versión ~2012, gist de J. Bonér):
- *   memoria principal ~100 ns, ida y vuelta en el mismo centro de datos ~0.5 ms, búsqueda en disco ~10 ms,
- *   paquete California → Países Bajos → California ~150 ms.
+ * Fuentes: ver `references` (visibles para el alumno).
  */
 const lesson: Lesson = {
   id: 'como-viaja-una-peticion',
@@ -422,6 +416,13 @@ const lesson: Lesson = {
         { edgeId: 'e4', durationMs: 700, dwellMs: 260, parallelWithPrev: true },
       ],
     },
+  ],
+  references: [
+    { title: 'RFC 1034: Domain Names - Concepts and Facilities', publisher: 'IETF (P. Mockapetris)', year: 1987, url: 'https://www.rfc-editor.org/rfc/rfc1034', confidence: 'alta', note: 'Cómo el DNS traduce nombres a IP y cuánto vive cada respuesta (TTL).' },
+    { title: 'RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3', publisher: 'IETF (E. Rescorla)', year: 2018, url: 'https://www.rfc-editor.org/rfc/rfc8446', confidence: 'alta', note: 'TLS 1.3 tal como lo cita la lección; reemplazado por el RFC 9846.' },
+    { title: 'RFC 9846: The Transport Layer Security (TLS) Protocol Version 1.3', publisher: 'IETF', year: 2026, url: 'https://www.rfc-editor.org/rfc/rfc9846', confidence: 'alta', note: 'Versión vigente de TLS 1.3 (julio de 2026), que reemplaza al RFC 8446.' },
+    { title: 'A Detailed Look at RFC 8446 (a.k.a. TLS 1.3)', publisher: 'Cloudflare (N. Sullivan)', year: 2018, url: 'https://blog.cloudflare.com/rfc-8446-aka-tls-1-3/', confidence: 'media', note: 'El saludo TLS baja de dos viajes de ida y vuelta (TLS 1.2) a uno (TLS 1.3).' },
+    { title: 'Latency Numbers Every Programmer Should Know', publisher: 'J. Dean y P. Norvig (gist de J. Bonér)', year: 2012, url: 'https://gist.github.com/jboner/2841832', confidence: 'media', note: 'Órdenes de magnitud: RAM ~100 ns, mismo centro de datos ~0.5 ms, intercontinental ~150 ms.' },
   ],
 }
 

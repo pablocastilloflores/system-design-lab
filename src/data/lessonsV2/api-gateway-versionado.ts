@@ -4,20 +4,7 @@ import type { Lesson } from '../types'
  * Módulo 02 · Comunicación — lección NUEVA: diseño de APIs que evolucionan + API Gateway.
  * Se ubica después de `websockets-y-tiempo-real` (orden 30) y antes de `red-moderna-http3-edge` (orden 40).
  * Solo se apoya en conceptos de los módulos 01–02 (REST, JWT, Stateless, balanceador, p95).
- * Fuentes verificadas (dic. 2026):
- * - Google AIP-180 (compatibilidad), AIP-185 (versión mayor en la ruta, sin versiones menores) y AIP-158 (paginación:
- *   page_token/next_page_token opacos; agregar paginación después es incompatible).
- * - GitHub Docs, «API Versions»: cabecera X-GitHub-Api-Version con fechas, 24 meses de soporte, Deprecation/Sunset y 410 Gone;
- *   lista de cambios incompatibles (quitar/renombrar, cambiar tipos, volver obligatorio, nueva validación).
- * - Microsoft Azure SDK Blog, «Azure's approach to versioning and avoiding breaking changes» (Kistler y Richter, 2023):
- *   parámetro api-version con fecha YYYY-MM-DD; normalmente tres años para migrar.
- * - RFC 8594, «The Sunset HTTP Header Field» (E. Wilde, mayo 2019, Informational).
- * - RFC 9745, «The Deprecation HTTP Response Header Field» (S. Dalal y E. Wilde, marzo 2025, Standards Track):
- *   Deprecation: @<fecha>, relación de enlace «deprecation»; Sunset no puede ser anterior a Deprecation.
- * - Documentación de PostgreSQL (LIMIT/OFFSET): las filas saltadas por OFFSET igual se calculan en el servidor.
- * - Chris Richardson, microservices.io «API gateway / Backends for frontends»: menos viajes en móvil; desventajas:
- *   más complejidad y un salto de red adicional.
- * - Sam Newman, «Backends For Frontends» (2015): nombre atribuido a Phil Calçado (SoundCloud); «una experiencia, un BFF».
+ * Fuentes: ver `references` (visibles para el alumno).
  */
 const lesson: Lesson = {
   id: 'api-gateway-versionado',
@@ -33,7 +20,7 @@ const lesson: Lesson = {
   recommended4thSem: false,
   available: true,
   prerequisites: ['rest-y-http', 'grpc-y-graphql'],
-  introducesTerms: ['Cambio incompatible', 'Deprecación', 'Sunset', 'API Gateway', 'BFF'],
+  introducesTerms: ['Cambio incompatible', 'Deprecación', 'Sunset', 'API Gateway', 'BFF', 'SPOF'],
   relatedChallengeIds: ['reto-chat-movil', 'audit-auth-frontend'],
   youWillLearn: [
     'Por qué una API publicada es un contrato que los clientes viejos siguen usando',
@@ -364,7 +351,7 @@ const lesson: Lesson = {
       tag: 'CLAVE',
       title: 'El gateway también puede ser tu punto débil',
       paragraphs: [
-        'Todo pasa por el gateway, y eso corta en ambos sentidos. Si corre en una sola máquina es un SPOF: cuando cae, no responde ningún servicio aunque todos estén sanos. Despliégalo como cualquier servicio sin estado: varias réplicas detrás de un balanceador.',
+        'Todo pasa por el gateway, y eso corta en ambos sentidos. Si corre en una sola máquina es un SPOF (Single Point of Failure, punto único de falla): una pieza de la que depende todo. Cuando cae, no responde ningún servicio aunque todos estén sanos. Despliégalo como cualquier servicio sin estado: varias réplicas detrás de un balanceador.',
         'También suma un salto de red en cada petición y puede volverse un cuello de botella. microservices.io enumera sus dos desventajas: otra pieza que desarrollar, desplegar y operar, y un tiempo de respuesta mayor por ese salto extra. Mide su latencia p95 como la de cualquier otro servicio.',
         'El riesgo silencioso es organizativo: el gateway acumula reglas de negocio («si el cliente es premium, aplica descuento…») y cada cambio de cualquier equipo pasa por él. Mantenlo delgado: enrutar, autenticar, limitar y, como mucho, agregar. La lógica de negocio vive en los servicios.',
       ],
@@ -436,6 +423,14 @@ const lesson: Lesson = {
         { edgeId: 'e3', durationMs: 650, dwellMs: 300, burst: 'ok', parallelWithPrev: true },
       ],
     },
+  ],
+  references: [
+    { title: 'AIP-180: Backwards compatibility', publisher: 'Google (API Improvement Proposals)', year: 2026, url: 'https://google.aip.dev/180', confidence: 'alta', note: 'Qué cambios son compatibles y cuáles exigen una versión nueva.' },
+    { title: 'API Versions', publisher: 'GitHub Docs', year: 2026, url: 'https://docs.github.com/en/rest/about-the-rest-api/api-versions', confidence: 'alta', note: 'X-GitHub-Api-Version, 24 meses de soporte y lista de cambios incompatibles.' },
+    { title: 'RFC 9745: The Deprecation HTTP Response Header Field', publisher: 'IETF (S. Dalal y E. Wilde)', year: 2025, url: 'https://www.rfc-editor.org/rfc/rfc9745', confidence: 'alta', note: 'Cabecera Deprecation para avisar que una versión será retirada.' },
+    { title: 'RFC 8594: The Sunset HTTP Header Field', publisher: 'IETF (E. Wilde)', year: 2019, url: 'https://www.rfc-editor.org/rfc/rfc8594', confidence: 'alta', note: 'Cabecera Sunset con la fecha de apagado.' },
+    { title: 'LIMIT and OFFSET (PostgreSQL 19, §7.6)', publisher: 'PostgreSQL Global Development Group', year: 2026, url: 'https://www.postgresql.org/docs/19/queries-limit.html', confidence: 'alta', note: 'Las filas saltadas por OFFSET igual se calculan en el servidor.' },
+    { title: 'Pattern: API Gateway / Backends for Frontends', publisher: 'microservices.io (C. Richardson)', year: 2026, url: 'https://microservices.io/patterns/apigateway.html', confidence: 'media', note: 'Qué resuelve el gateway, la variante BFF y su costo: más piezas y un salto extra.' },
   ],
 }
 
