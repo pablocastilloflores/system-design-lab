@@ -63,6 +63,21 @@ const ext: GlossaryExtension = {
       simple:
         'Evaluar no solo la respuesta final de un agente, sino el camino completo: qué herramientas llamó, con qué argumentos, en qué orden, cuántos pasos y cuánto costó.',
     },
+    'Reglamento de IA': {
+      term: 'Reglamento de IA de la UE (EU AI Act)',
+      simple:
+        'Reglamento (UE) 2024/1689: la ley europea que regula los sistemas de IA según su nivel de riesgo (prácticas prohibidas, alto riesgo, transparencia y riesgo mínimo). Aplica también a empresas de fuera de la UE si su sistema se ofrece o su salida se usa en la Unión. Sus fechas se ajustaron con el Reglamento (UE) 2026/1744.',
+    },
+    'Sistema de IA de alto riesgo': {
+      term: 'Sistema de IA de alto riesgo',
+      simple:
+        'En el Reglamento de IA de la UE, un sistema que se usa en áreas sensibles del anexo III (empleo, educación, crédito, biometría, justicia…) o que es componente de seguridad de un producto regulado. Debe cumplir requisitos de gestión de riesgos, datos, documentación, registro de eventos, supervisión humana y robustez.',
+    },
+    GPAI: {
+      term: 'GPAI (Modelo de IA de propósito general)',
+      simple:
+        'Modelo entrenado con grandes volúmenes de datos que sirve para muchas tareas distintas y se integra en otros sistemas (por ejemplo, un LLM grande). Su proveedor tiene obligaciones propias en el Reglamento de IA de la UE: documentación, información para quien construye encima, política de derechos de autor y resumen de los datos de entrenamiento.',
+    },
   },
   aliases: {
     'agente de IA': 'Agente de IA',
@@ -95,6 +110,15 @@ const ext: GlossaryExtension = {
     'Small Language Model': 'SLM',
     SLMs: 'SLM',
     'evaluación de trayectorias': 'Evaluación de trayectorias',
+    'EU AI Act': 'Reglamento de IA',
+    'AI Act': 'Reglamento de IA',
+    'Reglamento de IA de la UE': 'Reglamento de IA',
+    'sistema de IA de alto riesgo': 'Sistema de IA de alto riesgo',
+    'sistemas de IA de alto riesgo': 'Sistema de IA de alto riesgo',
+    'Sistemas de IA de alto riesgo': 'Sistema de IA de alto riesgo',
+    'modelo de IA de propósito general': 'GPAI',
+    'Modelo de IA de propósito general': 'GPAI',
+    'modelos de IA de propósito general': 'GPAI',
   },
 }
 

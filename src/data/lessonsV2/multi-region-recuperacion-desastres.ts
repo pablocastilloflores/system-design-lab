@@ -18,7 +18,8 @@ import type { Lesson } from '../types'
  * - GitHub, «October 21 post-incident analysis» (2018): las apps de la costa este no toleraban la latencia de escribir
  *   en la costa oeste.
  * - Martin Kleppmann, DDIA (2017), cap. 5: replicación multi-líder, conflictos de escritura, last write wins descarta
- *   escrituras concurrentes.
+ *   escrituras concurrentes. En la 2.ª ed. (Kleppmann y Riccomini, O'Reilly, 2026; índice de O'Reilly) es el cap. 6:
+ *   «Multi-Leader Replication», «Dealing with Conflicting Writes», «Multi-Region Operation».
  * - Reglamento (UE) 2016/679 (RGPD), cap. V: transferencias de datos personales fuera del EEE.
  */
 const lesson: Lesson = {
@@ -381,7 +382,7 @@ const lesson: Lesson = {
       title: 'Activo-activo: latencia, conflictos de escritura y residencia de datos',
       paragraphs: [
         'Latencia: si cada escritura debe confirmarse en otra región antes de responder, pagas un viaje entre regiones en cada operación. Si no espera y replica después, la otra región va atrás y un failover pierde esos últimos datos. GitHub (2018) lo sufrió: sus apps de la costa este no toleraban escribir en bases de datos de la costa oeste.',
-        'Conflictos: si dos regiones aceptan escrituras sobre el mismo registro, pueden chocar. Ana cambia su dirección desde Europa y, a la vez, desde América. Con last-writer-wins gana la escritura con marca de tiempo mayor y la otra se descarta en silencio (Kleppmann, DDIA cap. 5, 2017); y ya viste que los relojes no son fiables.',
+        'Conflictos: si dos regiones aceptan escrituras sobre el mismo registro, pueden chocar. Ana cambia su dirección desde Europa y, a la vez, desde América. Con last-writer-wins gana la escritura con marca de tiempo mayor y la otra se descarta en silencio (Kleppmann, DDIA cap. 5, 2017; cap. 6 en la 2.ª ed., 2026); y ya viste que los relojes no son fiables.',
         'Lo más usado es evitar el conflicto: cada usuario tiene una región «hogar» donde se escriben sus datos, y las demás solo los leen. Además está la residencia de datos: leyes como el RGPD europeo (2016) limitan enviar datos personales fuera del Espacio Económico Europeo, así que replicarlo todo a todas partes puede no estar permitido.',
       ],
       whenNotToUse:
@@ -440,7 +441,7 @@ const lesson: Lesson = {
           ['Backup & restore (+ PITR)', 'RTO alto; RPO según frecuencia o log archivado', 'Mínimo', 'AWS, whitepaper de DR (2021); Eliot (2021)'],
           ['Pilot light', 'RPO bajo; RTO = tiempo de encender la app', 'Bajo', 'AWS, whitepaper de DR (2021)'],
           ['Warm standby', 'RTO menor: solo hay que escalar', 'Medio: servidores siempre encendidos', 'AWS, whitepaper de DR (2021)'],
-          ['Multi-site activo-activo', 'RTO casi cero en la mayoría de desastres', 'Máximo: conflictos, latencia, leyes', 'AWS (2021); Kleppmann, DDIA cap. 5 (2017)'],
+          ['Multi-site activo-activo', 'RTO casi cero en la mayoría de desastres', 'Máximo: conflictos, latencia, leyes', 'AWS (2021); Kleppmann, DDIA cap. 5 (2017); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 6'],
           ['Respaldos sin simulacro', 'Desconocidos hasta el desastre', 'Gratis… hasta que fallan', 'Postmortem de GitLab (2017)'],
           ['Simulacro de restauración', 'Mide el RPO y el RTO reales', 'Bajo y automatizable', 'AWS, «Testing disaster recovery» (2021)'],
         ],

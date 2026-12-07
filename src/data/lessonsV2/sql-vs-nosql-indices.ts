@@ -11,6 +11,8 @@ import type { Lesson } from '../types'
  * - Theo Härder y Andreas Reuter, «Principles of Transaction-Oriented Database Recovery», ACM Computing Surveys (1983): acrónimo ACID.
  * - Stack Overflow Developer Survey 2025, sección Databases: PostgreSQL 55.6 % de uso (la más usada).
  * - DeCandia et al., «Dynamo: Amazon's Highly Available Key-value Store», SOSP (2007).
+ * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), según el índice de O'Reilly: cap. 3 (modelo relacional vs.
+ *   documental), cap. 4 (B-trees, LSM, índices secundarios) y cap. 8 (ACID, niveles de aislamiento, snapshot isolation).
  * Las cifras de páginas y saltos del árbol son ESTIMACIONES didácticas con supuestos explícitos en la prosa.
  */
 const lesson: Lesson = {
@@ -431,13 +433,13 @@ const lesson: Lesson = {
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Límite o costo', 'Fuente'],
         rows: [
-          ['Índice B-Tree', 'De escaneo completo a 3–4 saltos (log N)', 'Cada escritura actualiza cada índice', 'PostgreSQL 18 docs, «Index Types»'],
+          ['Índice B-Tree', 'De escaneo completo a 3–4 saltos (log N)', 'Cada escritura actualiza cada índice', 'PostgreSQL 18 docs, «Index Types»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 4'],
           ['EXPLAIN (ANALYZE, BUFFERS)', 'Muestra el plan y las páginas leídas reales', 'Mide con datos de tamaño realista', 'PostgreSQL 18 docs'],
-          ['Transacción ACID', 'Todo o nada; sobrevive a apagones', 'La «I» depende del nivel elegido', 'Härder y Reuter, ACM Computing Surveys (1983)'],
-          ['Niveles de aislamiento', 'Read Committed por defecto; Serializable evita las 4 anomalías', 'Serializable exige reintentar ante 40001', 'PostgreSQL 18 docs, «Transaction Isolation»'],
+          ['Transacción ACID', 'Todo o nada; sobrevive a apagones', 'La «I» depende del nivel elegido', 'Härder y Reuter, ACM Computing Surveys (1983); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 8'],
+          ['Niveles de aislamiento', 'Read Committed por defecto; Serializable evita las 4 anomalías', 'Serializable exige reintentar ante 40001', 'PostgreSQL 18 docs, «Transaction Isolation»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 8'],
           ['MVCC', 'Leer no bloquea escribir (y viceversa)', 'Guarda versiones viejas que luego hay que limpiar', 'PostgreSQL 18 docs, «MVCC Introduction»'],
           ['Bloqueo pesimista / optimista', 'Un solo ganador por asiento', 'Esperas vs. reintentos; nunca con la transacción abierta', 'PostgreSQL docs (FOR UPDATE)'],
-          ['SQL vs. 4 familias NoSQL', 'Elegir por patrón de acceso', 'NoSQL pierde JOINs y transacciones amplias', 'Stack Overflow Developer Survey 2025; Dynamo, SOSP 2007'],
+          ['SQL vs. 4 familias NoSQL', 'Elegir por patrón de acceso', 'NoSQL pierde JOINs y transacciones amplias', 'Stack Overflow Developer Survey 2025; Dynamo, SOSP 2007; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 3'],
         ],
       },
       hudPills: [{ label: 'Regla', value: 'Mide antes de optimizar', tone: 'olive' }],

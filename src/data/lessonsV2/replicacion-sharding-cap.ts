@@ -13,6 +13,9 @@ import type { Lesson } from '../types'
  * - Seth Gilbert y Nancy Lynch, demostración formal de la conjetura de Brewer, ACM SIGACT News (2002); Eric Brewer, keynote PODC (2000).
  * - Eric Brewer, «CAP Twelve Years Later: How the "Rules" Have Changed», IEEE Computer (2012): «2 de 3» es engañoso.
  * - Daniel Abadi, «Consistency Tradeoffs in Modern Distributed Database System Design», IEEE Computer (feb. 2012): PACELC.
+ * - Kleppmann, «Designing Data-Intensive Applications» (O'Reilly, 2017), cap. 6 (particionado) y la 2.ª ed. de
+ *   Kleppmann y Riccomini (O'Reilly, 2026): cap. 6 (replicación, problemas y soluciones del retraso de réplica) y
+ *   cap. 7 (sharding: por rango, por hash, puntos calientes, rebalanceo). Capítulos según el índice de O'Reilly.
  * El 80 % / 20 % de claves movidas al pasar de 4 a 5 shards es aritmética exacta (hash % N), explicada en la prosa.
  */
 const lesson: Lesson = {
@@ -418,9 +421,9 @@ const lesson: Lesson = {
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Límite o costo', 'Fuente'],
         rows: [
-          ['Réplicas de lectura (asíncronas)', 'Más capacidad de lectura y una copia para failover', 'Replication Lag; no escala escrituras', 'PostgreSQL 18 docs, «Log-Shipping Standby Servers»'],
-          ['Read-Your-Writes', 'El autor ve su propio cambio', 'Más lecturas al líder', 'Terry et al., PDIS (1994)'],
-          ['Sharding + clave de partición', 'Reparte datos y escrituras', 'Consultas entre shards; shards calientes', 'Kleppmann, DDIA cap. 6 (2017)'],
+          ['Réplicas de lectura (asíncronas)', 'Más capacidad de lectura y una copia para failover', 'Replication Lag; no escala escrituras', 'PostgreSQL 18 docs, «Log-Shipping Standby Servers»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 6'],
+          ['Read-Your-Writes', 'El autor ve su propio cambio', 'Más lecturas al líder', 'Terry et al., PDIS (1994); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 6'],
+          ['Sharding + clave de partición', 'Reparte datos y escrituras', 'Consultas entre shards; shards calientes', 'Kleppmann, DDIA cap. 6 (2017); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 7'],
           ['Consistent hashing + nodos virtuales', 'Mueve ~1/N de las claves al crecer', 'No divide una clave viral', 'Karger et al., STOC (1997); Dynamo, SOSP (2007)'],
           ['CAP', 'Elegir C o A durante una partición', '«2 de 3» es engañoso', 'Gilbert y Lynch (2002); Brewer, IEEE Computer (2012)'],
           ['PACELC', 'Nombra el costo sin partición: latencia vs. consistencia', 'Es un marco para razonar, no una garantía', 'Abadi, IEEE Computer (2012)'],

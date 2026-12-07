@@ -496,7 +496,34 @@ export function LessonWorkspace() {
           )}
 
           {/* Recap Comparison Table */}
-          {step.recapTable && (
+          {/* Tablas de 4+ columnas: en el panel lateral (~350 px) se apilan como tarjetas para no desplazarse en horizontal */}
+          {step.recapTable && step.recapTable.headers.length > 3 && (
+            <div className="space-y-2" role="list" aria-label="Tabla resumen">
+              {step.recapTable.rows.map((row, rIdx) => (
+                <div
+                  key={rIdx}
+                  role="listitem"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-xs"
+                >
+                  <div className="font-mono-tech font-semibold text-[var(--text-primary)] break-words">
+                    {row[0]}
+                  </div>
+                  <dl className="mt-1.5 space-y-1">
+                    {row.slice(1).map((cell, cIdx) => (
+                      <div key={cIdx}>
+                        <dt className="font-mono-tech text-[10px] uppercase text-[var(--lavender)]">
+                          {step.recapTable!.headers[cIdx + 1]}
+                        </dt>
+                        <dd className="text-[var(--text-secondary)] leading-snug break-words">{cell}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {step.recapTable && step.recapTable.headers.length <= 3 && (
             <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
               <table className="w-full text-left text-xs">
                 <thead className="bg-[var(--bg-stage)] font-mono-tech text-[10px] uppercase text-[var(--lavender)]">

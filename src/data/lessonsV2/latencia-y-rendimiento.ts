@@ -7,6 +7,7 @@ import type { Lesson } from '../types'
  *   servidor con p99 de 1 s; si una petición consulta 100 servidores en paralelo, el 63 % de las peticiones tarda más de 1 s.
  * - J. D. C. Little, «A Proof for the Queuing Formula: L = λW», Operations Research 9(3):383–387, 1961.
  * - L. Kleinrock, «Queueing Systems, Vol. 1: Theory» (1975): cola M/M/1, tiempo medio en el sistema W = S / (1 − ρ).
+ * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), cap. 2 (índice de O'Reilly: «Average, Median, and Percentiles»).
  * Las cifras de CPU/p95 que se citan «en el simulador» salen del modelo didáctico de src/engine/simulator.ts, no de un benchmark.
  */
 const lesson: Lesson = {
@@ -314,7 +315,7 @@ const lesson: Lesson = {
       recapTable: {
         headers: ['Pregunta', 'Métrica o herramienta', 'Regla práctica'],
         rows: [
-          ['¿Se siente rápido para casi todos?', 'Latencia p95 y p99 (no el promedio)', 'Calcula percentiles sobre todas las mediciones juntas'],
+          ['¿Se siente rápido para casi todos?', 'Latencia p95 y p99, no el promedio (Kleppmann y Riccomini, DDIA 2.ª ed., 2026, cap. 2)', 'Calcula percentiles sobre todas las mediciones juntas'],
           ['¿Qué pasa cuando una página llama a muchos servicios?', 'p99 de cada servicio', 'Con 100 llamadas y 1% lento, el 63% sufre (Dean y Barroso, 2013)'],
           ['¿Cuánto tráfico soporta?', 'Throughput (QPS)', 'Prueba con carga, no con un solo usuario'],
           ['¿Cuándo actuar antes de caer?', 'Saturación: uso de CPU, filas de espera', 'M/M/1: al 90% la espera es 10 × S; deja margen (Kleinrock, 1975)'],

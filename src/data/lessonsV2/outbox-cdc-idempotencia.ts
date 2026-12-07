@@ -8,7 +8,10 @@ import type { Lesson } from '../types'
  * - Documentación de Debezium, «Outbox Event Router» (columnas id/aggregatetype/aggregateid/type/payload; id para deduplicar; aggregateid como clave → orden por partición).
  * - Bernard Tison, «Avoiding dual writes in event-driven applications», Red Hat Developer (2021): insertar y borrar en la misma TX, Debezium lee el log.
  * - Gunnar Morling, «Can Debezium Lose Events?» (2023): semántica at-least-once, duplicados tras apagado brusco.
- * - Martin Kleppmann, «Using logs to build a solid data infrastructure (or: why dual writes are a bad idea)» (2015) y DDIA, cap. 12 (argumento de punta a punta).
+ * - Martin Kleppmann, «Using logs to build a solid data infrastructure (or: why dual writes are a bad idea)» (2015) y DDIA 1.ª ed. (2017), cap. 12 (argumento de punta a punta).
+ * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), según el índice de O'Reilly: el argumento de punta a punta pasó
+ *   al cap. 13 («The End-to-End Argument for Databases»); CDC está en el cap. 12 («Change Data Capture»); transacciones
+ *   distribuidas entre sistemas distintos y «Exactly-Once Message Processing Revisited», en el cap. 8.
  * - Confluent, «Exactly-Once Semantics Are Possible: Here's How Kafka Does It» (2017): EOS solo dentro de Kafka; efectos externos no cubiertos.
  */
 const lesson: Lesson = {
@@ -352,7 +355,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Verás productos que prometen entrega exactly-once («exactamente una vez»). Léelo con cuidado: Kafka ofrece exactly-once para leer, procesar y escribir de vuelta DENTRO de Kafka. Confluent (2017) aclara que, si tu proceso llama a un sistema externo, ese efecto secundario no queda cubierto.',
         'La red no puede distinguir «el mensaje se perdió» de «llegó, pero se perdió la confirmación». Ante la duda, quien envía reintenta y quien recibe ve un duplicado. Ningún broker puede impedirlo por ti cuando el efecto es un correo, un cobro o una llamada HTTP.',
-        'La fórmula que sí funciona: al-menos-una-vez + consumidor idempotente = efecto exactamente una vez. Kleppmann lo explica con el argumento de punta a punta (DDIA, cap. 12): genera un id único por operación en el origen y haz que viaje por todas las capas hasta la base de datos que aplica el efecto.',
+        'La fórmula que sí funciona: al-menos-una-vez + consumidor idempotente = efecto exactamente una vez. Kleppmann lo explica con el argumento de punta a punta (DDIA 1.ª ed., cap. 12; cap. 13 en la 2.ª ed., 2026): genera un id único por operación en el origen y haz que viaje por todas las capas hasta la base de datos que aplica el efecto.',
       ],
       callout: {
         kind: 'idea',
@@ -398,12 +401,12 @@ const lesson: Lesson = {
         headers: ['Pieza', 'Qué garantiza', 'Qué NO garantiza', 'Fuente'],
         rows: [
           ['Escritura dual (BD + cola)', 'Nada ante caídas: una puede ocurrir sin la otra', 'Consistencia', 'Kleppmann, «Why dual writes are a bad idea» (2015)'],
-          ['2PC', 'Ambas escrituras o ninguna', 'Disponibilidad; la BD o el broker pueden no soportarlo', 'Richardson, microservices.io «Transactional outbox»'],
+          ['2PC', 'Ambas escrituras o ninguna', 'Disponibilidad; la BD o el broker pueden no soportarlo', 'Richardson, microservices.io «Transactional outbox»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 8'],
           ['Transactional Outbox', 'Evento publicado si y solo si hubo COMMIT', 'Entrega única: puede duplicar', 'Richardson, microservices.io «Transactional outbox»'],
           ['Relay por sondeo', 'Funciona con cualquier BD SQL', 'Orden sencillo con varios relays; carga cero', 'Richardson, microservices.io «Polling publisher»'],
-          ['CDC (Debezium)', 'Lee el log de la BD sin consultar la tabla; orden por clave', 'Ausencia de duplicados (at-least-once)', 'Documentación de Debezium; Morling (2023)'],
-          ['Consumidor idempotente', 'Efecto exactamente una vez', 'Nada si el chequeo va en otra transacción', 'Kleppmann, DDIA cap. 12 (punta a punta)'],
-          ['exactly-once de Kafka', 'Una vez dentro de Kafka (leer-procesar-escribir)', 'Efectos en sistemas externos', 'Confluent (2017)'],
+          ['CDC (Debezium)', 'Lee el log de la BD sin consultar la tabla; orden por clave', 'Ausencia de duplicados (at-least-once)', 'Documentación de Debezium; Morling (2023); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 12'],
+          ['Consumidor idempotente', 'Efecto exactamente una vez', 'Nada si el chequeo va en otra transacción', 'Kleppmann, DDIA 1.ª ed. (2017) cap. 12; 2.ª ed. (2026) cap. 13 (punta a punta)'],
+          ['exactly-once de Kafka', 'Una vez dentro de Kafka (leer-procesar-escribir)', 'Efectos en sistemas externos', 'Confluent (2017); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 8'],
         ],
       },
       hudPills: [{ label: 'Fórmula', value: 'Outbox + idempotencia', tone: 'olive' }],

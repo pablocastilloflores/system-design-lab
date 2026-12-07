@@ -3,7 +3,8 @@ import type { Lesson } from '../types'
 /**
  * Módulo 06 · Arquitectura — lección NUEVA: agentes de IA, MCP y ejecución durable.
  * Se ubica justo después de `ai-system-design-rag-finops` (orden 20). Un concepto principal por paso:
- * problema → bucle del agente → MCP → seguridad → supervisión humana → ejecución durable → gateway → resumen.
+ * problema → bucle del agente → MCP → seguridad → supervisión humana → ejecución durable → gateway →
+ * límites legales (Reglamento de IA de la UE) → resumen. El paso legal es un aviso didáctico, no asesoría legal.
  * Fuentes verificadas (dic. 2026):
  * - OWASP Top 10 for LLM Applications 2026, «LLM03:2026 Excessive Agency» (genai.owasp.org): causas
  *   (funcionalidad, permisos y autonomía excesivos) y defensas (herramientas mínimas, permisos mínimos,
@@ -18,8 +19,21 @@ import type { Lesson } from '../types'
  *   Toxic flow analysis for AI (Trial); Small language models (Trial); LiteLLM (Trial, por preocupaciones de seguridad).
  * - Temporal docs, «What is Durable Execution?», «Workflow Definition» (determinismo; LLM y APIs en Activities)
  *   y «Activity Definition» (Activities idempotentes; clave = Workflow Run ID + Activity ID).
+ * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), cap. 5 (índice de O'Reilly: «Durable Execution and Workflows»).
  * - Restate docs, «Durable agents»: journal de llamadas al LLM y a herramientas; reanuda sin repetir efectos.
  * - OpenTelemetry, convenciones semánticas para agentes de IA generativa (estado Development, 2026).
+ * - Reglamento (UE) 2024/1689 (Reglamento de IA / EU AI Act), texto consolidado en EUR-Lex a 27 jul. 2026, consultado
+ *   en el AI Act Service Desk de la Comisión Europea (ai-act-service-desk.ec.europa.eu, dic. 2026): art. 2.1 a) y c)
+ *   (ámbito extraterritorial), art. 5 (prácticas prohibidas, incl. las nuevas letras ba y bb), art. 6 y anexos I y III
+ *   (alto riesgo), arts. 9-15 (requisitos), art. 50 (avisar de la interacción con IA; marcado legible por máquina de
+ *   la salida sintética), art. 51.2 y 53 (GPAI), art. 111.4 (sistemas generativos previos al 2-8-2026: cumplir el
+ *   art. 50.2 antes del 2-12-2026), art. 113 (fechas), art. 4 (alfabetización en IA, modificado por el Omnibus),
+ *   considerando 26 (enfoque basado en el riesgo).
+ * - Reglamento (UE) 2026/1744 («Digital Omnibus on AI»), de 8 jul. 2026, DOUE L de 24-7-2026, en vigor el 27-7-2026
+ *   (eur-lex.europa.eu/eli/reg/2026/1744/oj; considerandos 38 y 40). Calendario cruzado con la línea de tiempo del
+ *   AI Act Service Desk (dic. 2026): prohibiciones 2-2-2025; GPAI 2-8-2025; art. 50 2-8-2026; nuevas prohibiciones
+ *   y marcado de sistemas previos 2-12-2026; anexo III 2-12-2027; anexo I 2-8-2028.
+ *   Supuesto: el paso resume el texto vigente al 7-12-2026; no es asesoría legal y las fechas pueden cambiar.
  */
 const lesson: Lesson = {
   id: 'agentes-ia-mcp-ejecucion-durable',
@@ -29,8 +43,8 @@ const lesson: Lesson = {
   template: 'v2',
   title: 'Agentes de IA: herramientas, MCP y ejecución durable',
   summary:
-    'Cuando el LLM deja de solo responder y empieza a actuar (llamar APIs, escribir datos), cada error se vuelve un efecto real. Cómo acotar el bucle del agente, conectar herramientas con MCP, contener la inyección indirecta, pedir aprobación según el riesgo y reanudar tras una caída sin repetir acciones.',
-  durationMin: 16,
+    'Cuando el LLM deja de solo responder y empieza a actuar (llamar APIs, escribir datos), cada error se vuelve un efecto real. Cómo acotar el bucle del agente, conectar herramientas con MCP, contener la inyección indirecta, pedir aprobación según el riesgo, reanudar tras una caída sin repetir acciones y qué exige el Reglamento de IA de la UE.',
+  durationMin: 19,
   difficulty: 'Avanzado',
   recommended4thSem: false,
   available: true,
@@ -48,6 +62,9 @@ const lesson: Lesson = {
     'Gateway de modelos',
     'SLM',
     'Evaluación de trayectorias',
+    'Reglamento de IA',
+    'Sistema de IA de alto riesgo',
+    'GPAI',
   ],
   relatedChallengeIds: ['audit-agente-trio-letal', 'audit-agente-bucle-reembolso', 'audit-rag-cache-leak', 'audit-retry-400', 'reto-rag-finops'],
   youWillLearn: [
@@ -57,6 +74,7 @@ const lesson: Lesson = {
     'Cómo contener la inyección indirecta: sandbox, permisos mínimos por herramienta y romper el trío letal',
     'Cuándo pedir aprobación humana, por qué cada acción debe ser idempotente y cómo reanudar con ejecución durable',
     'Para qué sirve un gateway de modelos: enrutar, poner límites, cambiar de proveedor y evaluar trayectorias',
+    'Qué implica el Reglamento de IA de la UE para tu diseño: niveles de riesgo, aviso y marcado (art. 50), alto riesgo, GPAI y calendario tras el Omnibus de 2026',
   ],
   defaultSim: {
     qps: 700,
@@ -707,14 +725,115 @@ const lesson: Lesson = {
     },
 
     // -----------------------------------------------------------------------
-    // 8. RESUMEN
+    // 8. CLAVE: límites legales (Reglamento de IA de la UE). No es asesoría legal.
     // -----------------------------------------------------------------------
     {
       id: 'agt-8',
+      shortTitle: 'Reglamento de IA',
+      tag: 'CLAVE',
+      title: 'Límites legales: qué le pide el Reglamento de IA de la UE a tu diseño',
+      paragraphs: [
+        'Un agente que atiende personas también tiene límites legales. El Reglamento de IA de la UE (Reglamento (UE) 2024/1689, el EU AI Act) aplica a quien ofrece un sistema de IA en el mercado europeo, esté o no establecido en la Unión, y a proveedores y usuarios de otros países cuando la salida del sistema se usa en la UE. Si tu producto tiene usuarios europeos, te alcanza aunque lo diseñes fuera de Europa.',
+        'Ordena las obligaciones por niveles de riesgo. Arriba, las prácticas prohibidas (art. 5): manipular a alguien causándole un daño significativo, la puntuación social, inferir emociones en el trabajo o la escuela, o extraer rostros de internet en masa para reconocimiento facial. Debajo, los sistemas de IA de alto riesgo, con requisitos fuertes; luego, las obligaciones de transparencia; y el resto, de riesgo mínimo, sin requisitos específicos más allá de impulsar la alfabetización en IA de tu equipo (art. 4).',
+        'Lo que más toca a un asistente o a un agente es la transparencia del art. 50, vigente desde el 2 de agosto de 2026: si el sistema conversa con personas, debe avisarles que hablan con una IA, salvo que sea obvio. Y si genera texto, audio, imagen o video sintético, su proveedor debe marcar esa salida en un formato legible por máquina que permita detectarla como generada por IA.',
+        'Un sistema es de alto riesgo por su uso, no por su tecnología: las áreas del anexo III (biometría, infraestructura crítica, educación, empleo, acceso a servicios esenciales como el crédito, aplicación de la ley, migración y justicia) o ser componente de seguridad de un producto regulado del anexo I. Exige gestión de riesgos, gobernanza de datos, documentación técnica, registro automático de eventos, supervisión humana, y precisión, robustez y ciberseguridad (arts. 9 a 15).',
+        'Quien entrena el modelo base tiene sus propias reglas. El proveedor de un modelo de IA de propósito general (GPAI) debe documentarlo, informar a quienes construyen encima, tener una política de derechos de autor y publicar un resumen de sus datos de entrenamiento (art. 53). Si solo integras ese modelo por API, esas obligaciones son de su proveedor; las de tu sistema (aviso, marcado y, si aplica, alto riesgo) siguen siendo tuyas.',
+        'Mucho de lo que diseñaste en esta lección sirve de base: la aprobación humana del paso 5, el historial durable del paso 6 y las trazas del gateway del paso 7 son el punto de partida de la supervisión humana y del registro de eventos que el reglamento pide al alto riesgo. Base no es cumplimiento: falta la documentación, la gestión de riesgos y la evaluación de conformidad.',
+        'Calendario vigente al 7 de diciembre de 2026, tras el «Digital Omnibus on AI» (Reglamento (UE) 2026/1744, publicado en el DOUE el 24 de julio de 2026 y en vigor desde el 27 de julio): prohibiciones desde el 2 de febrero de 2025; GPAI desde el 2 de agosto de 2025; art. 50 desde el 2 de agosto de 2026; alto riesgo del anexo III desde el 2 de diciembre de 2027 (antes, 2 de agosto de 2026) y del anexo I desde el 2 de agosto de 2028 (antes, 2 de agosto de 2027).',
+        'El Omnibus también fijó dos fechas que acaban de cumplirse: desde el 2 de diciembre de 2026 está prohibido ofrecer sistemas de IA que generen material de abuso sexual infantil o imágenes íntimas de personas identificables sin su consentimiento, salvo que tengan salvaguardas técnicas adecuadas, y en esa misma fecha venció el plazo para que los sistemas generativos ya en el mercado antes del 2 de agosto de 2026 marquen su salida.',
+      ],
+      why: 'El reglamento declara un enfoque basado en el riesgo (considerando 26): el tipo y el contenido de las obligaciones se ajustan a la intensidad y el alcance del riesgo que puede generar cada sistema. Por eso la misma técnica, un LLM con herramientas, puede no tener requisitos específicos al contestar dudas de envíos y quedar en alto riesgo si se usa para filtrar candidatos o evaluar un crédito.',
+      whenNotToUse:
+        'No sobredimensiones el cumplimiento: un asistente interno que responde dudas sobre manuales no se vuelve de alto riesgo por usar un LLM, y montarle todo el aparato de los arts. 9 a 15 es costo sin beneficio. Lo que sí le toca es el aviso del art. 50. El nivel lo marca el propósito del sistema, no la tecnología.',
+      commonMistake:
+        'Clasificar el modelo en vez del caso de uso, y hacerlo una sola vez. El mismo agente que contesta dudas de envíos pasa a alto riesgo si lo reutilizas para filtrar postulantes a un empleo (anexo III). Clasifica cada uso antes de lanzarlo y vuelve a hacerlo cada vez que cambie su propósito.',
+      callout: {
+        kind: 'warning',
+        title: 'Esto no es asesoría legal',
+        text: 'Este paso resume, con fines didácticos, el texto vigente al 7 de diciembre de 2026. Las fechas ya cambiaron una vez y pueden volver a cambiar. Antes de lanzar, confirma en EUR-Lex y en el AI Act Service Desk de la Comisión Europea, y deja la clasificación final de tu sistema en manos de tu equipo legal. Fuera de la UE, revisa además la norma de tu país.',
+      },
+      infoCard: {
+        title: 'Calendario (Reglamento (UE) 2026/1744, dic. 2026)',
+        rows: [
+          { label: 'Prohibiciones (art. 5)', value: '2 feb. 2025 · nuevas: 2 dic. 2026', highlight: 'bad' },
+          { label: 'Modelos GPAI', value: '2 ago. 2025' },
+          { label: 'Transparencia (art. 50)', value: '2 ago. 2026 · marcado de sistemas previos: 2 dic. 2026', highlight: 'warn' },
+          { label: 'Alto riesgo, anexo III', value: '2 dic. 2027 (antes 2 ago. 2026)' },
+          { label: 'Alto riesgo, anexo I', value: '2 ago. 2028 (antes 2 ago. 2027)' },
+        ],
+      },
+      hudPills: [
+        { label: 'Art. 50', value: 'Avisar + marcar salida', tone: 'amber' },
+        { label: 'Alto riesgo', value: 'Por uso, no por modelo', tone: 'coral' },
+      ],
+      changedNodeIds: ['transp', 'highrisk'],
+      nodes: [
+        {
+          id: 'agent',
+          label: 'Agente',
+          sublabel: 'Atiende a personas',
+          kind: 'llm',
+          x: 120,
+          y: 220,
+          tone: 'lavender',
+          status: 'normal',
+        },
+        {
+          id: 'transp',
+          label: 'Transparencia',
+          sublabel: 'Art. 50',
+          kind: 'api',
+          x: 385,
+          y: 125,
+          tone: 'amber',
+          status: 'highlighted',
+          badge: 'AVISO',
+          inspector: { role: 'Avisa que es una IA y marca en formato legible por máquina la salida sintética.', samplePayload: '«Estás hablando con un asistente de IA»' },
+        },
+        {
+          id: 'highrisk',
+          label: 'Uso de alto riesgo',
+          sublabel: 'Anexo III',
+          kind: 'service',
+          x: 385,
+          y: 320,
+          tone: 'coral',
+          status: 'normal',
+          inspector: { role: 'Solo si el uso cae en el anexo III (empleo, crédito, educación…): requisitos de los arts. 9 a 15 desde el 2 dic. 2027.' },
+        },
+        {
+          id: 'user',
+          label: 'Usuario en la UE',
+          sublabel: 'Sabe que es una IA',
+          kind: 'client',
+          x: 650,
+          y: 220,
+          tone: 'olive',
+          status: 'normal',
+          inspector: { role: 'Persona cuyo uso del sistema hace aplicable el reglamento.' },
+        },
+      ],
+      edges: [
+        { id: 'e1', from: 'agent', to: 'transp', type: 'request', label: 'Toda conversación' },
+        { id: 'e2', from: 'transp', to: 'user', type: 'response', label: 'Aviso + marcado' },
+        { id: 'e3', from: 'agent', to: 'highrisk', type: 'event', label: '¿Filtra candidatos?', dashed: true },
+      ],
+      sequence: [
+        { edgeId: 'e1', durationMs: 650, dwellMs: 140 },
+        { edgeId: 'e2', durationMs: 650, dwellMs: 200, burst: 'ok' },
+        { edgeId: 'e3', durationMs: 700, dwellMs: 360 },
+      ],
+    },
+
+    // -----------------------------------------------------------------------
+    // 9. RESUMEN
+    // -----------------------------------------------------------------------
+    {
+      id: 'agt-9',
       shortTitle: 'Resumen',
       tag: 'RESUMEN',
       title: 'Resumen: un agente útil con el radio de daño acotado',
-      paragraphs: ['Antes de darle herramientas con efectos reales a un agente de IA, repasa estas siete decisiones:'],
+      paragraphs: ['Antes de darle herramientas con efectos reales a un agente de IA, repasa estas ocho decisiones:'],
       recapTable: {
         headers: ['Decisión', 'Qué haces', 'Por qué (fuente)'],
         rows: [
@@ -723,8 +842,9 @@ const lesson: Lesson = {
           ['Conectar herramientas', 'MCP con servidores revisados, versión fija y credenciales propias', 'Descripciones de herramientas no confiables (spec MCP 2026-07-28)'],
           ['Contener ataques', 'Sandbox + permisos mínimos por herramienta + romper el trío letal', 'Agent sandboxing en Adopt (Radar vol. 35, 2026); S. Willison (2025)'],
           ['Acciones de alto impacto', 'Aprobación humana por nivel de riesgo, Idempotency-Key y compensación definida', 'Excessive Agency, LLM03:2026 (OWASP, 2026)'],
-          ['Tareas largas', 'Ejecución durable: historial de pasos, replay y Activities idempotentes', 'Temporal y Restate en Trial (Radar vol. 35, 2026); docs Temporal'],
+          ['Tareas largas', 'Ejecución durable: historial de pasos, replay y Activities idempotentes', 'Temporal y Restate en Trial (Radar vol. 35, 2026); docs Temporal; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 5'],
           ['Costo y calidad', 'Gateway: SLM para lo simple, fallback evaluado, trazas y evaluación de trayectorias', 'Small language models en Trial (Radar vol. 35, 2026)'],
+          ['Usuarios en la UE', 'Avisa que es una IA, marca la salida sintética y clasifica cada uso por riesgo (no es asesoría legal)', 'Reglamento (UE) 2024/1689, art. 50 y anexo III; calendario del Reglamento (UE) 2026/1744'],
         ],
       },
       infoCard: {
@@ -736,6 +856,7 @@ const lesson: Lesson = {
           { label: 'Trío letal', value: 'Simon Willison, 16 jun. 2025' },
           { label: 'Radar', value: 'Thoughtworks Technology Radar vol. 35, nov. 2026' },
           { label: 'Ejecución durable', value: 'Docs de Temporal y Restate, 2026' },
+          { label: 'Regulación', value: 'Reglamentos (UE) 2024/1689 y 2026/1744, EUR-Lex' },
         ],
       },
       hudPills: [

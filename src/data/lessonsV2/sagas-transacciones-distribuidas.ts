@@ -12,6 +12,8 @@ import type { Lesson } from '../types'
  *   reintentables; anomalías (actualizaciones perdidas, lecturas sucias) y contramedidas (lock semántico,
  *   actualizaciones conmutativas, releer valores); cuándo coreografía u orquestación; cuándo no usarlo.
  * - Martin Fowler, «CQRS» (bliki, 2011): la mayoría de los sistemas no lo necesita; usarlo solo en partes concretas.
+ * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), según el índice de O'Reilly: cap. 8 (transacciones distribuidas,
+ *   2PC) y cap. 3 («Event Sourcing and CQRS»). Las Sagas no aparecen en el índice: no se cita el libro para ellas.
  */
 const lesson: Lesson = {
   id: 'sagas-transacciones-distribuidas',
@@ -403,7 +405,7 @@ const lesson: Lesson = {
           ['Coreografía', 'Flujos cortos sin piezas extra', 'Flujo repartido, difícil de seguir y probar', 'Microsoft, Azure Architecture Center «Saga»'],
           ['Orquestación', 'Flujo visible en un lugar, sin ciclos', 'Otra pieza que debe ser redundante', 'Microsoft, Azure Architecture Center «Saga»'],
           ['Lock semántico (estado PENDIENTE)', 'Evita actuar sobre resultados a medias', 'Más estados que la interfaz debe mostrar', 'Microsoft, Azure Architecture Center «Saga»'],
-          ['CQRS', 'Lecturas que combinan varios servicios', 'Complejidad y vistas con retraso', 'Fowler, «CQRS» (2011)'],
+          ['CQRS', 'Lecturas que combinan varios servicios', 'Complejidad y vistas con retraso', 'Fowler, «CQRS» (2011); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 3'],
           ['Transacción local', 'Atomicidad y aislamiento completos', 'Solo dentro de UNA base de datos', 'Si cabe ahí, no necesitas una Saga'],
         ],
       },

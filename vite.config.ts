@@ -16,6 +16,7 @@ const FUNDAMENTALS_LESSONS = new Set([
   'sql-vs-nosql-indices',
   'replicacion-sharding-cap',
   'objetos-busqueda-media',
+  'estructuras-probabilisticas',
 ])
 
 export default defineConfig({

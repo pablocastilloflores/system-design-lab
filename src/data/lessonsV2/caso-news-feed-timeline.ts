@@ -12,6 +12,8 @@ import type { Lesson } from '../types'
  *   elementos cuando hay escrituras; el cursor usa el índice y da una ventana estable.
  * - Twitter Engineering, «Announcing Snowflake» (2010): ids únicos aproximadamente ordenados por tiempo.
  * - IETF, draft-ietf-httpapi-idempotency-key-header-07 (oct. 2025, borrador): 400 / 422 / 409.
+ * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), cap. 2 (índice de O'Reilly: «Case Study: Social Network Home
+ *   Timelines», «Materializing and Updating Timelines»).
  * Las cifras de carga del caso (100 M DAU, 100 páginas/día, 200 seguidores de promedio, 1 KB por post) son SUPUESTOS didácticos.
  */
 const lesson: Lesson = {
@@ -465,7 +467,7 @@ const lesson: Lesson = {
       recapTable: {
         headers: ['Decisión', 'Qué gana', 'Qué cuesta', 'Fuente'],
         rows: [
-          ['Fanout-on-write (autores normales)', 'Lectura en RAM, predecible', 'Escrituras × seguidores; RAM por usuario', 'High Scalability (2013): timelines de 800 entradas en Redis'],
+          ['Fanout-on-write (autores normales)', 'Lectura en RAM, predecible', 'Escrituras × seguidores; RAM por usuario', 'High Scalability (2013): timelines de 800 entradas en Redis; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 2'],
           ['Fanout-on-read (celebridades)', 'Un post = una escritura', 'Mezcla extra al leer', 'High Scalability (2013): mezcla al leer para cuentas enormes'],
           ['Híbrido con umbral', 'Fanout acotado y lecturas rápidas', 'Dos rutas que mantener y un umbral que calibrar', 'Krikorian, «Timelines at Scale» (QCon SF 2012)'],
           ['Paginación por cursor', 'Sin repetidos ni saltos; usa el índice', 'No se puede saltar a la página N', 'Slack Engineering (2017)'],

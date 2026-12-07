@@ -18,6 +18,8 @@ import type { Lesson } from '../types'
  *   borrarse cuando tienen al menos 24 horas; compara parámetros y da error si la clave se reutiliza con otros.
  * - IETF draft-ietf-httpapi-idempotency-key-header-09 (21 nov. 2026, aún Internet-Draft, no RFC): 400 si falta la clave,
  *   409 si el original sigue en proceso, 422 si se reutiliza la clave con otro cuerpo.
+ * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), cap. 5 «Encoding and Evolution» (índice de O'Reilly):
+ *   JSON y variantes binarias, «Dataflow Through Services: REST and RPC».
  */
 const lesson: Lesson = {
   id: 'rest-y-http',
@@ -519,7 +521,7 @@ const lesson: Lesson = {
       recapTable: {
         headers: ['Idea', 'Regla práctica', 'Fuente'],
         rows: [
-          ['Recursos y verbos', 'URL = qué cosa; método = qué hacer; CRUD = POST, GET, PUT/PATCH, DELETE', 'Fielding, tesis (2000); RFC 9110 (2022)'],
+          ['Recursos y verbos', 'URL = qué cosa; método = qué hacer; CRUD = POST, GET, PUT/PATCH, DELETE', 'Fielding, tesis (2000); RFC 9110 (2022); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 5'],
           ['Códigos de estado', '2xx bien, 4xx culpa del cliente, 5xx del servidor; nunca 200 con un error adentro', 'RFC 9110, sección 15; RFC 6585 (429)'],
           ['Sin estado', 'Cada petición trae su credencial (por ejemplo, un JWT); nada importante vive solo en la RAM de un servidor', 'Fielding, tesis (2000), sección 5.1.3'],
           ['Idempotencia', 'GET, HEAD, OPTIONS, TRACE, PUT y DELETE lo son; POST y PATCH no', 'RFC 9110, sección 9.2.2'],

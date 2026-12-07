@@ -31,6 +31,8 @@ import type { Lesson } from '../types'
  *   compresión por columna; las operaciones sobre filas completas se encarecen) y «Kafka table engine».
  * - Documentación de Apache Druid, «Apache Kafka ingestion» (supervisor; partición + offset para ingesta exactly-once).
  * - Documentación de Apache Pinot, «Import from Apache Kafka» (una tabla REALTIME consume todas las particiones del tema).
+ * - Kleppmann y Riccomini, «Designing Data-Intensive Applications», 2.ª ed. (O'Reilly, 2026), cap. 12 «Stream Processing»
+ *   (índice de O'Reilly): brokers basados en log, CDC, razonar sobre el tiempo, joins de streams, tolerancia a fallos.
  * Supuestos didácticos: la app de delivery, los horarios del ejemplo, el tema con 4 particiones y los 1,500 eventos/s de la
  * mini-misión son ilustrativos. El simulador modela los «consumidores» con el control de réplicas.
  */
@@ -486,11 +488,11 @@ const lesson: Lesson = {
       recapTable: {
         headers: ['Pieza', 'Qué garantiza', 'Qué NO garantiza', 'Fuente'],
         rows: [
-          ['Log particionado (Kafka)', 'Orden por clave dentro de la partición; releer por offset', 'Orden global entre particiones', 'Documentación de Apache Kafka 4.2, «Design»'],
+          ['Log particionado (Kafka)', 'Orden por clave dentro de la partición; releer por offset', 'Orden global entre particiones', 'Documentación de Apache Kafka 4.2, «Design»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 12'],
           ['Grupo de consumidores', 'Cada partición a un solo miembro; paralelismo = particiones', 'Más velocidad con más consumidores que particiones', 'Javadoc de KafkaConsumer (Kafka 4.2)'],
           ['Rebalanceo con KIP-848', 'Asignación incremental calculada por el broker, sin barrera global', 'Activarse solo: el cliente usa group.protocol=consumer', 'Anuncio de Kafka 4.0 (2025); docs «Consumer Rebalance Protocol»'],
           ['Share groups (KIP-932)', 'Semántica de cola: varios consumidores por partición', 'Orden de los registros', 'Anuncio de Kafka 4.2 (2026); javadoc de KafkaShareConsumer'],
-          ['Tiempo de evento + ventanas', 'Resultados correctos y reproducibles al reprocesar', 'Resultados inmediatos: hay que esperar al watermark', 'Documentación de Apache Flink («Timely Stream Processing», «Windows»)'],
+          ['Tiempo de evento + ventanas', 'Resultados correctos y reproducibles al reprocesar', 'Resultados inmediatos: hay que esperar al watermark', 'Documentación de Apache Flink («Timely Stream Processing», «Windows»); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 12'],
           ['Watermark', 'Cuándo emitir una ventana', 'Que no lleguen eventos tardíos', 'Akidau et al., «The Dataflow Model», VLDB 2015'],
           ['Exactly-once de Kafka', 'Una vez dentro de Kafka (idempotencia + TX + read_committed)', 'Efectos externos: el sumidero debe ser idempotente', 'Documentación de Kafka, «Design»; KIP-98; KIP-679'],
           ['OLAP columnar', 'Agregaciones rápidas sobre muchas filas y pocas columnas', 'Leer o cambiar filas sueltas barato', 'Documentación de ClickHouse, Apache Druid y Apache Pinot'],
