@@ -15,7 +15,7 @@ describe('Lauren Layer-2 Project Integrity & Regression Suite', () => {
 
   it('round-trips hash routes for every available lesson and step', () => {
     const lessons = getAvailableLessons()
-    expect(lessons.length).toBeGreaterThanOrEqual(23)
+    expect(lessons.length).toBeGreaterThanOrEqual(28)
     expect(GLOSSARY_KEYS.length).toBeGreaterThanOrEqual(70)
 
     for (const lesson of lessons) {
@@ -133,6 +133,27 @@ describe('Lauren Layer-2 Project Integrity & Regression Suite', () => {
         mission.evaluate(startParams, startRes).passed,
         `${lesson.id} mini-mission must start unsolved (false)`,
       ).toBe(false)
+
+      // Misiones con palancas del tema: el parche declarado debe resolverla y cada palanca debe ser NECESARIA
+      if (mission.solutionHintPatch) {
+        const allowed = new Set<string>(['qps', 'replicas', 'cacheEnabled', 'cacheTtlSec', 'nodeFailure', 'protocol', ...(mission.levers ?? [])])
+        for (const key of Object.keys(mission.solutionHintPatch)) {
+          expect(allowed.has(key), `${lesson.id} solutionHintPatch uses control "${key}" not shown in the UI`).toBe(true)
+        }
+        const solved = { ...startParams, ...mission.solutionHintPatch }
+        expect(
+          mission.evaluate(solved, runSimulation(solved)).passed,
+          `${lesson.id} mini-mission MUST be solvable with its solutionHintPatch`,
+        ).toBe(true)
+        for (const lever of mission.levers ?? []) {
+          const withoutLever = { ...solved, [lever]: false }
+          expect(
+            mission.evaluate(withoutLever, runSimulation(withoutLever)).passed,
+            `${lesson.id} topic lever "${lever}" must be necessary to pass the mission`,
+          ).toBe(false)
+        }
+        continue
+      }
 
       // Search user-accessible control space to prove a valid solution exists
       let solvable = false

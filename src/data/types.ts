@@ -1,4 +1,5 @@
 import type { SimParams, SimResult } from '../engine/simulator'
+import type { PracticeLever } from './challenges'
 
 export type DiagramNodeKind =
   | 'client'
@@ -89,6 +90,12 @@ export interface LessonStep {
     rows: string[][]
   }
   diagramNote?: string
+  /** Trasfondo: qué problema real (o histórico) obligó a inventar esta técnica. */
+  why?: string
+  /** Límite honesto: cuándo esta técnica sobra o empeora el sistema. */
+  whenNotToUse?: string
+  /** Error típico de estudiantes / equipos junior al aplicarla. */
+  commonMistake?: string
   infoCard?: StageInfoCard
   changedNodeIds?: string[]
   nodes: DiagramNode[]
@@ -111,7 +118,14 @@ export interface LessonMission {
     passed: boolean
     progressText: string
   }
+  /** Palancas extra del tema (Outbox, DLQ, Load Shedding...) que se muestran en el simulador What-If. */
+  levers?: PracticeLever[]
+  /** Un parche de controles reales que resuelve la misión (lo verifica integrity.test.ts). */
+  solutionHintPatch?: Partial<SimParams>
 }
+
+/** Plantilla pedagógica: 'v2' activa las reglas estrictas de profundidad en integrity.test.ts. */
+export type LessonTemplate = 'v1' | 'v2'
 
 export interface Lesson {
   id: string
@@ -125,6 +139,15 @@ export interface Lesson {
   available: boolean
   releaseTag?: string
   youWillLearn: string[]
+  /** Posición dentro del módulo (menor = antes). Sin valor se respeta el orden del archivo. */
+  orderInModule?: number
+  template?: LessonTemplate
+  /** Lecciones que conviene haber visto antes (ids). Deben aparecer antes en el recorrido. */
+  prerequisites?: string[]
+  /** Claves de GLOSSARY que esta lección enseña por primera vez. */
+  introducesTerms?: string[]
+  /** Retos de Práctica o Auditorías IA donde se aplica lo aprendido. */
+  relatedChallengeIds?: string[]
   defaultSim: Partial<SimParams>
   mission?: LessonMission
   steps: LessonStep[]

@@ -1,6 +1,6 @@
 import { LEVEL_2_LESSONS } from './lessonsLevel2'
-import { LEVEL_3_AND_4_LESSONS } from './lessonsLevel34'
 import { MODERN_2026_LESSONS } from './lessonsModern2026'
+import { V2_LESSONS } from './lessonsV2'
 import type { CourseLevel, CourseModule, Lesson } from './types'
 
 export const COURSE_LEVELS: CourseLevel[] = [
@@ -18,7 +18,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
     badge: 'Nivel 2 · Escala y Datos',
     title: 'Escalado y Almacenamiento',
     subtitle:
-      'Aprende a soportar miles de usuarios con balanceadores, caché, CDN, índices SQL/NoSQL, replicación y sharding.',
+      'Aprende a soportar miles de usuarios con balanceadores, caché, CDN, índices SQL/NoSQL, replicación, sharding y consenso.',
     recommendedNote: 'Prioriza Balanceo, Caché y SQL/NoSQL',
     moduleIds: ['03-escalado', '04-almacenamiento'],
   },
@@ -27,7 +27,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
     badge: 'Nivel 3 · Producción',
     title: 'Fiabilidad, Arquitectura, Seguridad y CI/CD',
     subtitle:
-      'Protege tu sistema contra picos de tráfico, fallos en cascada, ataques de autenticación y despliegues riesgosos.',
+      'Protege tu sistema contra picos de tráfico, fallos en cascada, caídas de región, ataques de autenticación y despliegues riesgosos, y coordina varios servicios sin perder datos.',
     recommendedNote: 'Enfócate en Seguridad y CI/CD primero',
     moduleIds: ['05-fiabilidad', '06-arquitectura', '07-seguridad', '08-despliegue'],
   },
@@ -57,7 +57,7 @@ export const COURSE_MODULES: CourseModule[] = [
     number: '02',
     levelId: 1,
     title: 'Comunicación',
-    shortDesc: 'REST, gRPC, GraphQL, WebSockets, HTTP/3 (QUIC) y Edge.',
+    shortDesc: 'REST, gRPC, GraphQL, WebSockets, API Gateway y versionado, HTTP/3 (QUIC) y Edge.',
     color: 'blue',
     recommended4thSem: true,
   },
@@ -75,7 +75,7 @@ export const COURSE_MODULES: CourseModule[] = [
     number: '04',
     levelId: 2,
     title: 'Almacenamiento',
-    shortDesc: 'SQL, 4 NoSQL, B-Tree, concurrencia, sharding, Object Storage y FTS.',
+    shortDesc: 'SQL, 4 NoSQL, B-Tree, concurrencia, sharding, consenso (Quórum, Raft), Object Storage y FTS.',
     color: 'lavender',
     recommended4thSem: true,
   },
@@ -84,7 +84,7 @@ export const COURSE_MODULES: CourseModule[] = [
     number: '05',
     levelId: 3,
     title: 'Fiabilidad',
-    shortDesc: 'Rate limiting, reintentos, circuit breakers y observabilidad.',
+    shortDesc: 'Rate limiting, reintentos, Circuit Breaker, Load Shedding, Multi-región/DR (RPO, RTO) y OpenTelemetry.',
     color: 'coral',
     recommended4thSem: false,
   },
@@ -93,7 +93,7 @@ export const COURSE_MODULES: CourseModule[] = [
     number: '06',
     levelId: 3,
     title: 'Arquitectura',
-    shortDesc: 'Monolito, colas, Outbox/CDC, AI System Design (RAG) y FinOps.',
+    shortDesc: 'Monolito modular, colas, Outbox/CDC, Sagas, AI System Design (RAG) y FinOps.',
     color: 'blue',
     recommended4thSem: false,
   },
@@ -111,7 +111,7 @@ export const COURSE_MODULES: CourseModule[] = [
     number: '08',
     levelId: 3,
     title: 'Despliegue',
-    shortDesc: 'Pruebas automatizadas, CI/CD y despliegues sin caídas.',
+    shortDesc: 'Pruebas, CI/CD, Blue/Green, Canary, Feature Flags y migraciones sin caída.',
     color: 'amber',
     recommended4thSem: true,
   },
@@ -126,7 +126,7 @@ export const COURSE_MODULES: CourseModule[] = [
   },
 ]
 
-export const LESSONS: Lesson[] = [
+const LESSONS_IN_FILE_ORDER: Lesson[] = [
   // =========================================================================
   // MÓDULO 01 · FUNDAMENTOS (3 lecciones animadas completas)
   // =========================================================================
@@ -141,6 +141,7 @@ export const LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-cache-stampede'],
     youWillLearn: [
       'Qué papel cumple el DNS (la agenda telefónica de internet)',
       'Cómo llega una petición a tu servidor API y consulta la base de datos',
@@ -480,6 +481,7 @@ export const LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-load-shedding'],
     youWillLearn: [
       'La diferencia entre latencia (velocidad) y throughput (capacidad)',
       'Por qué en ingeniería medimos p95 en vez de solo el promedio',
@@ -879,6 +881,7 @@ export const LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['audit-retry-400'],
     youWillLearn: [
       'Cómo estructurar endpoints REST limpios orientados a recursos',
       'Qué significa que una API sea Stateless (sin estado)',
@@ -1099,6 +1102,7 @@ export const LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-chat-movil'],
     youWillLearn: [
       'Qué problema resuelve GraphQL (over-fetching y under-fetching)',
       'Por qué gRPC es mucho más rápido que REST entre servidores internos',
@@ -1269,6 +1273,7 @@ export const LESSONS: Lesson[] = [
     difficulty: 'Principiante',
     recommended4thSem: true,
     available: true,
+    relatedChallengeIds: ['reto-chat-movil'],
     youWillLearn: [
       'Por qué preguntar cada segundo (Short Polling) desperdicia recursos',
       'Cuándo basta con SSE de una sola vía',
@@ -1419,12 +1424,42 @@ export const LESSONS: Lesson[] = [
   },
 
   // =========================================================================
-  // NIVELES 2, 3, 4 Y BLOQUES STATE OF THE ART 2025-2026 (23 lecciones completas)
+  // NIVELES 2, 3, 4 Y BLOQUES STATE OF THE ART 2025-2026 (las lecciones v2 viven en src/data/lessonsV2)
   // =========================================================================
   ...LEVEL_2_LESSONS,
-  ...LEVEL_3_AND_4_LESSONS,
   ...MODERN_2026_LESSONS,
 ]
+
+/**
+ * Recorrido oficial del curso: por módulo (orden de COURSE_MODULES) y, dentro del módulo,
+ * por `orderInModule`. Sin valor explícito, cada lección vale 10, 20, 30... según su orden de
+ * archivo dentro de su módulo, así una lección nueva con `orderInModule: 15` se inserta entre
+ * la 1.ª y la 2.ª sin mover bloques gigantes entre archivos.
+ */
+function buildCourseOrder(lessons: Lesson[]): Lesson[] {
+  const seenPerModule: Record<string, number> = {}
+  const ranked = lessons.map((lesson, fileIdx) => {
+    seenPerModule[lesson.moduleId] = (seenPerModule[lesson.moduleId] ?? 0) + 1
+    return {
+      lesson,
+      fileIdx,
+      moduleIdx: COURSE_MODULES.findIndex((m) => m.id === lesson.moduleId),
+      order: lesson.orderInModule ?? seenPerModule[lesson.moduleId] * 10,
+    }
+  })
+  ranked.sort((a, b) => a.moduleIdx - b.moduleIdx || a.order - b.order || a.fileIdx - b.fileIdx)
+  return ranked.map((r) => r.lesson)
+}
+
+/** Aplica las lecciones v2: reemplaza por id (misma posición) o agrega las nuevas al final del archivo. */
+function applyV2(base: Lesson[], v2: Lesson[]): Lesson[] {
+  const byId = new Map(v2.map((l) => [l.id, l]))
+  const replaced = base.map((l) => byId.get(l.id) ?? l)
+  const baseIds = new Set(base.map((l) => l.id))
+  return [...replaced, ...v2.filter((l) => !baseIds.has(l.id))]
+}
+
+export const LESSONS: Lesson[] = buildCourseOrder(applyV2(LESSONS_IN_FILE_ORDER, V2_LESSONS))
 
 export function getLessonById(id: string): Lesson {
   return LESSONS.find((l) => l.id === id) ?? LESSONS[0]
