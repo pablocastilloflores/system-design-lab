@@ -19,6 +19,8 @@ import type { Lesson } from '../types'
  *   servidor, del cliente y bidireccional; deadlines; metadata.
  * - grpc.io blog, «The state of gRPC in the browser» (2019, actualizado 2021): imposible implementar gRPC sobre HTTP/2
  *   en el navegador; gRPC-Web requiere proxy (filtro de Envoy desde v1.4.0); solo unaria y streaming del servidor.
+ * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), según el índice de O'Reilly: cap. 5 (Protocol Buffers,
+ *   esquemas y evolución, «Dataflow Through Services: REST and RPC») y cap. 3 (sección «GraphQL»).
  * - Simulador: el costo de CPU por protocolo es un MODELO DIDÁCTICO (src/engine/simulator.ts), no un benchmark.
  */
 const lesson: Lesson = {
@@ -428,8 +430,8 @@ const lesson: Lesson = {
         headers: ['Opción', 'Mejor uso', 'Punto fuerte', 'Cuidado con', 'Fuente'],
         rows: [
           ['REST', 'APIs públicas, CRUD', 'Universal; caché HTTP con Cache-Control y ETag', 'Datos de más o de menos en pantallas complejas', 'RFC 9110 (2022)'],
-          ['GraphQL', 'Varias pantallas con datos anidados', 'Pide exactamente lo necesario en 1 viaje; esquema con tipos', 'Problema N+1 (usa DataLoader), caché HTTP difícil, consultas caras', 'Especificación GraphQL, sept. 2025; Apollo Docs'],
-          ['gRPC', 'Llamadas internas entre servicios', 'Contrato .proto, binario, HTTP/2, 4 tipos de llamada, plazos', 'No es legible; en el navegador solo con gRPC-Web + proxy', 'grpc.io; Google Developers Blog (2015); blog de gRPC (2019)'],
+          ['GraphQL', 'Varias pantallas con datos anidados', 'Pide exactamente lo necesario en 1 viaje; esquema con tipos', 'Problema N+1 (usa DataLoader), caché HTTP difícil, consultas caras', 'Especificación GraphQL, sept. 2025; Apollo Docs; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 3'],
+          ['gRPC', 'Llamadas internas entre servicios', 'Contrato .proto, binario, HTTP/2, 4 tipos de llamada, plazos', 'No es legible; en el navegador solo con gRPC-Web + proxy', 'grpc.io; Google Developers Blog (2015); blog de gRPC (2019); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 5'],
         ],
       },
       hudPills: [

@@ -408,7 +408,7 @@ const lesson: Lesson = {
       recapTable: {
         headers: ['Pieza', 'Para qué sirve', 'Riesgo o límite', 'Fuente'],
         rows: [
-          ['Cambio compatible', 'Evolucionar sin obligar a nadie a actualizar', 'Exige clientes que ignoren campos desconocidos', 'Google AIP-180'],
+          ['Cambio compatible', 'Evolucionar sin obligar a nadie a actualizar', 'Exige clientes que ignoren campos desconocidos', 'Google AIP-180; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 5'],
           ['Cambio incompatible', 'Solo con una versión nueva', 'Rompe a las apps que no se actualizan', 'Google AIP-180; GitHub Docs «API Versions»'],
           ['Versión en la URL (/v1)', 'Visible y fácil de enrutar', 'Cada versión viva es código que mantener', 'Google AIP-185'],
           ['Versión en cabecera o fecha', 'URL limpia; versiones por fecha', 'Menos visible y más difícil de probar', 'GitHub X-GitHub-Api-Version; Azure api-version (2023)'],

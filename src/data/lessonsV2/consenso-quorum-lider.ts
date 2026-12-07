@@ -15,7 +15,9 @@ import type { Lesson } from '../types'
  *   costa oeste, escrituras no replicadas en ambos lados, 24 h 11 min de degradación.
  * - Martin Kleppmann, «How to do distributed locking» (2016): pausas de GC, leases, fencing tokens 33/34.
  * - Martin Kleppmann, «Designing Data-Intensive Applications» (2017): cap. 5 (quórum w + r > n, límites),
- *   cap. 8 (red asíncrona, relojes poco fiables, pausas de proceso) y cap. 9 (consenso, FLP).
+ *   cap. 8 (red asíncrona, relojes poco fiables, pausas de proceso) y cap. 9 (consenso, FLP). En la 2.ª ed.
+ *   (Kleppmann y Riccomini, O'Reilly, 2026; índice de O'Reilly) esos temas están en el cap. 6 (replicación sin líder),
+ *   cap. 9 (relojes poco fiables, pausas de proceso, locks distribuidos y leases) y cap. 10 (consenso).
  * - Fischer, Lynch y Paterson, «Impossibility of Distributed Consensus with One Faulty Process», JACM (1985).
  */
 const lesson: Lesson = {
@@ -158,7 +160,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Lo que necesitas es consenso: que varias máquinas acuerden UN solo valor (quién es el líder, qué escritura va en la posición 42 del registro) aunque algunas fallen, y que nunca se desdigan. Suena simple; es uno de los problemas clásicos más difíciles de los sistemas distribuidos.',
         'Primera dificultad, la red asíncrona: un mensaje puede tardar 1 ms o 30 segundos, o perderse. Si el líder no responde, no puedes saber si murió, si está lento o si se cortó el cable. Un timeout solo es una apuesta: «si tarda más de X, lo doy por muerto».',
-        'Segunda dificultad, el tiempo: los relojes de cada máquina se desvían y la sincronización por red puede hacerlos saltar hacia atrás. Además, un proceso puede congelarse varios segundos (una pausa del recolector de basura, una VM migrando) y despertar creyendo que nada pasó (Kleppmann, DDIA cap. 8, 2017).',
+        'Segunda dificultad, el tiempo: los relojes de cada máquina se desvían y la sincronización por red puede hacerlos saltar hacia atrás. Además, un proceso puede congelarse varios segundos (una pausa del recolector de basura, una VM migrando) y despertar creyendo que nada pasó (Kleppmann, DDIA cap. 8, 2017; cap. 9 en la 2.ª ed., 2026).',
         'Fischer, Lynch y Paterson demostraron en 1985 que, en una red totalmente asíncrona, ningún algoritmo determinista garantiza llegar a un acuerdo si un solo proceso puede caer. Por eso los algoritmos reales usan timeouts para avanzar, pero nunca dependen de ellos para la seguridad: si dudan, esperan en vez de equivocarse.',
       ],
       commonMistake:
@@ -212,7 +214,7 @@ const lesson: Lesson = {
       commonMistake:
         'Poner 2 nodos (o 2 centros de datos con la mitad cada uno) y creer que tienes alta disponibilidad. Si se corta la red entre ambos, ningún lado tiene mayoría y el sistema se detiene; si los dejas escribir a ambos, tienes split-brain. Se necesita un tercer sitio, aunque sea un nodo pequeño que solo vota.',
       whenNotToUse:
-        'W + R > N no basta por sí solo para una consistencia fuerte: con escrituras concurrentes o con quórums «flexibles» que aceptan nodos de reemplazo, aún puedes leer valores viejos (Kleppmann, DDIA cap. 5, 2017). Para el líder y su registro se usa un algoritmo de consenso completo.',
+        'W + R > N no basta por sí solo para una consistencia fuerte: con escrituras concurrentes o con quórums «flexibles» que aceptan nodos de reemplazo, aún puedes leer valores viejos (Kleppmann, DDIA cap. 5, 2017; cap. 6 en la 2.ª ed., 2026). Para el líder y su registro se usa un algoritmo de consenso completo.',
       infoCard: {
         title: 'Tolerancia según tamaño (etcd FAQ)',
         rows: [
@@ -454,10 +456,10 @@ const lesson: Lesson = {
         headers: ['Pieza', 'Qué resuelve', 'Límite o costo', 'Fuente'],
         rows: [
           ['Failover por timeout sin mayoría', 'Nada: puede crear split-brain', 'Dos historias imposibles de unir', 'GitHub, «October 21 post-incident analysis» (2018)'],
-          ['Quórum W + R > N', 'La lectura ve la última escritura confirmada', 'No basta con escrituras concurrentes', 'Kleppmann, DDIA cap. 5 (2017)'],
+          ['Quórum W + R > N', 'La lectura ve la última escritura confirmada', 'No basta con escrituras concurrentes', 'Kleppmann, DDIA cap. 5 (2017); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 6'],
           ['Mayoría con N impar', 'Solo un lado de la partición avanza', '3 nodos toleran 1 caída; 5 toleran 2', 'etcd FAQ'],
-          ['Raft', 'Un líder por término; commit por mayoría', 'Toda escritura pasa por un líder y espera a la mayoría', 'Ongaro y Ousterhout, USENIX ATC (2014)'],
-          ['Lease + fencing token', 'Frena al dueño pausado («zombi»)', 'El almacenamiento debe verificar el token', 'Kleppmann, «How to do distributed locking» (2016)'],
+          ['Raft', 'Un líder por término; commit por mayoría', 'Toda escritura pasa por un líder y espera a la mayoría', 'Ongaro y Ousterhout, USENIX ATC (2014); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 10'],
+          ['Lease + fencing token', 'Frena al dueño pausado («zombi»)', 'El almacenamiento debe verificar el token', 'Kleppmann, «How to do distributed locking» (2016); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 9'],
           ['etcd / ZooKeeper / KRaft', 'Consenso ya probado en producción', 'Operarlo tiene costo: prefiere uno gestionado', 'Docs de Kubernetes y etcd; anuncio de la versión 4.0 con KRaft (Apache, 2025)'],
         ],
       },
