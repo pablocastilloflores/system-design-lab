@@ -120,8 +120,13 @@ describe('Profundidad pedagógica del currículo', () => {
 
   it('el recorrido de cada módulo tiene el orden pedagógico acordado', () => {
     const ids = (mod: string) => LESSONS.filter((l) => l.moduleId === mod).map((l) => l.id)
-    expect(ids('05-fiabilidad')).toEqual(['rate-limiting-retries', 'multi-region-recuperacion-desastres', 'observabilidad-opentelemetry'])
-    expect(ids('06-arquitectura')).toEqual([
+    // Orden relativo acordado (se pueden insertar lecciones nuevas entre medio sin romperlo)
+    const inOrder = (mod: string, expected: string[]) => {
+      const actual = ids(mod).filter((id) => expected.includes(id))
+      expect(actual, `${mod} debe respetar el orden ${expected.join(' → ')}`).toEqual(expected)
+    }
+    inOrder('05-fiabilidad', ['rate-limiting-retries', 'multi-region-recuperacion-desastres', 'observabilidad-opentelemetry'])
+    inOrder('06-arquitectura', [
       'monolito-microservicios-colas',
       'outbox-cdc-idempotencia',
       'sagas-transacciones-distribuidas',
