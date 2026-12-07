@@ -21,6 +21,7 @@ const lesson: Lesson = {
   id: 'caso-reservas-asiento',
   moduleId: '09-sistemas-completos',
   levelId: 4,
+  orderInModule: 30,
   template: 'v2',
   title: 'Caso Completo: HLD/LLD · Reservas (2 Compradores, 1 Asiento)',
   summary:

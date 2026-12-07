@@ -12,6 +12,7 @@ const lesson: Lesson = {
   id: 'pruebas-y-cicd',
   moduleId: '08-despliegue',
   levelId: 3,
+  orderInModule: 10,
   template: 'v2',
   title: 'Pruebas Automatizadas y CI/CD',
   summary:

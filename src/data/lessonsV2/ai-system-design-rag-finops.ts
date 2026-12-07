@@ -9,6 +9,7 @@ const lesson: Lesson = {
   id: 'ai-system-design-rag-finops',
   moduleId: '06-arquitectura',
   levelId: 3,
+  orderInModule: 20,
   template: 'v2',
   title: 'AI System Design: RAG en producción y FinOps',
   summary:

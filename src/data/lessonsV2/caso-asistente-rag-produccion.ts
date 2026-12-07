@@ -21,6 +21,7 @@ const lesson: Lesson = {
   id: 'caso-asistente-rag-produccion',
   moduleId: '09-sistemas-completos',
   levelId: 4,
+  orderInModule: 50,
   template: 'v2',
   title: 'Caso Completo: HLD/LLD · Asistente RAG en Producción',
   summary:

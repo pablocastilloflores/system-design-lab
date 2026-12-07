@@ -1,5 +1,4 @@
 import { LEVEL_2_LESSONS } from './lessonsLevel2'
-import { LEVEL_3_AND_4_LESSONS } from './lessonsLevel34'
 import { MODERN_2026_LESSONS } from './lessonsModern2026'
 import { V2_LESSONS } from './lessonsV2'
 import type { CourseLevel, CourseModule, Lesson } from './types'
@@ -19,7 +18,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
     badge: 'Nivel 2 · Escala y Datos',
     title: 'Escalado y Almacenamiento',
     subtitle:
-      'Aprende a soportar miles de usuarios con balanceadores, caché, CDN, índices SQL/NoSQL, replicación y sharding.',
+      'Aprende a soportar miles de usuarios con balanceadores, caché, CDN, índices SQL/NoSQL, replicación, sharding y consenso.',
     recommendedNote: 'Prioriza Balanceo, Caché y SQL/NoSQL',
     moduleIds: ['03-escalado', '04-almacenamiento'],
   },
@@ -28,7 +27,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
     badge: 'Nivel 3 · Producción',
     title: 'Fiabilidad, Arquitectura, Seguridad y CI/CD',
     subtitle:
-      'Protege tu sistema contra picos de tráfico, fallos en cascada, ataques de autenticación y despliegues riesgosos.',
+      'Protege tu sistema contra picos de tráfico, fallos en cascada, caídas de región, ataques de autenticación y despliegues riesgosos, y coordina varios servicios sin perder datos.',
     recommendedNote: 'Enfócate en Seguridad y CI/CD primero',
     moduleIds: ['05-fiabilidad', '06-arquitectura', '07-seguridad', '08-despliegue'],
   },
@@ -58,7 +57,7 @@ export const COURSE_MODULES: CourseModule[] = [
     number: '02',
     levelId: 1,
     title: 'Comunicación',
-    shortDesc: 'REST, gRPC, GraphQL, WebSockets, HTTP/3 (QUIC) y Edge.',
+    shortDesc: 'REST, gRPC, GraphQL, WebSockets, API Gateway y versionado, HTTP/3 (QUIC) y Edge.',
     color: 'blue',
     recommended4thSem: true,
   },
@@ -76,7 +75,7 @@ export const COURSE_MODULES: CourseModule[] = [
     number: '04',
     levelId: 2,
     title: 'Almacenamiento',
-    shortDesc: 'SQL, 4 NoSQL, B-Tree, concurrencia, sharding, Object Storage y FTS.',
+    shortDesc: 'SQL, 4 NoSQL, B-Tree, concurrencia, sharding, consenso (Quórum, Raft), Object Storage y FTS.',
     color: 'lavender',
     recommended4thSem: true,
   },
@@ -85,7 +84,7 @@ export const COURSE_MODULES: CourseModule[] = [
     number: '05',
     levelId: 3,
     title: 'Fiabilidad',
-    shortDesc: 'Rate limiting, reintentos, Circuit Breaker, Load Shedding y observabilidad con OpenTelemetry.',
+    shortDesc: 'Rate limiting, reintentos, Circuit Breaker, Load Shedding, Multi-región/DR (RPO, RTO) y OpenTelemetry.',
     color: 'coral',
     recommended4thSem: false,
   },
@@ -94,7 +93,7 @@ export const COURSE_MODULES: CourseModule[] = [
     number: '06',
     levelId: 3,
     title: 'Arquitectura',
-    shortDesc: 'Monolito modular, colas, Outbox/CDC e idempotencia, AI System Design (RAG) y FinOps.',
+    shortDesc: 'Monolito modular, colas, Outbox/CDC, Sagas, AI System Design (RAG) y FinOps.',
     color: 'blue',
     recommended4thSem: false,
   },
@@ -1425,10 +1424,9 @@ const LESSONS_IN_FILE_ORDER: Lesson[] = [
   },
 
   // =========================================================================
-  // NIVELES 2, 3, 4 Y BLOQUES STATE OF THE ART 2025-2026 (23 lecciones completas)
+  // NIVELES 2, 3, 4 Y BLOQUES STATE OF THE ART 2025-2026 (las lecciones v2 viven en src/data/lessonsV2)
   // =========================================================================
   ...LEVEL_2_LESSONS,
-  ...LEVEL_3_AND_4_LESSONS,
   ...MODERN_2026_LESSONS,
 ]
 

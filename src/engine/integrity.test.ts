@@ -15,7 +15,7 @@ describe('Lauren Layer-2 Project Integrity & Regression Suite', () => {
 
   it('round-trips hash routes for every available lesson and step', () => {
     const lessons = getAvailableLessons()
-    expect(lessons.length).toBeGreaterThanOrEqual(23)
+    expect(lessons.length).toBeGreaterThanOrEqual(28)
     expect(GLOSSARY_KEYS.length).toBeGreaterThanOrEqual(70)
 
     for (const lesson of lessons) {

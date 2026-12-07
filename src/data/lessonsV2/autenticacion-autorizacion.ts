@@ -14,6 +14,7 @@ const lesson: Lesson = {
   id: 'autenticacion-autorizacion',
   moduleId: '07-seguridad',
   levelId: 3,
+  orderInModule: 10,
   template: 'v2',
   title: 'Autenticación, Autorización y Secretos',
   summary:

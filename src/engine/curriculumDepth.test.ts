@@ -118,6 +118,24 @@ describe('Profundidad pedagógica del currículo', () => {
     }
   })
 
+  it('el recorrido de cada módulo tiene el orden pedagógico acordado', () => {
+    const ids = (mod: string) => LESSONS.filter((l) => l.moduleId === mod).map((l) => l.id)
+    expect(ids('05-fiabilidad')).toEqual(['rate-limiting-retries', 'multi-region-recuperacion-desastres', 'observabilidad-opentelemetry'])
+    expect(ids('06-arquitectura')).toEqual([
+      'monolito-microservicios-colas',
+      'outbox-cdc-idempotencia',
+      'sagas-transacciones-distribuidas',
+      'ai-system-design-rag-finops',
+    ])
+    expect(ids('09-sistemas-completos')[0]).toBe('diseno-acortador-urls')
+  })
+
+  it('todas las lecciones de los Niveles 3 y 4 usan la plantilla v2', () => {
+    for (const lesson of lessons.filter((l) => l.levelId >= 3)) {
+      expect(lesson.template, `${lesson.id} (nivel ${lesson.levelId}) debe migrarse a v2`).toBe('v2')
+    }
+  })
+
   describe('plantilla v2 (problema → porqué → mecanismo → límites → error típico → resumen)', () => {
     const v2 = lessons.filter((l) => l.template === 'v2')
 

@@ -17,6 +17,7 @@ const lesson: Lesson = {
   id: 'rate-limiting-retries',
   moduleId: '05-fiabilidad',
   levelId: 3,
+  orderInModule: 10,
   template: 'v2',
   title: 'Rate Limiting, Reintentos y Circuit Breakers',
   summary:

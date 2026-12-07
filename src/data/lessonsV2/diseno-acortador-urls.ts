@@ -18,6 +18,7 @@ const lesson: Lesson = {
   id: 'diseno-acortador-urls',
   moduleId: '09-sistemas-completos',
   levelId: 4,
+  orderInModule: 10,
   template: 'v2',
   title: 'Caso Completo: HLD/LLD · Acortador de URLs',
   summary:

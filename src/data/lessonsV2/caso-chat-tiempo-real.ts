@@ -24,6 +24,7 @@ const lesson: Lesson = {
   id: 'caso-chat-tiempo-real',
   moduleId: '09-sistemas-completos',
   levelId: 4,
+  orderInModule: 20,
   template: 'v2',
   title: 'Caso Completo: HLD/LLD · Chat en Tiempo Real',
   summary:

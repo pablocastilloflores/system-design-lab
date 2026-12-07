@@ -12,6 +12,7 @@ const lesson: Lesson = {
   id: 'monolito-microservicios-colas',
   moduleId: '06-arquitectura',
   levelId: 3,
+  orderInModule: 10,
   template: 'v2',
   title: 'Monolito, Microservicios y Colas de Mensajes',
   summary:

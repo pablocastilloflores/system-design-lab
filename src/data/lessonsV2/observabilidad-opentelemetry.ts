@@ -20,6 +20,7 @@ const lesson: Lesson = {
   id: 'observabilidad-opentelemetry',
   moduleId: '05-fiabilidad',
   levelId: 3,
+  orderInModule: 20,
   template: 'v2',
   title: 'Observabilidad: OpenTelemetry, RED/USE y Error Budgets',
   summary:
