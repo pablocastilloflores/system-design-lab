@@ -33,7 +33,7 @@ const lesson: Lesson = {
     'Feature Flag',
     'Expand/Contract',
   ],
-  relatedChallengeIds: ['audit-vacuously-true-test'],
+  relatedChallengeIds: ['audit-vacuously-true-test', 'audit-ci-acciones-mutables'],
   youWillLearn: [
     'Qué pruebas dan confianza real (pirámide de pruebas) y cómo detectar un test vacuamente verdadero',
     'Qué hace un pipeline de CI y en qué se diferencian la entrega continua y el despliegue continuo',

@@ -54,7 +54,7 @@ const lesson: Lesson = {
     'ML-KEM',
     'Agilidad criptográfica',
   ],
-  relatedChallengeIds: ['audit-auth-frontend', 'audit-retry-400'],
+  relatedChallengeIds: ['audit-ci-acciones-mutables', 'audit-authz-falla-abierta', 'audit-auth-frontend', 'audit-retry-400'],
   youWillLearn: [
     'Por qué ataques como xz-utils (2024) y SolarWinds (2020) entran por una dependencia o por el build, sin tocar tu código',
     'Qué cambió en el OWASP Top 10:2025 (A03 cadena de suministro, A10 condiciones excepcionales, SSRF dentro de A01) y por qué',

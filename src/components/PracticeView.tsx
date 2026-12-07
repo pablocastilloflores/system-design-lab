@@ -581,7 +581,7 @@ export function PracticeView() {
             <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 space-y-4">
               <div className="flex items-center gap-2 text-xs font-mono-tech uppercase text-[var(--lavender)]">
                 <ShieldAlert className="h-4 w-4" />
-                Auditoría de código generado por IA · Caso {auditCase.number}/5
+                Auditoría de código generado por IA · Caso {auditCase.number}/{AI_AUDIT_CASES.length}
               </div>
               <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
                 {auditCase.title}

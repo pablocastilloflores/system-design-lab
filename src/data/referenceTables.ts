@@ -1,3 +1,8 @@
+import refSeguridad from './referenciaTemas/seguridad'
+import refKubernetes from './referenciaTemas/kubernetes'
+import refIacGitops from './referenciaTemas/iac-gitops'
+import refAgentesIa from './referenciaTemas/agentes-ia'
+
 export interface ReferenceRow {
   term: string
   brief?: string
@@ -14,7 +19,7 @@ export interface ReferenceSection {
   rows: ReferenceRow[]
 }
 
-export const REFERENCE_SECTIONS: ReferenceSection[] = [
+const BASE_SECTIONS: ReferenceSection[] = [
   {
     id: 'protocolos',
     category: 'Comunicación y Red Moderna',
@@ -451,4 +456,13 @@ export const REFERENCE_SECTIONS: ReferenceSection[] = [
       },
     ],
   },
+]
+
+/** Tablas base + las de temas 2025–2026, cada una en su archivo de referenciaTemas/. */
+export const REFERENCE_SECTIONS: ReferenceSection[] = [
+  ...BASE_SECTIONS,
+  refSeguridad,
+  refKubernetes,
+  refIacGitops,
+  refAgentesIa,
 ]

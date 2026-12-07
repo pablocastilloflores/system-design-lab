@@ -51,7 +51,7 @@ const lesson: Lesson = {
     'Platform engineering',
     'Golden path',
   ],
-  relatedChallengeIds: ['reto-az-sesiones', 'reto-load-shedding'],
+  relatedChallengeIds: ['audit-iac-rename-destroy', 'audit-serverless-conexion-bd', 'reto-az-sesiones', 'reto-load-shedding'],
   youWillLearn: [
     'Por qué la infraestructura hecha a mano deriva y cómo la IaC declarativa (plan → apply, estado con bloqueo, módulos) la vuelve repetible',
     'Qué es GitOps, por qué el modelo pull con reconciliación continua da auditoría y rollback por commit',
