@@ -3,7 +3,7 @@ export interface GlossaryEntry {
   simple: string
 }
 
-export const GLOSSARY: Record<string, GlossaryEntry> = {
+const BASE_GLOSSARY: Record<string, GlossaryEntry> = {
   // ---------------------------------------------------------------------------
   // Términos base (Nivel 1-2) que el curso usaba sin definir
   // ---------------------------------------------------------------------------
@@ -473,7 +473,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
  * Variantes de escritura (minúsculas, plurales) que deben mostrar la misma definición.
  * RichText distingue mayúsculas y usa límites de palabra ASCII, por eso se listan explícitas.
  */
-export const GLOSSARY_ALIASES: Record<string, string> = {
+const BASE_ALIASES: Record<string, string> = {
   latencia: 'Latencia',
   balanceador: 'Balanceador',
   'Load Balancer': 'Balanceador',
@@ -499,6 +499,34 @@ export const GLOSSARY_ALIASES: Record<string, string> = {
   'feature flags': 'Feature Flag',
   'Feature Flags': 'Feature Flag',
   canary: 'Canary',
+}
+
+/** Extensión del glosario que aporta cada lección v2 (ver src/data/glossaryV2/README.md). */
+export interface GlossaryExtension {
+  entries: Record<string, GlossaryEntry>
+  aliases?: Record<string, string>
+}
+
+const extensions = Object.entries(
+  import.meta.glob<{ default: GlossaryExtension }>('./glossaryV2/*.ts', { eager: true }),
+)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([source, mod]) => ({ source, ext: mod.default }))
+
+/** Claves definidas más de una vez entre la base y las extensiones (debe quedar vacío; lo verifica un test). */
+export const GLOSSARY_DUPLICATES: string[] = []
+
+export const GLOSSARY: Record<string, GlossaryEntry> = { ...BASE_GLOSSARY }
+export const GLOSSARY_ALIASES: Record<string, string> = { ...BASE_ALIASES }
+for (const { source, ext } of extensions) {
+  for (const [key, entry] of Object.entries(ext.entries)) {
+    if (key in GLOSSARY || key in GLOSSARY_ALIASES) GLOSSARY_DUPLICATES.push(`${key} (${source})`)
+    GLOSSARY[key] = entry
+  }
+  for (const [alias, key] of Object.entries(ext.aliases ?? {})) {
+    if (alias in GLOSSARY || alias in GLOSSARY_ALIASES) GLOSSARY_DUPLICATES.push(`${alias} (${source})`)
+    GLOSSARY_ALIASES[alias] = key
+  }
 }
 
 /** Resuelve una clave o alias al registro del glosario (o undefined si no existe). */

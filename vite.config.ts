@@ -13,6 +13,7 @@ export default defineConfig({
             if (id.includes('@radix-ui') || id.includes('lucide-react')) return 'vendor-ui'
             return 'vendor-misc'
           }
+          if (id.includes('src/data/lessonsV2/')) return 'data-lessons-v2'
           if (id.includes('src/data/lessonsModern2026')) return 'data-modern-2026'
           if (id.includes('src/data/lessonsLevel34') || id.includes('src/data/lessonsLevel2')) {
             return 'data-lessons-core'

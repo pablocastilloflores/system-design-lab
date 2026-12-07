@@ -1,6 +1,7 @@
 import { LEVEL_2_LESSONS } from './lessonsLevel2'
 import { LEVEL_3_AND_4_LESSONS } from './lessonsLevel34'
 import { MODERN_2026_LESSONS } from './lessonsModern2026'
+import { V2_LESSONS } from './lessonsV2'
 import type { CourseLevel, CourseModule, Lesson } from './types'
 
 export const COURSE_LEVELS: CourseLevel[] = [
@@ -1452,7 +1453,15 @@ function buildCourseOrder(lessons: Lesson[]): Lesson[] {
   return ranked.map((r) => r.lesson)
 }
 
-export const LESSONS: Lesson[] = buildCourseOrder(LESSONS_IN_FILE_ORDER)
+/** Aplica las lecciones v2: reemplaza por id (misma posición) o agrega las nuevas al final del archivo. */
+function applyV2(base: Lesson[], v2: Lesson[]): Lesson[] {
+  const byId = new Map(v2.map((l) => [l.id, l]))
+  const replaced = base.map((l) => byId.get(l.id) ?? l)
+  const baseIds = new Set(base.map((l) => l.id))
+  return [...replaced, ...v2.filter((l) => !baseIds.has(l.id))]
+}
+
+export const LESSONS: Lesson[] = buildCourseOrder(applyV2(LESSONS_IN_FILE_ORDER, V2_LESSONS))
 
 export function getLessonById(id: string): Lesson {
   return LESSONS.find((l) => l.id === id) ?? LESSONS[0]

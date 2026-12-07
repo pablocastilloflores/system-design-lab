@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { AI_AUDIT_CASES, PRACTICE_CHALLENGES } from '../data/challenges'
 import { COURSE_MODULES, LESSONS, getAvailableLessons } from '../data/curriculum'
-import { GLOSSARY, GLOSSARY_ALIASES, GLOSSARY_CANONICAL_KEYS } from '../data/glossary'
+import { GLOSSARY, GLOSSARY_ALIASES, GLOSSARY_CANONICAL_KEYS, GLOSSARY_DUPLICATES } from '../data/glossary'
 import type { Lesson, LessonStep } from '../data/types'
 
 /**
@@ -48,6 +48,13 @@ describe('Profundidad pedagógica del currículo', () => {
     expect(moduleIdx.every((v) => v >= 0), 'toda lección pertenece a un módulo existente').toBe(true)
     expect([...moduleIdx].sort((a, b) => a - b)).toEqual(moduleIdx)
     expect(new Set(LESSONS.map((l) => l.id)).size, 'ids de lección únicos').toBe(LESSONS.length)
+  })
+
+  it('el glosario no tiene claves ni alias duplicados y todo alias apunta a una clave real', () => {
+    expect(GLOSSARY_DUPLICATES).toEqual([])
+    for (const [alias, key] of Object.entries(GLOSSARY_ALIASES)) {
+      expect(GLOSSARY[key], `alias "${alias}" apunta a "${key}", que no existe`).toBeDefined()
+    }
   })
 
   it('cada término introducido existe en el glosario y lo introduce una sola lección', () => {
