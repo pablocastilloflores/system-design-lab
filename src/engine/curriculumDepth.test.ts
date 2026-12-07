@@ -135,9 +135,10 @@ describe('Profundidad pedagógica del currículo', () => {
     expect(ids('09-sistemas-completos')[0]).toBe('diseno-acortador-urls')
   })
 
-  it('todas las lecciones de los Niveles 3 y 4 usan la plantilla v2', () => {
-    for (const lesson of lessons.filter((l) => l.levelId >= 3)) {
-      expect(lesson.template, `${lesson.id} (nivel ${lesson.levelId}) debe migrarse a v2`).toBe('v2')
+  it('todas las lecciones del curso usan la plantilla v2 y declaran su orden en el módulo', () => {
+    for (const lesson of LESSONS) {
+      expect(lesson.template, `${lesson.id} debe usar la plantilla v2`).toBe('v2')
+      expect(lesson.orderInModule, `${lesson.id} debe declarar orderInModule`).toBeDefined()
     }
   })
 
