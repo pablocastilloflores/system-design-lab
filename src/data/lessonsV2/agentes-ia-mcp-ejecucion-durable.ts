@@ -49,7 +49,7 @@ const lesson: Lesson = {
     'SLM',
     'Evaluación de trayectorias',
   ],
-  relatedChallengeIds: ['audit-rag-cache-leak', 'audit-retry-400', 'reto-rag-finops'],
+  relatedChallengeIds: ['audit-agente-trio-letal', 'audit-agente-bucle-reembolso', 'audit-rag-cache-leak', 'audit-retry-400', 'reto-rag-finops'],
   youWillLearn: [
     'Por qué un agente que actúa es más riesgoso que un RAG que solo responde (Agencia excesiva, OWASP 2026)',
     'Cómo funciona el bucle razonar → elegir herramienta → observar y por qué necesita tope de pasos y de presupuesto',

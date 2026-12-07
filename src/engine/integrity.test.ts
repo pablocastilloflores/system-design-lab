@@ -38,8 +38,8 @@ describe('Lauren Layer-2 Project Integrity & Regression Suite', () => {
     expect(buildHashRoute('cheatsheets', '', 0)).toBe('#/referencia')
   })
 
-  it('validates all 8 Reference tables have aligned columns and beginner definitions', () => {
-    expect(REFERENCE_SECTIONS.length).toBe(8)
+  it('validates all 12 Reference tables have aligned columns and beginner definitions', () => {
+    expect(REFERENCE_SECTIONS.length).toBe(12)
     for (const sec of REFERENCE_SECTIONS) {
       expect(sec.rows.length, `${sec.id} must have rows`).toBeGreaterThanOrEqual(5)
       for (const row of sec.rows) {
@@ -187,7 +187,7 @@ describe('Lauren Layer-2 Project Integrity & Regression Suite', () => {
 
   it('proves all 12 Practice challenges start unsolved, are provably solvable, and AI Audit cases are valid', () => {
     expect(PRACTICE_CHALLENGES.length).toBe(12)
-    expect(AI_AUDIT_CASES.length).toBe(6)
+    expect(AI_AUDIT_CASES.length).toBe(14)
 
     for (const challenge of PRACTICE_CHALLENGES) {
       const startRes = runSimulation(challenge.initialParams)

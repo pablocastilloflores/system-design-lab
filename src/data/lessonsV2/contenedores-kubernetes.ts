@@ -47,7 +47,7 @@ const lesson: Lesson = {
     'HPA',
     'Namespace',
   ],
-  relatedChallengeIds: ['reto-az-sesiones'],
+  relatedChallengeIds: ['audit-hpa-sin-requests', 'audit-liveness-bd', 'reto-az-sesiones'],
   youWillLearn: [
     'Qué resuelve un contenedor frente a una máquina virtual y cómo construir imágenes pequeñas, sin root y con versión fija',
     'Por qué con decenas de contenedores necesitas un orquestador que reconcilie el estado deseado',

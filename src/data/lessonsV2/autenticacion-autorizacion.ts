@@ -25,7 +25,7 @@ const lesson: Lesson = {
   available: true,
   prerequisites: ['rest-y-http', 'balanceo-de-carga'],
   introducesTerms: ['Argon2', 'Salt', 'HttpOnly', 'CSRF', 'RBAC', 'OAuth', 'OIDC', 'PKCE', 'Passkeys', 'mTLS', 'WAF'],
-  relatedChallengeIds: ['audit-auth-frontend', 'reto-az-sesiones'],
+  relatedChallengeIds: ['audit-auth-frontend', 'reto-az-sesiones', 'audit-authz-falla-abierta'],
   youWillLearn: [
     'Por qué una contraseña se guarda con hash lento + Salt (Argon2id con parámetros OWASP) y nunca con SHA-256',
     'Cuándo usar una cookie de sesión HttpOnly y cuándo un JWT, y cómo revocar cada uno',

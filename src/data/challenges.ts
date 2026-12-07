@@ -1,5 +1,9 @@
 import type { ChoreographyHop, DiagramEdge, DiagramNode, SemanticTone } from './types'
 import { DEFAULT_SIM_PARAMS, type SimParams, type SimResult } from '../engine/simulator'
+import auditsSeguridad from './auditsTemas/seguridad'
+import auditsKubernetes from './auditsTemas/kubernetes'
+import auditsIacGitops from './auditsTemas/iac-gitops'
+import auditsAgentesIa from './auditsTemas/agentes-ia'
 
 export type PracticeLever =
   | 'qps'
@@ -1151,7 +1155,7 @@ export const PRACTICE_CHALLENGES: PracticeChallenge[] = [
   },
 ]
 
-export const AI_AUDIT_CASES: AiAuditCase[] = [
+const BASE_AUDIT_CASES: AiAuditCase[] = [
   {
     id: 'audit-asiento-carrera',
     number: 1,
@@ -1319,4 +1323,13 @@ const hash = crypto.createHash('sha256').update(password).digest('hex');
     verificationProof:
       'Romper intencionalmente el filtro del evento para que devuelva `[]` y confirmar que el test ahora FALLA (rojo) en vez de pasar en verde silenciosamente.',
   },
+]
+
+/** Auditorías base + las de temas 2025–2026 (seguridad, Kubernetes, IaC/GitOps, agentes IA), cada tema en su archivo. */
+export const AI_AUDIT_CASES: AiAuditCase[] = [
+  ...BASE_AUDIT_CASES,
+  ...auditsSeguridad,
+  ...auditsKubernetes,
+  ...auditsIacGitops,
+  ...auditsAgentesIa,
 ]
