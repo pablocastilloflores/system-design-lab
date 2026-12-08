@@ -126,6 +126,7 @@ const lesson: Lesson = {
         'La respuesta 429 puede incluir la cabecera Retry-After (RFC 9110, 2022) con los segundos que el cliente debe esperar. Así un cliente bien hecho sabe cuándo volver, en lugar de adivinar e insistir.',
         '¿Dónde se aplica? Lo más común es en el borde (balanceador, gateway o CDN) para frenar el exceso antes de que entre. Un segundo límite dentro del servicio protege operaciones caras, como exportar un reporte. Con varias réplicas, el contador debe ser compartido, típicamente en Redis con operaciones atómicas.',
       ],
+      why: 'Stripe contó en 2017 por qué limita su API: un solo usuario puede provocar un pico de tráfico y aun así hay que seguir en pie para todos los demás, o un script con un error puede mandar muchísimas peticiones sin querer (P. Tarjan, Stripe Blog, 2017). Si la capacidad es compartida y no hay límite por cliente, el peor cliente decide cuánto servicio reciben los demás.',
       whenNotToUse: 'No es tu única defensa contra un ataque distribuido: miles de IPs distintas, cada una bajo su límite, suman igual una avalancha; ahí se necesitan protecciones de red en el borde. Y un límite por IP castiga a quienes comparten IP (una universidad, una oficina): prefiere limitar por usuario o API key cuando puedas identificarlos.',
       hudPills: [
         { label: 'Exceso', value: '429 Too Many Requests', tone: 'coral' },
@@ -161,6 +162,7 @@ const lesson: Lesson = {
         'Su gracia es que tolera ráfagas cortas: un usuario que abre la app y dispara 10 peticiones juntas pasa sin problema, porque tenía fichas ahorradas. En cambio, un script que pide sin parar vacía el balde en segundos y queda limitado al ritmo de recarga.',
         'Los números de este ejemplo (20 de capacidad, 5 por segundo) son didácticos: los límites reales salen de medir tu capacidad y el uso normal de tus clientes.',
       ],
+      why: 'El balde de fichas viene de las redes: el RFC 2212 (IETF, 1997) describe el tráfico de un flujo con una tasa r y una profundidad de balde b, que acotan cuánto puede enviar en cualquier intervalo. Así se garantiza calidad de servicio sin prohibir las ráfagas normales. Stripe contó en 2017 que limita su API con ese mismo algoritmo, con un balde por usuario.',
       commonMistake: 'Guardar el contador en la memoria de cada réplica. Con 4 réplicas detrás del balanceador, cada una cuenta por separado y el cliente obtiene, en la práctica, hasta 4 veces el límite. Usa un contador compartido (Redis con operaciones atómicas) o acepta esa imprecisión de forma consciente.',
       infoCard: {
         title: 'Token Bucket (ejemplo didáctico)',
@@ -234,6 +236,7 @@ const lesson: Lesson = {
         'Ponle además un presupuesto: el SRE Book sugiere limitar los reintentos por petición y por proceso (su ejemplo: no más de 60 por minuto; si se agotan, fallar sin reintentar). Y reintenta en una sola capa, no en todas.',
         'Antes de reintentar algo que escribe (un cobro, un pedido) la operación necesita Idempotencia: el cliente envía una clave única por operación y el servidor, si ya la procesó, devuelve el mismo resultado en vez de cobrar dos veces. Un timeout no te dice si el cobro alcanzó a ocurrir.',
       ],
+      why: 'El backoff exponencial viene de Ethernet: Metcalfe y Boggs (Communications of the ACM, 1976) hacían que cada estación, tras chocar con otra, esperara un tiempo aleatorio con una media del doble que la vez anterior. En 2015, Marc Brooker (AWS) simuló 100 clientes compitiendo por el mismo dato: sin jitter seguían llegando en grupos, y con jitter hicieron menos de la mitad de llamadas (AWS Architecture Blog, 2015).',
       whenNotToUse: 'En pantallas donde una persona espera la respuesta, no encadenes reintentos que sumen 30 segundos: es mejor fallar rápido con un mensaje claro. Y no reintentes una escritura que no sea idempotente: arriesgas duplicar el efecto.',
       infoCard: {
         title: 'Política de reintentos',

@@ -40,7 +40,7 @@ const lesson: Lesson = {
     title: 'Mini-misión: Dimensiona para tu pico estimado',
     goalText:
       'Tu estimación dio 300 QPS promedio y un pico de 3× = 900 QPS. Sube el tráfico a 900 QPS y usa las réplicas mínimas que mantengan p95 < 100 ms, 0% de errores y CPU de la API en 70% o menos.',
-    hint: 'Ajusta QPS a 900. Con 1 réplica la fila explota; prueba con 2 y mira la CPU. En este simulador, una réplica aguanta ~650 QPS (supuesto didáctico).',
+    hint: 'Ajusta QPS a 900. Con 1 réplica la fila explota; prueba con 2 y mira la CPU. En este simulador, una réplica se satura hacia ~650 QPS; planifica con ~455 QPS útiles (70 % de CPU).',
     initialSim: { qps: 300, replicas: 1, cacheEnabled: true, nodeFailure: false, protocol: 'REST' },
     solutionHintPatch: { qps: 900, replicas: 2 },
     evaluate: (params, res) => ({
@@ -290,7 +290,7 @@ const lesson: Lesson = {
           ['KB → MB → GB → TB', '× 1,000 cada paso (10³, 10⁶, 10⁹, 10¹²)', 'Estimar disco sin calculadora'],
           ['1 byte', '8 bits', 'Pasar MB/s a Mbit/s (red)'],
           ['RAM / mismo centro de datos / otro continente', '~100 ns / ~0.5 ms / ~150 ms (Dean/Norvig, ~2012)', 'Comparar costos de cada salto'],
-          ['1 réplica en el simulador del curso', '~650 QPS (supuesto didáctico)', 'Superar la mini-misión; en la vida real se mide'],
+          ['1 réplica en el simulador del curso', 'Satura hacia ~650 QPS; planifica con ~455 (70 %)', 'Supuesto didáctico; en la vida real se mide con carga'],
         ],
       },
       hudPills: [

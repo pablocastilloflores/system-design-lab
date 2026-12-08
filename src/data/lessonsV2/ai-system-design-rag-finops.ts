@@ -166,6 +166,7 @@ const lesson: Lesson = {
         'Consulta, en vivo: la pregunta también se convierte en vector y se buscan los fragmentos más cercanos. En producción se usa búsqueda híbrida: vectores (significado) más FTS por palabras clave (códigos exactos como «ART-47», que los vectores suelen pasar por alto), y se fusionan ambas listas.',
         'Después, un modelo más preciso pero más lento reordena esos candidatos (por ejemplo, de 50 a 5): eso es Reranking. Al final, el LLM recibe la pregunta y esos fragmentos, con la instrucción de responder solo con ellos y citar la fuente de cada afirmación.',
       ],
+      why: 'La búsqueda por palabras (BM25) falla cuando la pregunta usa términos distintos a los del documento. Karpukhin et al. (Dense Passage Retrieval, EMNLP 2020) mostraron que buscar con Embeddings la superaba en preguntas abiertas, y ese buscador es el que usó el RAG original. Antes, Nogueira y Cho (2019) habían mostrado que un modelo que lee la pregunta junto a cada candidato reordena mucho mejor los primeros resultados.',
       whenNotToUse:
         'Si tus documentos caben completos en el contexto del modelo y cambian poco (un manual de 20 páginas), RAG agrega piezas que mantener sin ganar mucho: puede bastar con enviar el documento entero y aprovechar la caché de prompts del proveedor que verás en el paso 4.',
       commonMistake:
@@ -339,6 +340,7 @@ const lesson: Lesson = {
         'Caché del proveedor (Prefix/KV Cache): si muchas peticiones empiezan con el mismo prefijo exacto (instrucciones, herramientas), el proveedor reutiliza ese cálculo. Baja el TTFT y el costo de entrada: Anthropic cobra la lectura en caché a 0.1× el precio normal o menos, según el modelo, y la conserva 5 minutos por defecto (docs de prompt caching, 2026).',
         'Caché semántica (la construyes tú): guardas respuestas ya generadas y, si llega una pregunta parecida, devuelves la guardada sin llamar al LLM. Ahorra mucho más, pero es peligrosa: «¿cuál fue nuestra facturación del Q4?» suena idéntica en la empresa A y en la B.',
       ],
+      why: 'Mientras escribe, un LLM guarda en memoria el cálculo de los tokens anteriores (la KV Cache) para no repetirlo con cada token nuevo. Cuando los prompts se llenaron de instrucciones largas y documentos, los proveedores llevaron esa reutilización de una petición a otra: Anthropic lanzó prompt caching en agosto de 2024 y OpenAI activó su caché automática de prompts en octubre de 2024.',
       callout: {
         kind: 'idea',
         title: 'Lo fijo primero, lo variable al final',

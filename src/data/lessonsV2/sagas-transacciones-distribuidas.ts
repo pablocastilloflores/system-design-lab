@@ -73,6 +73,7 @@ const lesson: Lesson = {
         'Mira la secuencia: Pagos cobra 80 USD y confirma (COMMIT). Luego Inventario descubre que no queda stock y falla. Pagos ya confirmó su transacción y no hay un ROLLBACK que cruce la red: el cliente quedó cobrado por un producto que nunca recibirá.',
         'Ya viste por qué 2PC no es la salida: bloquea a los participantes mientras el coordinador decide, y muchos brokers y bases de datos no lo soportan. Necesitas otra forma de llegar a «todo o nada» sin un COMMIT global.',
       ],
+      why: 'Pat Helland, veterano de los sistemas transaccionales, lo planteó en 2007 («Life beyond Distributed Transactions: an Apostate\'s Opinion», CIDR): las aplicaciones que deben crecer casi sin límite no pueden depender de transacciones que abarquen varias máquinas y tienen que coordinar sus partes con mensajes. Los microservicios, con una base de datos por servicio, chocaron con el mismo muro.',
       commonMistake:
         'Llamar a los tres servicios seguidos desde Pedidos dentro de un try/catch y «revertir a mano» en el catch. Si el proceso muere a mitad del camino, nadie recuerda qué pasos ya se hicieron ni cuáles hay que deshacer.',
       hudPills: [
@@ -176,6 +177,7 @@ const lesson: Lesson = {
         'Lo que ya sabes encaja aquí: cada paso guarda su cambio y su evento con Outbox, porque si el proceso muere tras el COMMIT, la Saga se queda atascada a la mitad. Y cada consumidor es idempotente, porque los eventos llegan al-menos-una-vez.',
         'Su debilidad aparece al crecer: el flujo no está escrito en ningún lugar, sino repartido entre suscripciones. Responder «¿en qué paso va el pedido 42?» exige juntar logs de varios servicios, y es fácil crear ciclos de eventos entre servicios. Las pruebas de integración también se complican.',
       ],
+      why: 'Antes de los microservicios, muchas empresas concentraban la integración en un bus central (ESB) que enrutaba, transformaba mensajes y aplicaba reglas de negocio. James Lewis y Martin Fowler (2014) resumieron la reacción con la frase «smart endpoints and dumb pipes»: la inteligencia vive en los servicios, que reaccionan a mensajes, y el transporte solo los lleva.',
       hudPills: [
         { label: 'Coordinación', value: 'Eventos, sin jefe', tone: 'blue' },
         { label: 'Visibilidad', value: 'Repartida', tone: 'amber' },
@@ -228,6 +230,7 @@ const lesson: Lesson = {
         'Ganas visibilidad: el flujo está en un solo lugar, es fácil de probar y de consultar, y no hay ciclos entre servicios. Pagas con una pieza más que debe ser redundante, porque si cae se detienen las Sagas en curso. Existen motores de flujos de trabajo durables, como Temporal o AWS Step Functions, que guardan ese estado por ti.',
         '¿Cuál elegir? La guía de Microsoft (Azure Architecture Center) recomienda la coreografía para flujos simples con pocos servicios, y la orquestación para flujos complejos, con ramas, o que van a sumar servicios. Una buena señal: si negocio pregunta seguido «¿dónde se atoró este pedido?», necesitas un orquestador.',
       ],
+      why: 'Netflix lo explicó al presentar Conductor, su orquestador, en diciembre de 2016: en sus pruebas la coreografía no escalaba bien, porque los flujos quedaban incrustados en el código de varias aplicaciones y no había una forma sistemática de responder «¿cuánto le falta al proceso X?». Un orquestador pone el flujo y su estado en un solo lugar que se puede consultar.',
       infoCard: {
         title: 'Coreografía vs. orquestación',
         rows: [
@@ -291,6 +294,7 @@ const lesson: Lesson = {
         'Contramedida 1, estados pendientes y lock semántico: el pedido no nace CONFIRMADO sino PENDIENTE. Esa marca avisa a la interfaz y a otras Sagas que hay una operación en curso: la app muestra «procesando», y otra Saga que intente cancelar ese pedido espera o se rechaza. Es un candado de negocio, no un bloqueo de la base de datos.',
         'Contramedida 2, actualizaciones conmutativas: diseña los cambios para que el orden no importe (sumar o restar a un saldo en lugar de sobrescribirlo). Contramedida 3, releer el valor: antes de actualizar, comprueba que el dato no cambió desde que la Saga lo leyó; si cambió, detén el paso y compensa.',
       ],
+      why: 'Garcia-Molina y Salem lo aceptaron a propósito en 1987: para no retener recursos, cada transacción de la Saga confirma y libera sus datos, y otras transacciones pueden ver esos resultados parciales antes de que la Saga termine. Richardson dedica a esta falta de aislamiento una sección de contramedidas en «Microservices Patterns» (2018), de donde salen las de este paso.',
       commonMistake:
         'Mostrar «¡Pedido confirmado!» en cuanto Pedidos guarda la fila. El cliente lo da por hecho y, si después falta stock, recibe una cancelación que parece un error del sistema. Muestra el estado pendiente hasta que la Saga termine.',
       hudPills: [

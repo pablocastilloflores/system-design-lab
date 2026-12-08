@@ -170,7 +170,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Saturación es cuánto trabajo está esperando turno porque el recurso (CPU, disco, conexiones) ya no da abasto. Un servidor no colapsa al 100%: empieza a sufrir antes, porque las peticiones no llegan parejas sino a ráfagas y se forman filas.',
         'La teoría de colas lo cuantifica. En el modelo clásico M/M/1 (Kleinrock, 1975), si atender una petición toma S y el servidor está ocupado una fracción ρ del tiempo, el tiempo promedio dentro del sistema es W = S ÷ (1 − ρ).',
-        'Con S = 10 ms: al 50% de uso, W = 20 ms; al 80%, 50 ms; al 90%, 100 ms; al 99%, 1,000 ms. Pasar de 50% a 90% de uso no duplica la espera: la quintuplica. En el simulador verás lo mismo: una réplica aguanta ~650 QPS (supuesto didáctico del curso); el p95 casi no cambia hasta ~400 QPS (≈ 60 % de uso) y luego se dispara.',
+        'Con S = 10 ms: al 50% de uso, W = 20 ms; al 80%, 50 ms; al 90%, 100 ms; al 99%, 1,000 ms. Pasar de 50% a 90% de uso no duplica la espera: la quintuplica. En el simulador verás lo mismo: una réplica se satura hacia ~650 QPS (supuesto didáctico del curso); el p95 casi no cambia hasta ~400 QPS (≈ 60 % de uso) y luego se dispara. Por eso se planifica con margen: ~70 % de uso, unos 455 QPS útiles por réplica.',
       ],
       callout: {
         kind: 'warning',

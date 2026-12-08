@@ -225,6 +225,7 @@ const lesson: Lesson = {
         'Mantienes la versión actual (Blue) atendiendo usuarios y levantas la nueva (Green) completa a su lado. Green debe pasar su Health Check, la ruta que el balanceador consulta para saber si un servidor está sano, y unas pruebas de humo (verificaciones rápidas de lo esencial) antes de recibir tráfico real.',
         'Cuando Green está sana, el balanceador cambia todo el tráfico de golpe. Si aparece un problema, el Rollback es volver a apuntar a Blue, que sigue encendida. El costo: mientras dura el cambio pagas el doble de infraestructura.',
       ],
+      why: 'Martin Fowler describió en 2010 el paso más delicado de un despliegue automatizado: el corte de la última etapa de pruebas a producción, que debe ser rápido para que la caída dure poco. Blue/Green, que Jez Humble y Dave Farley explican en su libro Continuous Delivery (2010), lo resuelve con dos entornos idénticos y un balanceador que cambia de uno a otro; volver atrás es igual de rápido (Fowler, 2010).',
       whatChanged: [
         { type: '+', text: 'Entorno Green v2 verificado antes de recibir usuarios' },
         { type: '+', text: 'Blue v1 encendida como respaldo inmediato' },

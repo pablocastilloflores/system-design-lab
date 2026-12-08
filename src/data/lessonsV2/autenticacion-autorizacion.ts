@@ -115,6 +115,7 @@ const lesson: Lesson = {
         'La segunda pieza es un hash deliberadamente lento y que consume memoria. OWASP, la fundación abierta que publica guías de seguridad web, recomienda Argon2 en su variante Argon2id, con una configuración mínima de 19 MiB de memoria, 2 iteraciones y paralelismo 1 (OWASP Password Storage Cheat Sheet, vigente en 2026).',
         'Ese costo apenas se nota en un login legítimo, pero multiplica el precio de un ataque masivo: cada intento en paralelo necesita su propia memoria, lo que frena a las GPU y al hardware especializado. Si Argon2id no está disponible, OWASP propone scrypt; bcrypt queda para sistemas heredados.',
       ],
+      why: 'Morris y Thompson (Communications of the ACM, 1979) contaron que en el Unix de entonces probar una contraseña tomaba unos 1.25 ms, «demasiado rápido». Por eso repitieron el cifrado DES 25 veces y añadieron una salt de 12 bits, que multiplica por 4,096 las formas posibles de cada contraseña e impide precalcular un diccionario. Argon2 ganó en 2015 la Password Hashing Competition (2013 a 2015).',
       infoCard: {
         title: 'Argon2id: mínimos equivalentes (OWASP)',
         rows: [

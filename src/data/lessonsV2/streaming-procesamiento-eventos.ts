@@ -151,6 +151,7 @@ const lesson: Lesson = {
         'El precio de la clave: si una sola clave concentra el tráfico (un restaurante viral, una ciudad enorme), su partición se convierte en un shard caliente y sumar particiones no la alivia, porque esa clave sigue cayendo en el mismo lugar. Es el problema del reto de shard caliente, ahora dentro del log.',
         'El orden también tiene precio: como el consumidor avanza offset por offset, un mensaje venenoso que falla siempre detiene toda su partición y los eventos de detrás esperan. La salida habitual es una DLQ: tras N intentos el evento se copia a otro tema y el offset avanza. A cambio, ese evento sale del orden de su clave y alguien debe revisarlo.',
       ],
+      why: 'Kreps, Narkhede y Rao presentaron Kafka en 2011 (NetDB) porque las colas de la época confirmaban cada mensaje por separado y, según ellos, su rendimiento caía mucho si los mensajes se acumulaban sin leer. Su diseño identifica cada mensaje solo por su offset en el log y deja que cada consumidor lleve su propia posición, lo que además permite rebobinar y volver a leer.',
       callout: {
         kind: 'idea',
         title: 'Cola vs. log, en una línea',
@@ -205,6 +206,7 @@ const lesson: Lesson = {
         'Cuando un consumidor entra, sale o deja de responder, el grupo hace un rebalanceo: reasigna las particiones entre los miembros vivos. Con el protocolo clásico, los miembros se coordinaban en una barrera de sincronización global; en el peor caso, todo el grupo dejaba de leer mientras se decidía la nueva asignación.',
         'Kafka 4.0 (marzo de 2025) declaró listo para producción el nuevo protocolo de rebalanceo (KIP-848): el broker calcula la asignación y la aplica de forma incremental, sin barrera global, así que solo se mueven las particiones que cambian de dueño. En el cliente se activa con group.protocol=consumer; la documentación prevé que sea el valor por defecto en Kafka 5.0 (KIP-1274, aceptado).',
       ],
+      why: 'El consumidor original de Kafka coordinaba sus grupos a través de ZooKeeper; Kafka 0.9 (2015) llevó esa coordinación a un broker, pero cada cliente siguió cargando casi toda la lógica del reparto. KIP-848 nació de ese dolor: los fallos se corregían en el cliente y tardaban en adoptarse, y un solo consumidor que se portaba mal podía perturbar a todo el grupo.',
       callout: {
         kind: 'idea',
         title: '¿Y si quiero una cola dentro de Kafka?',
@@ -262,6 +264,7 @@ const lesson: Lesson = {
         'Hay dos relojes. El tiempo de procesamiento es la hora de la máquina que ejecuta la operación. El tiempo de evento es el momento en que el hecho ocurrió en el dispositivo que lo produjo, y viaja dentro del propio evento como un campo (timestamp). La documentación de Apache Flink usa exactamente esas dos definiciones.',
         'La distancia entre ambos relojes no es fija: crece con un corte de red, un pico de carga o un reproceso. Akidau et al. (2015) la llaman desfase (skew) y muestran que cambia todo el tiempo. Flink advierte además que, en sistemas distribuidos, el tiempo de procesamiento no es determinista: reprocesar el mismo mes da otros números.',
       ],
+      why: 'Leslie Lamport (1978) ya advirtió que, en un sistema distribuido, los relojes de las máquinas no coinciden y no bastan para ordenar los hechos. Tyler Akidau (Google) llevó el problema al procesamiento de flujos en «Streaming 101» (O\'Reilly, 2015): una app móvil que pasa un vuelo sin conexión sube sus eventos horas o días después, así que la hora de llegada dice poco de cuándo ocurrió algo.',
       commonMistake:
         'Usar el tiempo de procesamiento para agregados de negocio (ventas por hora, facturación diaria). Funciona en la demo, donde todo llega al instante, y se rompe con el primer corte de red o el primer reproceso. Para métricas de negocio usa el timestamp del evento; deja el reloj del servidor para métricas operativas, como «cuánto tarda mi procesador».',
       hudPills: [
@@ -313,6 +316,7 @@ const lesson: Lesson = {
         '¿Cuándo cierras la ventana de 12:00 si un evento puede llegar tarde? Con un watermark: una marca que viaja en el flujo y declara «el tiempo de evento ya llegó a t» (Flink lo llama Watermark(t)). Cuando pasa el final de la ventana, se emite el resultado. Si un operador lee varias entradas, su reloj de evento es el mínimo de ellas: una partición atrasada frena a todas.',
         'Es una apuesta, no una certeza: The Dataflow Model pide no depender nunca de la completitud. Con mucho margen, el resultado sale más completo pero más tarde; con poco, sale rápido pero con más eventos tardíos. Por defecto Flink los descarta (allowed lateness = 0); puedes darles un margen para corregir la ventana o desviarlos a una salida lateral para auditarlos.',
       ],
+      why: 'Google necesitaba detectar en tiempo real los picos y caídas de las búsquedas para Zeitgeist, y para eso debía saber cuándo una ventana estaba completa. MillWheel (Akidau et al., VLDB 2013) respondió con el low watermark: una cota de la marca de tiempo más antigua que todavía puede llegar. La idea pasó a The Dataflow Model (2015) y hoy la usan Beam y Flink.',
       infoCard: {
         title: 'Tres formas de cortar el flujo',
         rows: [
@@ -421,6 +425,7 @@ const lesson: Lesson = {
         'El precio: según la misma documentación, las operaciones sobre filas completas se vuelven proporcionalmente más caras (leer o cambiar un pedido por id). Por eso no reemplaza a PostgreSQL, lo acompaña: el checkout escribe en la BD transaccional, los eventos viajan por Kafka (con Outbox o CDC) y el motor analítico los ingiere para responder al panel.',
         'Motores de código abierto comunes: ClickHouse (puede leer un tema con su motor de tabla Kafka), Apache Druid (un supervisor administra la ingesta desde Kafka) y Apache Pinot (una tabla REALTIME consume todas las particiones del tema). Los tres ingieren desde Kafka en tiempo real; elige según tus consultas y quién lo va a operar.',
       ],
+      why: 'Edgar F. Codd, creador del modelo relacional, acuñó el término OLAP en 1993 para el análisis multidimensional que las bases de datos de operaciones no cubrían bien. Después, C-Store (Stonebraker et al., VLDB 2005) mostró que guardar cada columna por separado acelera mucho las consultas analíticas que leen pocas columnas; ClickHouse, Druid y Pinot comparten hoy esa idea.',
       whenNotToUse:
         'Si tus reportes toleran datos de ayer y el volumen es modesto, un cron nocturno que llena una tabla resumen, o una réplica de lectura de PostgreSQL, basta y no suma un clúster nuevo. Kafka, un motor de flujos y una base OLAP son tres sistemas más que operar, vigilar y pagar: justifícalos con una necesidad real de segundos.',
       hudPills: [
