@@ -3,6 +3,9 @@ import type { Lesson } from '../types'
 /**
  * Módulo 05 · Fiabilidad — reescritura v2 de «Rate Limiting, Reintentos y Circuit Breakers».
  * Fuentes: ver `references` (visibles para el alumno).
+ * Citadas en prosa sin entrada propia: M. Nygard, «Release It!» 2.ª ed. (2018), patrón Bulkheads, y D. Yanacek,
+ * «Fairness in multi-tenant systems» (Amazon Builders' Library, 2020). Se evita la palabra «tenant» en la prosa:
+ * el término Tenant lo introduce más adelante ai-system-design-rag-finops.
  */
 const lesson: Lesson = {
   id: 'rate-limiting-retries',
@@ -12,8 +15,8 @@ const lesson: Lesson = {
   template: 'v2',
   title: 'Rate Limiting, Reintentos y Circuit Breakers',
   summary:
-    'Por qué un pico o un solo cliente abusivo puede tumbar a todos, y cómo defenderte por capas: límites con Token Bucket (429 + Retry-After), reintentos que no empeoran la caída (backoff + jitter + idempotencia), Circuit Breaker y Load Shedding para salvar el checkout.',
-  durationMin: 13,
+    'Por qué un pico o un solo cliente abusivo puede tumbar a todos, y cómo defenderte por capas: límites con Token Bucket (429 + Retry-After), reintentos que no empeoran la caída (backoff + jitter + idempotencia), Circuit Breaker y Load Shedding para salvar el checkout, y límites por cliente y bulkheads para que un vecino ruidoso no degrade a los demás.',
+  durationMin: 15,
   difficulty: 'Intermedio',
   recommended4thSem: false,
   available: true,
@@ -28,6 +31,9 @@ const lesson: Lesson = {
     'Load Shedding',
     'Graceful degradation',
     'Backpressure',
+    'Vecino ruidoso',
+    'Bulkhead',
+    'Shuffle sharding',
   ],
   relatedChallengeIds: ['reto-reintentos-400', 'reto-load-shedding', 'audit-retry-400'],
   youWillLearn: [
@@ -36,6 +42,7 @@ const lesson: Lesson = {
     'Qué errores NO se reintentan y cómo backoff exponencial + jitter + idempotencia evitan la tormenta de reintentos',
     'Cómo un Circuit Breaker (cerrado, abierto, semiabierto) corta una dependencia rota',
     'Cómo Load Shedding y Backpressure sacrifican lo secundario para mantener vivo el checkout',
+    'Cómo los límites por cliente, los bulkheads y el shuffle sharding aíslan a un vecino ruidoso en un sistema compartido',
   ],
   defaultSim: {
     scenarioKind: 'shedding',
@@ -337,12 +344,60 @@ const lesson: Lesson = {
       simPreset: { scenarioKind: 'shedding', qps: 2000, loadShedding: true },
     },
     {
+      id: 'rel-bulkheads',
+      shortTitle: 'Bulkheads',
+      tag: 'TÉCNICA',
+      title: 'Multi-tenancy, vecino ruidoso y bulkheads',
+      paragraphs: [
+        'Muchos sistemas son multi-inquilino (multi-tenancy): varios clientes, como empresas, equipos o apps, comparten las mismas réplicas, el mismo pool de conexiones a la base de datos y los mismos hilos. Es más barato que darle a cada uno su propia infraestructura, pero abre la puerta al vecino ruidoso: un cliente grande que lanza una importación masiva agota esos recursos compartidos y degrada a todos los demás.',
+        'Primera defensa: el rate limiting que ya viste, aplicado por clave de cliente. Cada cliente tiene su propio Token Bucket y su propia cuota (peticiones por segundo, conexiones simultáneas, trabajos en cola); quien se pasa recibe 429 y los demás no lo notan. Además del límite global, que protege al servidor, el límite por cliente protege a los clientes entre sí.',
+        'Segunda defensa: el Bulkhead (mamparo). Un barco divide su casco en compartimentos estancos: si uno se inunda, el barco sigue a flote. En software separas los recursos en pools independientes, por tipo de trabajo (un pool de hilos para el checkout y otro para los reportes) o por cliente (los más grandes en su propio pool). Si los reportes agotan su pool, el checkout conserva el suyo.',
+        'Con miles de clientes no cabe un pool para cada uno. El Shuffle sharding de AWS asigna a cada cliente una combinación distinta de pocos servidores: con 8 servidores y parejas hay 28 combinaciones. Si un cliente tumba su pareja, el impacto queda en 1 de 28 combinaciones; quien comparte solo uno de esos servidores sigue atendido por el otro, siempre que su cliente reintente contra él.',
+      ],
+      why: 'Nygard incluye los Bulkheads entre sus patrones de estabilidad en Release It! (2.ª ed., 2018): igual que los compartimentos estancos de un barco, partir el sistema evita que la falla de una parte lo destruya todo. AWS aplica cuotas por cliente para que cada uno sienta que tiene el servicio para él solo (D. Yanacek, Amazon Builders\' Library, 2020) y usa shuffle sharding en Route 53 (C. MacCárthaigh, 2019).',
+      whenNotToUse: 'Con pocos clientes parecidos y capacidad de sobra, un pool por cliente desperdicia recursos y complica la operación: empieza con límites por cliente y mide. Y separar pools de hilos no sirve si todos terminan compitiendo, sin límite propio, por las mismas conexiones a la misma base de datos.',
+      commonMistake: 'Poner solo un límite global («10,000 req/s para toda la API»). El vecino ruidoso se queda con casi todo ese cupo: el servidor queda protegido, pero los clientes pequeños reciben 429 sin haber hecho nada. Necesitas el límite global y, además, uno por cliente.',
+      infoCard: {
+        title: 'Tres niveles de aislamiento',
+        rows: [
+          { label: 'Límite por cliente', value: 'Cada uno con su Token Bucket' },
+          { label: 'Bulkhead', value: 'Pools separados por trabajo o cliente', highlight: 'good' },
+          { label: 'Shuffle sharding (8 servidores, parejas)', value: '28 combinaciones distintas', highlight: 'good' },
+          { label: 'Solo límite global', value: 'El grande acapara el cupo', highlight: 'bad' },
+        ],
+      },
+      hudPills: [
+        { label: 'Cliente grande', value: 'Importación masiva', tone: 'coral' },
+        { label: 'Checkout', value: 'Pool propio', tone: 'olive' },
+      ],
+      changedNodeIds: ['pool-checkout', 'pool-reports'],
+      nodes: [
+        { id: 'big', label: 'Cliente grande', sublabel: 'Importación masiva', kind: 'client', x: 120, y: 125, tone: 'coral', status: 'hot' },
+        { id: 'small', label: 'Clientes pequeños', sublabel: 'Uso normal', kind: 'client', x: 120, y: 315, tone: 'amber', status: 'normal' },
+        { id: 'lb', label: 'Límite por cliente', sublabel: 'Un balde por clave', kind: 'lb', x: 370, y: 220, tone: 'amber', status: 'highlighted', badge: 'POR CLIENTE' },
+        { id: 'pool-checkout', label: 'Pool checkout', sublabel: 'Hilos reservados', kind: 'api', x: 640, y: 130, tone: 'olive', status: 'highlighted', badge: 'AISLADO' },
+        { id: 'pool-reports', label: 'Pool reportes', sublabel: 'Se llena solo este', kind: 'service', x: 640, y: 315, tone: 'coral', status: 'hot', badge: 'LLENO' },
+      ],
+      edges: [
+        { id: 'e1', from: 'big', to: 'lb', type: 'error', label: 'Exceso → 429' },
+        { id: 'e2', from: 'small', to: 'lb', type: 'request', label: 'Dentro del límite' },
+        { id: 'e3', from: 'lb', to: 'pool-checkout', type: 'response', label: 'Checkout' },
+        { id: 'e4', from: 'lb', to: 'pool-reports', type: 'event', label: 'Reportes', dashed: true },
+      ],
+      sequence: [
+        { edgeId: 'e1', durationMs: 600, dwellMs: 140, burst: 'fail' },
+        { edgeId: 'e2', durationMs: 650, dwellMs: 140, parallelWithPrev: true },
+        { edgeId: 'e3', durationMs: 650, dwellMs: 300, burst: 'ok' },
+        { edgeId: 'e4', durationMs: 650, dwellMs: 300, parallelWithPrev: true },
+      ],
+    },
+    {
       id: 'rel-8',
       shortTitle: 'Resumen',
       tag: 'RESUMEN',
       title: 'Defensa en capas: de afuera hacia adentro',
       paragraphs: [
-        'Ninguna defensa basta sola. Se apilan: el límite frena al abusivo, la política de reintentos evita que los clientes empeoren la caída, el breaker aísla dependencias rotas y el shedding protege lo crítico cuando el pico es legítimo.',
+        'Ninguna defensa basta sola. Se apilan: el límite frena al abusivo, la política de reintentos evita que los clientes empeoren la caída, el breaker aísla dependencias rotas, el shedding protege lo crítico cuando el pico es legítimo y los bulkheads impiden que un vecino ruidoso arrastre a los demás.',
       ],
       recapTable: {
         headers: ['Defensa', 'Qué evita', 'Regla práctica', 'Fuente'],
@@ -352,6 +407,7 @@ const lesson: Lesson = {
           ['Backoff + jitter + presupuesto', 'Olas sincronizadas y amplificación ×64', 'Tope de intentos, una sola capa reintenta, Idempotencia en escrituras', 'Google SRE Book, cap. 22 (2016)'],
           ['Circuit Breaker', 'Falla en cascada por una dependencia lenta', 'Timeouts cortos + cerrado/abierto/semiabierto + fallback', 'Nygard, Release It! (2007); Fowler (2014)'],
           ['Load Shedding + Backpressure', 'Colapso total en un pico legítimo', 'Soltar temprano lo secundario para salvar checkout y login', 'SRE Book, cap. 22; Yanacek (2019)'],
+          ['Límite por cliente + Bulkhead', 'Que un vecino ruidoso degrade a todos', 'Cuota por clave de cliente, pools separados y shuffle sharding a gran escala', 'Nygard, Release It! 2.ª ed. (2018); MacCárthaigh (2019)'],
         ],
       },
       hudPills: [{ label: 'Objetivo', value: 'Degradarse, no caerse', tone: 'olive' }],
@@ -411,6 +467,14 @@ const lesson: Lesson = {
       url: 'https://martinfowler.com/bliki/CircuitBreaker.html',
       confidence: 'media',
       note: 'Estados del Circuit Breaker; atribuye el patrón a Nygard, Release It! (2007).',
+    },
+    {
+      title: 'Workload isolation using shuffle-sharding',
+      publisher: 'Amazon Builders\' Library (C. MacCárthaigh)',
+      year: 2019,
+      url: 'https://builder.aws.com/content/3F06NpJ8YeoIGP8VHTw4n81pFn8/workload-isolation-using-shuffle-sharding',
+      confidence: 'alta',
+      note: '8 trabajadores en parejas: 28 combinaciones e impacto de 1/28; uso en Route 53.',
     },
   ],
 }

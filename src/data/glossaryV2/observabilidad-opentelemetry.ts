@@ -37,6 +37,16 @@ const ext: GlossaryExtension = {
       simple:
         'Qué tan rápido gastas el presupuesto de errores comparado con el ritmo que lo agotaría justo al final del periodo. Burn rate 1 = lo agotas exactamente a tiempo.',
     },
+    'Incident commander': {
+      term: 'Incident commander (responsable del incidente)',
+      simple:
+        'Persona que coordina la respuesta a un incidente: conoce el estado general, asigna roles, decide y delega las reparaciones en lugar de hacerlas. Rol descrito en el SRE Book de Google (cap. 14, 2016) y en la guía de PagerDuty.',
+    },
+    'Postmortem sin culpa': {
+      term: 'Postmortem sin culpa (blameless postmortem)',
+      simple:
+        'Informe escrito tras un incidente con la línea de tiempo, el impacto, las causas contribuyentes y acciones con dueño. Busca qué hizo posible el fallo, no a quién culpar (SRE Book, cap. 15, 2016).',
+    },
     Cardinalidad: {
       term: 'Cardinalidad',
       simple:
@@ -52,6 +62,10 @@ const ext: GlossaryExtension = {
     Collector: 'OTel Collector',
     'burn rate': 'Burn rate',
     cardinalidad: 'Cardinalidad',
+    'incident commander': 'Incident commander',
+    'postmortem sin culpa': 'Postmortem sin culpa',
+    'postmortems sin culpa': 'Postmortem sin culpa',
+    blameless: 'Postmortem sin culpa',
   },
 }
 

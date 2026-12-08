@@ -187,7 +187,7 @@ describe('Lauren Layer-2 Project Integrity & Regression Suite', () => {
 
   it('proves all 12 Practice challenges start unsolved, are provably solvable, and AI Audit cases are valid', () => {
     expect(PRACTICE_CHALLENGES.length).toBe(12)
-    expect(AI_AUDIT_CASES.length).toBe(20)
+    expect(AI_AUDIT_CASES.length).toBe(21)
 
     for (const challenge of PRACTICE_CHALLENGES) {
       const startRes = runSimulation(challenge.initialParams)
