@@ -5,34 +5,8 @@ import type { Lesson } from '../types'
  * después de caso-notificaciones). Construye sobre caso-reservas-asiento (máquina de estados, conciliación, hold),
  * outbox-cdc-idempotencia y sagas-transacciones-distribuidas sin repetirlos.
  * Siete pasos de documento de diseño: requisitos, estimación, API, modelo de datos, HLD, LLD a fondo, fallos y 10×.
- * Fuentes verificadas (dic. 2026):
- * - Documentación de Stripe, «Idempotent requests» (API v1): claves de hasta 255 caracteres, se conservan al menos 24 h,
- *   error si se reutilizan con otros parámetros, guarda código y cuerpo de la primera respuesta (incluso 500);
- *   todas las peticiones POST aceptan clave, GET y DELETE no la necesitan.
- * - Documentación de Stripe, «Advanced error handling» (error-low-level): tras un error de red no sabes si la petición
- *   se ejecutó; reintentar con la misma clave y parámetros dentro de las primeras 24 h; si el resultado sigue sin
- *   conocerse, no reintentar ni con la clave vieja ni con una nueva: recuperar el objeto y conciliar con webhooks.
- *   Un 500 es indeterminado.
- * - Documentación de Stripe, «Place a hold on a payment method»: capture_method=manual, estado requires_capture;
- *   una autorización de tarjeta online suele valer 7 días (Visa en transacciones iniciadas por el comercio: 4 días y 18 h);
- *   si vence, los fondos se liberan y el pago pasa a canceled; capturar menos libera el resto; la mayoría de los pagos
- *   admite una sola captura.
- * - Documentación de Stripe, «Receive Stripe events in your webhook endpoint»: reintentos hasta 3 días con backoff
- *   exponencial en modo live, sin orden garantizado, posibles duplicados (registrar los event IDs procesados),
- *   responder 2xx rápido, verificar la firma, procesar con una cola asíncrona.
- * - Documentación de Stripe, «Supported currencies»: montos en la unidad menor de la moneda, sin decimales
- *   (1099 = 10.99 USD; en monedas sin decimales, 500 = 500 JPY).
- * - Modern Treasury, «Accounting for Developers, Part I» (act. ago. 2025): cada transacción registra de dónde viene
- *   el dinero y en qué se usó; cuentas de saldo normal deudor/acreedor; guardar transacciones inmutables y calcular
- *   saldos desde ellas.
- * - Modern Treasury, «Accounting for Developers, Part II» (act. ago. 2025): por transacción, suma de débitos = suma
- *   de créditos; 2+ entradas que netean a cero.
- * - Modern Treasury, documentación «Design a Ledger for Concurrency»: cuenta caliente (muchas entradas); no poner
- *   bloqueos ni condiciones de saldo en ella; bloquear solo las cuentas de usuario; entradas asíncronas en lote.
- * - Documentación de TigerBeetle, referencias «Account» y «Transfer»: las transferencias no se modifican ni se borran;
- *   los errores se revierten con transferencias de corrección; montos como enteros sin signo de 128 bits;
- *   bandera debits_must_not_exceed_credits. «Two-Phase Transfers»: pending → post / void / timeout.
- * - 0.1 + 0.2 = 0.30000000000000004 en JavaScript (IEEE 754), comprobado en Node.js 22.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * Comprobado en Node.js 22 (IEEE 754): 0.1 + 0.2 = 0.30000000000000004 en JavaScript.
  * Las cifras de carga del caso (2 millones de pagos/día, pico 3×, evento 10×, ~4 entradas por pago, ~200 bytes
  * por entrada, 10% de comisión) son SUPUESTOS didácticos.
  */
@@ -553,6 +527,56 @@ const lesson: Lesson = {
         { edgeId: 'e1', durationMs: 700, dwellMs: 200, burst: 'fail' },
         { edgeId: 'e2', durationMs: 760, dwellMs: 360, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'Idempotent requests',
+      publisher: 'Stripe',
+      year: 2026,
+      url: 'https://docs.stripe.com/api/idempotent_requests',
+      confidence: 'alta',
+      note: 'Claves de hasta 255 caracteres, al menos 24 h, misma respuesta.',
+    },
+    {
+      title: 'Advanced error handling',
+      publisher: 'Stripe',
+      year: 2026,
+      url: 'https://docs.stripe.com/error-low-level',
+      confidence: 'alta',
+      note: 'Tras un error de red: reintentar con la misma clave o conciliar.',
+    },
+    {
+      title: 'Place a hold on a payment method',
+      publisher: 'Stripe',
+      year: 2026,
+      url: 'https://docs.stripe.com/payments/place-a-hold-on-a-payment-method',
+      confidence: 'alta',
+      note: 'Autorizar y capturar: ~7 días de vigencia y una captura.',
+    },
+    {
+      title: 'Accounting for Developers, Part I',
+      publisher: 'Modern Treasury',
+      year: 2025,
+      url: 'https://moderntreasury.com/journal/accounting-for-developers-part-i',
+      confidence: 'media',
+      note: 'Partida doble y saldos calculados desde transacciones inmutables.',
+    },
+    {
+      title: 'Design a Ledger for Concurrency',
+      publisher: 'Modern Treasury',
+      year: 2026,
+      url: 'https://docs.moderntreasury.com/ledgers/docs/handle-concurrency',
+      confidence: 'media',
+      note: 'Cuentas calientes: sin bloqueos ni condiciones de saldo en ellas.',
+    },
+    {
+      title: 'Transfer',
+      publisher: 'TigerBeetle',
+      year: 2026,
+      url: 'https://docs.tigerbeetle.com/reference/transfer/',
+      confidence: 'alta',
+      note: 'Transferencias inmutables y montos enteros de 128 bits.',
     },
   ],
 }

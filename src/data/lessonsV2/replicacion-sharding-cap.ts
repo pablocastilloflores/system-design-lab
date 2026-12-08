@@ -4,18 +4,7 @@ import type { Lesson } from '../types'
  * Módulo 04 · Almacenamiento — reescritura v2 de `replicacion-sharding-cap` (orden 20).
  * Va justo antes de `consenso-quorum-lider` (orden 25): aquí NO se nombran los conceptos de esa lección;
  * solo se anuncia como «la siguiente lección».
- * Fuentes verificadas (dic. 2026):
- * - PostgreSQL 18 docs, «Log-Shipping Standby Servers» (26.2): la replicación por streaming es asíncrona por defecto,
- *   con un retraso «typically under one second»; replicación síncrona opcional; lag medible comparando posiciones WAL (LSN).
- * - Douglas Terry et al., «Session Guarantees for Weakly Consistent Replicated Data», PDIS (1994): read-your-writes.
- * - Karger et al., «Consistent Hashing and Random Trees», STOC (1997).
- * - DeCandia et al., «Dynamo: Amazon's Highly Available Key-value Store», SOSP (2007): nodos virtuales y sus ventajas.
- * - Seth Gilbert y Nancy Lynch, demostración formal de la conjetura de Brewer, ACM SIGACT News (2002); Eric Brewer, keynote PODC (2000).
- * - Eric Brewer, «CAP Twelve Years Later: How the "Rules" Have Changed», IEEE Computer (2012): «2 de 3» es engañoso.
- * - Daniel Abadi, «Consistency Tradeoffs in Modern Distributed Database System Design», IEEE Computer (feb. 2012): PACELC.
- * - Kleppmann, «Designing Data-Intensive Applications» (O'Reilly, 2017), cap. 6 (particionado) y la 2.ª ed. de
- *   Kleppmann y Riccomini (O'Reilly, 2026): cap. 6 (replicación, problemas y soluciones del retraso de réplica) y
- *   cap. 7 (sharding: por rango, por hash, puntos calientes, rebalanceo). Capítulos según el índice de O'Reilly.
+ * Fuentes: ver `references` (visibles para el alumno).
  * El 80 % / 20 % de claves movidas al pasar de 4 a 5 shards es aritmética exacta (hash % N), explicada en la prosa.
  */
 const lesson: Lesson = {
@@ -44,6 +33,7 @@ const lesson: Lesson = {
     'CAP',
     'Linearizability',
     'PACELC',
+    'LSN',
   ],
   relatedChallengeIds: ['reto-replication-lag', 'reto-hot-shard'],
   youWillLearn: [
@@ -203,7 +193,8 @@ const lesson: Lesson = {
       paragraphs: [
         'Carla cambia su foto de perfil (escritura al líder) y la app recarga la página al instante (lectura en una réplica). Si la réplica va 2 segundos atrasada, Carla ve su foto vieja y cree que la app falló. La sube de nuevo, se queja… y el dato sí estaba guardado.',
         'La garantía que falta se llama Read-Your-Writes («lee tus propias escrituras»): cada usuario debe ver siempre lo que él mismo acaba de confirmar. No promete que los DEMÁS lo vean al instante; solo el autor. Por eso es barata.',
-        'Dos formas comunes. (1) Durante unos segundos después de que un usuario escribe, sus lecturas van al líder. (2) Más precisa: tras la escritura, el líder devuelve la posición de su registro (en PostgreSQL, un LSN) y solo lees de una réplica que ya llegó a esa posición; si ninguna llegó, lees del líder.',
+        'Dos formas comunes. (1) Durante unos segundos después de que un usuario escribe, sus lecturas van al líder. (2) Más precisa: tras la escritura, el líder devuelve la posición de su registro de cambios (en PostgreSQL, un LSN: Log Sequence Number, la posición en el WAL) y solo lees de una réplica que ya llegó a esa posición; si ninguna llegó, lees del líder.',
+        'Desde PostgreSQL 19 (noviembre de 2026), la forma (2) viene de serie. Tras escribir, la app guarda el LSN del líder con pg_current_wal_lsn(). Luego, en la réplica, ejecuta WAIT FOR LSN \'0/3A2\' WITH (TIMEOUT \'100ms\'): la réplica espera hasta haber aplicado ese punto. Si se agota el tiempo, la app lee del líder. Antes había que programar a mano un bucle que consultara pg_last_wal_replay_lsn().',
       ],
       why: 'Douglas Terry y su equipo describieron en 1994 las «garantías de sesión» para datos replicados («Session Guarantees for Weakly Consistent Replicated Data», PDIS 1994), y leer tus propias escrituras es una de ellas. El problema es tan viejo como las réplicas, y su solución no exige consistencia total: solo recordar qué hizo cada usuario.',
       commonMistake:
@@ -421,8 +412,8 @@ const lesson: Lesson = {
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Límite o costo', 'Fuente'],
         rows: [
-          ['Réplicas de lectura (asíncronas)', 'Más capacidad de lectura y una copia para failover', 'Replication Lag; no escala escrituras', 'PostgreSQL 18 docs, «Log-Shipping Standby Servers»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 6'],
-          ['Read-Your-Writes', 'El autor ve su propio cambio', 'Más lecturas al líder', 'Terry et al., PDIS (1994); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 6'],
+          ['Réplicas de lectura (asíncronas)', 'Más capacidad de lectura y una copia para failover', 'Replication Lag; no escala escrituras', 'PostgreSQL 19 docs, «Log-Shipping Standby Servers»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 6'],
+          ['Read-Your-Writes', 'El autor ve su propio cambio', 'Más lecturas al líder o esperas cortas en la réplica', 'Terry et al., PDIS (1994); PostgreSQL 19 docs, «WAIT FOR»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 6'],
           ['Sharding + clave de partición', 'Reparte datos y escrituras', 'Consultas entre shards; shards calientes', 'Kleppmann, DDIA cap. 6 (2017); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 7'],
           ['Consistent hashing + nodos virtuales', 'Mueve ~1/N de las claves al crecer', 'No divide una clave viral', 'Karger et al., STOC (1997); Dynamo, SOSP (2007)'],
           ['CAP', 'Elegir C o A durante una partición', '«2 de 3» es engañoso', 'Gilbert y Lynch (2002); Brewer, IEEE Computer (2012)'],
@@ -444,6 +435,14 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 700, dwellMs: 220, burst: 'ok', parallelWithPrev: true },
       ],
     },
+  ],
+  references: [
+    { title: 'Log-Shipping Standby Servers (PostgreSQL 19, §26.2)', publisher: 'PostgreSQL Global Development Group', year: 2026, url: 'https://www.postgresql.org/docs/19/warm-standby.html', confidence: 'alta', note: 'Replicación por streaming asíncrona por defecto, con retraso «typically under one second».' },
+    { title: 'WAIT FOR (PostgreSQL 19)', publisher: 'PostgreSQL Global Development Group', year: 2026, url: 'https://www.postgresql.org/docs/19/sql-wait.html', confidence: 'alta', note: 'WAIT FOR LSN: la réplica espera a haber aplicado una posición del WAL.' },
+    { title: 'Session Guarantees for Weakly Consistent Replicated Data', publisher: 'IEEE PDIS (D. Terry et al.)', year: 1994, url: 'https://computer.org/csdl/proceedings-article/pdis/1994/00331722/12OmNzYeAMe', confidence: 'alta', note: 'Origen de la garantía «leer tus propias escrituras».' },
+    { title: 'Dynamo: Amazon\'s Highly Available Key-value Store', publisher: 'ACM SOSP (G. DeCandia et al.)', year: 2007, url: 'https://doi.org/10.1145/1294261.1294281', confidence: 'alta', note: 'Consistent hashing con nodos virtuales en producción.' },
+    { title: 'Brewer\'s Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services', publisher: 'ACM SIGACT News (S. Gilbert y N. Lynch)', year: 2002, url: 'https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf', confidence: 'alta', note: 'Demostración formal del teorema CAP.' },
+    { title: 'Consistency Tradeoffs in Modern Distributed Database System Design', publisher: 'IEEE Computer (D. Abadi)', year: 2012, url: 'https://cs.umd.edu/~abadi/papers/abadi-pacelc.pdf', confidence: 'alta', note: 'PACELC: sin partición también eliges entre latencia y consistencia.' },
   ],
 }
 

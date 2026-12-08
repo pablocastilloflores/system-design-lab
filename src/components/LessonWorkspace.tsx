@@ -9,7 +9,9 @@ import {
   CircleHelp,
   Dumbbell,
   Clock,
+  ExternalLink,
   Layers,
+  Library,
   PanelLeftClose,
   PanelLeftOpen,
   Sliders,
@@ -24,7 +26,7 @@ import {
   getLessonById,
   getModuleById,
 } from '../data/curriculum'
-import type { StepTag } from '../data/types'
+import type { ReferenceConfidence, StepTag } from '../data/types'
 import { DEFAULT_SIM_PARAMS, runSimulation } from '../engine/simulator'
 import { useAppStore } from '../store/useAppStore'
 import { shouldIgnoreLessonShortcut } from '../utils/keyboard'
@@ -627,6 +629,46 @@ export function LessonWorkspace() {
             </div>
           )}
 
+          {/* Fuentes verificadas de la lección (regla 2: fuente, año y confianza), plegadas para no distraer */}
+          {lesson.references && lesson.references.length > 0 && (
+            <details
+              open={isFinalStep}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs"
+            >
+              <summary className="flex cursor-pointer items-center gap-1.5 font-mono-tech uppercase tracking-wider font-semibold text-[var(--text-secondary)]">
+                <Library className="h-3.5 w-3.5" aria-hidden="true" />
+                Fuentes de esta lección ({lesson.references.length})
+              </summary>
+              <ol className="mt-2.5 space-y-2 list-decimal pl-4">
+                {lesson.references.map((ref) => (
+                  <li key={ref.url} className="text-[var(--text-secondary)] leading-relaxed">
+                    <a
+                      href={ref.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[var(--blue)] underline decoration-dotted underline-offset-2 hover:decoration-solid"
+                    >
+                      {ref.title}
+                      <ExternalLink className="ml-1 inline h-3 w-3 align-[-2px]" aria-hidden="true" />
+                      <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                    </a>
+                    <span className="text-[var(--text-muted)]">
+                      {' '}
+                      · {ref.publisher}, {ref.year} ·{' '}
+                    </span>
+                    <span
+                      className={`font-mono-tech text-[10px] uppercase ${CONFIDENCE_STYLE[ref.confidence]}`}
+                      title="Confianza de la fuente"
+                    >
+                      confianza {ref.confidence}
+                    </span>
+                    {ref.note && <div className="text-[var(--text-muted)]">{ref.note}</div>}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+
           {/* Next Lesson CTA on final step */}
           {isFinalStep && nextLesson && (
             <button
@@ -713,6 +755,12 @@ export function LessonWorkspace() {
       </aside>
     </div>
   )
+}
+
+const CONFIDENCE_STYLE: Record<ReferenceConfidence, string> = {
+  alta: 'text-[var(--olive)]',
+  media: 'text-[var(--amber)]',
+  baja: 'text-[var(--coral)]',
 }
 
 const DEPTH_TONE: Record<'blue' | 'amber' | 'coral', { box: string; title: string }> = {

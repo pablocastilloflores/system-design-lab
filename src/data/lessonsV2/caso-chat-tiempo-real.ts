@@ -7,17 +7,7 @@ import type { Lesson } from '../types'
  * orden por conversación, reconexión por cursor, presencia con TTL, adjuntos por Object Storage + CDN
  * y el caso real de Discord (partición por canal y período).
  *
- * Fuentes verificadas (dic. 2026):
- * - Discord Engineering, «How Discord Stores Billions of Messages» (2017): clave ((channel_id, bucket), message_id),
- *   buckets de ~10 días, IDs Snowflake como orden porque created_at puede repetirse.
- * - Discord Engineering, «How Discord Stores Trillions of Messages» (2023): migración de Cassandra a ScyllaDB
- *   (177 → 72 nodos), particiones calientes por canales muy activos, servicios de datos que agrupan peticiones
- *   idénticas y enrutan por id de canal.
- * - Documentación de Redis, «Redis Pub/Sub»: semántica at-most-once («if the subscriber is unable to handle the
- *   message (…) network disconnect, the message is forever lost»); Sharded Pub/Sub desde Redis 7.0.
- * - RFC 6455 (2011), The WebSocket Protocol: frames de control Ping (0x9) y Pong (0xA); el navegador responde solo
- *   y la API de JavaScript no los expone (websocket.org, guía «Heartbeat»).
- * - Convención de WhatsApp: 1 check gris = enviado, 2 grises = entregado, 2 azules = leído (How-To Geek).
+ * Fuentes: ver `references` (visibles para el alumno).
  * Todas las cifras de usuarios, tamaños, conexiones por pasarela e intervalos de latido son SUPUESTOS de enunciado.
  */
 const lesson: Lesson = {
@@ -485,6 +475,40 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 650, dwellMs: 160 },
         { edgeId: 'e3', durationMs: 650, dwellMs: 300, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'How Discord Stores Billions of Messages',
+      publisher: 'Discord',
+      year: 2017,
+      url: 'https://discord.com/blog/how-discord-stores-billions-of-messages',
+      confidence: 'media',
+      note: 'Clave (canal, bucket) y orden por ID Snowflake.',
+    },
+    {
+      title: 'How Discord Stores Trillions of Messages',
+      publisher: 'Discord',
+      year: 2023,
+      url: 'https://discord.com/blog/how-discord-stores-trillions-of-messages',
+      confidence: 'media',
+      note: 'Migración a ScyllaDB (177 → 72 nodos) y particiones calientes.',
+    },
+    {
+      title: 'Redis Pub/Sub',
+      publisher: 'Redis',
+      year: 2026,
+      url: 'https://redis.io/docs/latest/develop/pubsub/',
+      confidence: 'alta',
+      note: 'Entrega «como mucho una vez»; Sharded Pub/Sub desde Redis 7.0.',
+    },
+    {
+      title: 'RFC 6455: The WebSocket Protocol',
+      publisher: 'IETF',
+      year: 2011,
+      url: 'https://datatracker.ietf.org/doc/html/rfc6455',
+      confidence: 'alta',
+      note: 'Frames de control Ping y Pong.',
     },
   ],
 }

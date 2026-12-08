@@ -1,39 +1,16 @@
 import type { Lesson } from '../types'
 
 /**
- * Módulo 06 · Arquitectura — lección NUEVA: agentes de IA, MCP y ejecución durable.
+ * Módulo 07 · Arquitectura — lección NUEVA: agentes de IA, MCP y ejecución durable.
  * Se ubica justo después de `ai-system-design-rag-finops` (orden 20). Un concepto principal por paso:
  * problema → bucle del agente → MCP → seguridad → supervisión humana → ejecución durable → gateway →
  * límites legales (Reglamento de IA de la UE) → resumen. El paso legal es un aviso didáctico, no asesoría legal.
- * Fuentes verificadas (dic. 2026):
- * - OWASP Top 10 for LLM Applications 2026, «LLM03:2026 Excessive Agency» (genai.owasp.org): causas
- *   (funcionalidad, permisos y autonomía excesivos) y defensas (herramientas mínimas, permisos mínimos,
- *   actuar en el contexto del usuario, aprobación humana, mediación completa en código). Subió del n.º 6 al 3.
- * - Anthropic, «Building effective agents» (19 dic. 2024): workflows vs. agentes, empezar por lo más simple,
- *   «ground truth» del entorno en cada paso, condiciones de parada (máx. de iteraciones), pruebas en sandbox.
- * - Model Context Protocol, especificación 2026-07-28 (modelcontextprotocol.io; publicada el 28 jul. 2026):
- *   JSON-RPC 2.0; hosts, clientes y servidores; recursos, prompts y herramientas; núcleo sin estado;
- *   «descriptions of tool behavior… should be considered untrusted»; consentimiento antes de invocar herramientas.
- * - Simon Willison, «The lethal trifecta for AI agents» (16 jun. 2025).
- * - Thoughtworks Technology Radar vol. 35 (nov. 2026): Agent sandboxing (Adopt); Temporal y Restate (Trial);
- *   Toxic flow analysis for AI (Trial); Small language models (Trial); LiteLLM (Trial, por preocupaciones de seguridad).
- * - Temporal docs, «What is Durable Execution?», «Workflow Definition» (determinismo; LLM y APIs en Activities)
- *   y «Activity Definition» (Activities idempotentes; clave = Workflow Run ID + Activity ID).
- * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), cap. 5 (índice de O'Reilly: «Durable Execution and Workflows»).
- * - Restate docs, «Durable agents»: journal de llamadas al LLM y a herramientas; reanuda sin repetir efectos.
- * - OpenTelemetry, convenciones semánticas para agentes de IA generativa (estado Development, 2026).
- * - Reglamento (UE) 2024/1689 (Reglamento de IA / EU AI Act), texto consolidado en EUR-Lex a 27 jul. 2026, consultado
- *   en el AI Act Service Desk de la Comisión Europea (ai-act-service-desk.ec.europa.eu, dic. 2026): art. 2.1 a) y c)
- *   (ámbito extraterritorial), art. 5 (prácticas prohibidas, incl. las nuevas letras ba y bb), art. 6 y anexos I y III
- *   (alto riesgo), arts. 9-15 (requisitos), art. 50 (avisar de la interacción con IA; marcado legible por máquina de
- *   la salida sintética), art. 51.2 y 53 (GPAI), art. 111.4 (sistemas generativos previos al 2-8-2026: cumplir el
- *   art. 50.2 antes del 2-12-2026), art. 113 (fechas), art. 4 (alfabetización en IA, modificado por el Omnibus),
- *   considerando 26 (enfoque basado en el riesgo).
- * - Reglamento (UE) 2026/1744 («Digital Omnibus on AI»), de 8 jul. 2026, DOUE L de 24-7-2026, en vigor el 27-7-2026
- *   (eur-lex.europa.eu/eli/reg/2026/1744/oj; considerandos 38 y 40). Calendario cruzado con la línea de tiempo del
- *   AI Act Service Desk (dic. 2026): prohibiciones 2-2-2025; GPAI 2-8-2025; art. 50 2-8-2026; nuevas prohibiciones
- *   y marcado de sistemas previos 2-12-2026; anexo III 2-12-2027; anexo I 2-8-2028.
- *   Supuesto: el paso resume el texto vigente al 7-12-2026; no es asesoría legal y las fechas pueden cambiar.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * También consultadas: Simon Willison, «The lethal trifecta for AI agents» (16 jun. 2025); Thoughtworks
+ * Technology Radar vol. 35 (nov. 2026); Restate docs, «Durable agents»; DDIA 2.ª ed., cap. 5; OpenTelemetry (agentes);
+ * Reglamento (UE) 2026/1744 («Digital Omnibus on AI», eur-lex.europa.eu/eli/reg/2026/1744/oj) y la línea de tiempo del
+ * AI Act Service Desk (dic. 2026).
+ * Supuesto: el paso resume el texto vigente al 7-12-2026; no es asesoría legal y las fechas pueden cambiar.
  */
 const lesson: Lesson = {
   id: 'agentes-ia-mcp-ejecucion-durable',
@@ -48,7 +25,7 @@ const lesson: Lesson = {
   difficulty: 'Avanzado',
   recommended4thSem: false,
   available: true,
-  prerequisites: ['ai-system-design-rag-finops', 'sagas-transacciones-distribuidas'],
+  prerequisites: ['ai-system-design-rag-finops', 'sagas-transacciones-distribuidas', 'autenticacion-autorizacion'],
   introducesTerms: [
     'Agente de IA',
     'Agencia excesiva',
@@ -887,6 +864,48 @@ const lesson: Lesson = {
       ],
       edges: [{ id: 'e1', from: 'agent', to: 'hist', type: 'response', label: 'Cada paso registrado' }],
       sequence: [{ edgeId: 'e1', durationMs: 780, dwellMs: 360, burst: 'ok' }],
+    },
+  ],
+  references: [
+    {
+      title: 'LLM03:2026 Excessive Agency',
+      publisher: 'OWASP GenAI Security Project',
+      year: 2026,
+      url: 'https://genai.owasp.org/llm2026/llm032026-excessive-agency/',
+      confidence: 'alta',
+      note: 'Causas y defensas de la agencia excesiva.',
+    },
+    {
+      title: 'Building effective agents',
+      publisher: 'Anthropic',
+      year: 2024,
+      url: 'https://www.anthropic.com/engineering/building-effective-agents',
+      confidence: 'media',
+      note: 'Workflows vs. agentes y condiciones de parada.',
+    },
+    {
+      title: 'Model Context Protocol Specification 2026-07-28',
+      publisher: 'Model Context Protocol',
+      year: 2026,
+      url: 'https://modelcontextprotocol.io/specification/2026-07-28',
+      confidence: 'alta',
+      note: 'Hosts, clientes, servidores y herramientas no confiables.',
+    },
+    {
+      title: 'What is Durable Execution?',
+      publisher: 'Temporal Technologies',
+      year: 2026,
+      url: 'https://docs.temporal.io/durable-execution',
+      confidence: 'alta',
+      note: 'Historial, replay y Activities idempotentes.',
+    },
+    {
+      title: 'Regulation (EU) 2024/1689 (Artificial Intelligence Act)',
+      publisher: 'Unión Europea, EUR-Lex',
+      year: 2024,
+      url: 'https://eur-lex.europa.eu/eli/reg/2024/1689/oj',
+      confidence: 'alta',
+      note: 'Art. 50, alto riesgo y calendario.',
     },
   ],
 }

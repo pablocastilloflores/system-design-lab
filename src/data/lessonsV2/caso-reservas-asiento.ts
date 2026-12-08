@@ -3,18 +3,7 @@ import type { Lesson } from '../types'
 /**
  * Módulo 09 · Caso completo HLD/LLD — Reservas (2 compradores, 1 asiento). Reescritura v2 de la lección existente.
  * Siete pasos de documento de diseño: requisitos, estimación, API, modelo de datos, HLD, LLD a fondo, fallos y 10×.
- * Fuentes verificadas (dic. 2026):
- * - Ticketmaster, «Taylor Swift | The Eras Tour Onsale Explained» (nov. 2022): 3,500 millones de solicitudes al sistema
- *   (4× su pico previo), más de 2 millones de entradas vendidas el 15/11/2022, ~15% de interacciones con problemas.
- * - Documentación de PostgreSQL, 13.2.1 «Read Committed Isolation Level»: un UPDATE que encuentra la fila modificada por otra
- *   transacción espera a que confirme y vuelve a evaluar su WHERE sobre la versión nueva.
- * - Documentación de Stripe, «Receive Stripe events in your webhook endpoint»: reintentos hasta 3 días con backoff exponencial
- *   en modo live, sin orden garantizado, posibles duplicados, responder 2xx rápido, verificar la firma.
- * - Documentación de Stripe, «Idempotent requests»: claves de hasta 255 caracteres, se pueden purgar a partir de las 24 h,
- *   error si se reutiliza la clave con otros parámetros; no tiene efecto en GET ni DELETE.
- * - IETF, draft-ietf-httpapi-idempotency-key-header-07 (oct. 2025, borrador, no RFC): 400 si falta la clave,
- *   422 si se reutiliza con otro cuerpo, 409 si la petición original sigue en curso.
- * - Chris Richardson, microservices.io, «Transactional outbox».
+ * Fuentes: ver `references` (visibles para el alumno).
  * Las cifras de carga del caso (50,000 asientos, 20,000 lecturas/s, 2,000 holds/s, 10 min de hold) son SUPUESTOS didácticos.
  */
 const lesson: Lesson = {
@@ -155,7 +144,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Aplica el método de la lección de estimación rápida: supuestos explícitos, 1 día ≈ 100,000 s y pico ≈ 3× el promedio. Aquí el promedio diario casi no importa: lo que define el diseño es el minuto en que abre la venta de un evento grande. Todos los números de este paso son supuestos didácticos, no mediciones.',
         'Supuestos: estadio de 50,000 asientos; 200,000 personas activas a la vez tras la sala de espera, cada una refresca el mapa cada 10 s → 20,000 lecturas del mapa por segundo. La sala de espera deja pasar 2,000 intentos de reserva por segundo. Lectura:escritura ≈ 10:1, y casi todo intento por un asiento popular perderá.',
-        'Lecturas: 20,000/s ÷ ~1,500 QPS por servidor API (tabla de bolsillo) ≈ 14 servidores si todo llegara a la API y a la BD. Con el mapa en CDN/Redis y un TTL de 1–2 s, la BD solo ve los fallos de caché: unas pocas consultas por sección cada segundo. Escrituras: 2,000 UPDATE/s, cortos y cada uno sobre UNA fila por clave primaria.',
+        'Lecturas: 20,000/s ÷ ~650 QPS por réplica de API (supuesto del simulador, tabla de bolsillo) ≈ 31 servidores si todo llegara a la API y a la BD. Con el mapa en CDN/Redis y un TTL de 1–2 s, la BD solo ve los fallos de caché: unas pocas consultas por sección cada segundo. Escrituras: 2,000 UPDATE/s, cortos y cada uno sobre UNA fila por clave primaria.',
         'Disco: 50,000 filas × ~200 bytes ≈ 10 MB por evento. Con 2,000 eventos al año son ~20 GB, más pedidos y outbox: cabe holgado en un PostgreSQL primario con réplica. Conclusión: el problema NO es el volumen, sino la contención: miles de peticiones pelean por las mismas filas en el mismo segundo.',
       ],
       commonMistake:
@@ -179,7 +168,7 @@ const lesson: Lesson = {
       simPreset: { scenarioKind: 'outbox', qps: 1500, replicas: 4, cacheEnabled: true, nodeFailure: false },
       nodes: [
         { id: 'client', label: '200k personas', sublabel: 'Tras la sala de espera', kind: 'client', x: 115, y: 220, tone: 'amber', status: 'normal' },
-        { id: 'api', label: 'API Reservas', sublabel: '~14 servidores sin caché', kind: 'api', x: 390, y: 220, tone: 'blue', status: 'normal' },
+        { id: 'api', label: 'API Reservas', sublabel: '~31 servidores sin caché', kind: 'api', x: 390, y: 220, tone: 'blue', status: 'normal' },
         { id: 'cache', label: 'CDN / Redis', sublabel: 'Mapa, TTL 1–2 s', kind: 'cache', x: 645, y: 120, tone: 'olive', status: 'highlighted', badge: '20k lect/s' },
         { id: 'db', label: 'PostgreSQL', sublabel: '~20 GB/año', kind: 'db', x: 645, y: 320, tone: 'lavender', status: 'normal', badge: '2k UPDATE/s' },
       ],
@@ -500,6 +489,48 @@ const lesson: Lesson = {
         { edgeId: 'e1', durationMs: 700, dwellMs: 160 },
         { edgeId: 'e2', durationMs: 780, dwellMs: 360, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'Taylor Swift | The Eras Tour Onsale Explained',
+      publisher: 'Ticketmaster',
+      year: 2022,
+      url: 'https://business.ticketmaster.com/press-release/taylor-swift-the-eras-tour-onsale-explained/',
+      confidence: 'media',
+      note: '3,500 millones de solicitudes y 2 millones de entradas en un día.',
+    },
+    {
+      title: '13.2. Transaction Isolation (PostgreSQL 19)',
+      publisher: 'PostgreSQL Global Development Group',
+      year: 2026,
+      url: 'https://www.postgresql.org/docs/19/transaction-iso.html',
+      confidence: 'alta',
+      note: 'En Read Committed, el UPDATE espera y reevalúa su WHERE.',
+    },
+    {
+      title: 'Receive Stripe events in your webhook endpoint',
+      publisher: 'Stripe',
+      year: 2026,
+      url: 'https://docs.stripe.com/webhooks',
+      confidence: 'alta',
+      note: 'Reintentos hasta 3 días, duplicados y sin orden garantizado.',
+    },
+    {
+      title: 'Idempotent requests',
+      publisher: 'Stripe',
+      year: 2026,
+      url: 'https://docs.stripe.com/api/idempotent_requests',
+      confidence: 'alta',
+      note: 'Claves de idempotencia: longitud, vigencia y verbos.',
+    },
+    {
+      title: 'The Idempotency-Key HTTP Header Field (Internet-Draft)',
+      publisher: 'IETF HTTPAPI Working Group',
+      year: 2025,
+      url: 'https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/',
+      confidence: 'media',
+      note: 'Borrador, no RFC: respuestas 400, 422 y 409.',
     },
   ],
 }

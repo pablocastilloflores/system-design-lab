@@ -4,18 +4,7 @@ import type { Lesson } from '../types'
  * Módulo 09 · Sistemas completos — reescritura v2 del caso «Asistente RAG en producción».
  * Documento de diseño en 7 pasos: requisitos → estimación → API → modelo de datos → HLD → LLD → fallos y trade-offs.
  * No redefine lo que enseña `ai-system-design-rag-finops` (RAG, TTFT, caché semántica, FinOps…): lo aplica.
- * Fuentes verificadas (dic. 2026):
- * - Anthropic, «Pricing» (platform.claude.com, dic. 2026): Sonnet 5.5 $2/$10 por MTok; Haiku 4.5 $1/$5; Haiku 5.5 $0.10/$0.50
- *   (prompts ≤ 100k); lectura de caché 0.05× en Sonnet 5.5; Batch API −50%.
- * - Anthropic, «Claude API errors» (2026): 429 rate_limit_error, 529 overloaded_error; con streaming SSE un error puede llegar después del 200.
- * - OpenAI, guía «Vector embeddings» y precios (2026): text-embedding-3-small = 1,536 dimensiones, $0.02 por 1M tokens.
- * - MDN, «EventSource() constructor» (2026): solo recibe url y la opción withCredentials (sin método, cabeceras ni cuerpo).
- * - OWASP Top 10 for LLM Applications 2026: LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure,
- *   LLM06 Unbounded Consumption, LLM09 Vector and Embedding Weaknesses («enforce tenant scoping inside the index query,
- *   not as a post-retrieval filter»; control de acceso por chunk; índices separados para cargas sensibles).
- * - pgvector 0.8.0 (anuncio en postgresql.org, 2024): iterative index scans contra el «overfiltering».
- * - Qdrant docs (2026): multitenancy con una colección + índice de payload `is_tenant`; migración de modelo de embeddings
- *   con escritura en ambas colecciones y cambio de alias atómico; cuantización escalar float32→uint8 = 4× menos memoria.
+ * Fuentes: ver `references` (visibles para el alumno).
  */
 const lesson: Lesson = {
   id: 'caso-asistente-rag-produccion',
@@ -93,7 +82,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Requisitos: qué debe hacer el asistente y qué NO vamos a construir',
       paragraphs: [
-        'Una empresa SaaS vende un asistente para que los empleados de sus clientes pregunten sobre sus propios documentos: reglamentos, contratos, manuales. Cada cliente es un tenant. Las piezas de RAG ya las conoces del módulo 06; aquí las ensamblamos como un documento de diseño real, y todo documento de diseño empieza acordando qué se construye y con qué metas.',
+        'Una empresa SaaS vende un asistente para que los empleados de sus clientes pregunten sobre sus propios documentos: reglamentos, contratos, manuales. Cada cliente es un tenant. Las piezas de RAG ya las conoces del módulo 07; aquí las ensamblamos como un documento de diseño real, y todo documento de diseño empieza acordando qué se construye y con qué metas.',
         'Requisitos funcionales: (1) subir o actualizar documentos y poder consultarlos en minutos; (2) preguntar en lenguaje natural y recibir una respuesta con citas al fragmento exacto; (3) que el asistente diga «no lo encuentro» si no hay evidencia; (4) poder detener una respuesta en curso; (5) que al revocar el acceso a un documento deje de citarse.',
         'Requisitos no funcionales (metas que fijamos nosotros, no mediciones de la industria). Calidad: ninguna versión sale a producción si empeora en el conjunto dorado. Aislamiento: cero fragmentos de otro tenant, o sin permiso, en el prompt, la caché o los logs; es un invariante, no un porcentaje. Latencia percibida: TTFT p95 ≤ 2 s; la respuesta completa puede tardar más porque llega por streaming.',
         'Costo: tope de tokens por tenant y una meta de costo por respuesta útil que revisamos cada mes. Fuera de alcance, y por escrito: agentes que ejecutan acciones (enviar correos, editar tickets), entrenar o afinar modelos propios, conectores en vivo a bases de datos operativas y búsqueda sobre imágenes o audio. Escribir lo que NO haces evita que el diseño crezca sin control.',
@@ -518,7 +507,7 @@ const lesson: Lesson = {
         'Caché segura: la del proveedor se aprovecha con el prefijo fijo de instrucciones. La caché semántica propia usa como clave (tenant_id, hash de grupos, corpus_version, index_version, versión de modelo y de prompt) y, además, un umbral alto de parecido. Cada ingesta o revocación sube el corpus_version del tenant: todas sus entradas quedan inválidas al instante, sin borrarlas una por una.',
         'Compuerta de calidad: el pipeline de despliegue corre el conjunto dorado contra cada versión candidata (prompt, modelo, chunking o índice). Mide recall de la búsqueda, fidelidad de las citas, abstención correcta, casos de Prompt Injection y casos de fuga (pregunta de B sobre un dato de A: debe abstenerse). Si algo baja más de la tolerancia acordada, no se despliega; si pasa, sale en Canary.',
         'Re-indexación sin caída (nuevo modelo o nuevo chunking): (1) crea chunks_v8; (2) la ingesta nueva escribe en v7 y v8; (3) un relleno en segundo plano re-embebe todo desde PostgreSQL hacia v8; (4) corre el conjunto dorado contra v8; (5) mueve el alias de índice rag_live a v8; (6) conserva v7 unos días para el Rollback. Es Blue/Green aplicado a datos.',
-        'Esa doble escritura es segura, a diferencia de la escritura dual del módulo 06, porque los dos índices son copias derivadas: si una escritura falla, el relleno desde la fuente de verdad la repara. El costo es tener el doble de memoria de índice durante la migración; con 123 GB de vectores, eso se planifica, no se improvisa.',
+        'Esa doble escritura es segura, a diferencia de la escritura dual del módulo 07, porque los dos índices son copias derivadas: si una escritura falla, el relleno desde la fuente de verdad la repara. El costo es tener el doble de memoria de índice durante la migración; con 123 GB de vectores, eso se planifica, no se improvisa.',
       ],
       why: 'La lista OWASP Top 10 para aplicaciones LLM (2026) dedica la entrada LLM09 a las debilidades de vectores y Embeddings, y advierte que la búsqueda por similitud suele recorrer el índice completo antes de que la aplicación aplique el control de acceso. Su recomendación textual: aplicar el alcance del tenant dentro de la consulta al índice, no como filtro posterior.',
       whenNotToUse:
@@ -666,6 +655,56 @@ const lesson: Lesson = {
       ],
       edges: [{ id: 'e1', from: 'llm', to: 'otel', type: 'response', label: 'Crece con evidencia' }],
       sequence: [{ edgeId: 'e1', durationMs: 780, dwellMs: 360, burst: 'ok' }],
+    },
+  ],
+  references: [
+    {
+      title: 'Pricing',
+      publisher: 'Anthropic',
+      year: 2026,
+      url: 'https://platform.claude.com/docs/en/about-claude/pricing',
+      confidence: 'alta',
+      note: 'Precios por MTok, lectura de caché y Batch API.',
+    },
+    {
+      title: 'Claude API errors',
+      publisher: 'Anthropic',
+      year: 2026,
+      url: 'https://platform.claude.com/docs/en/api/errors',
+      confidence: 'alta',
+      note: '429, 529 y errores que llegan después del 200 en streaming.',
+    },
+    {
+      title: 'Vector embeddings',
+      publisher: 'OpenAI',
+      year: 2026,
+      url: 'https://platform.openai.com/docs/guides/embeddings',
+      confidence: 'alta',
+      note: 'text-embedding-3-small: 1,536 dimensiones.',
+    },
+    {
+      title: 'EventSource() constructor',
+      publisher: 'MDN Web Docs (Mozilla)',
+      year: 2026,
+      url: 'https://developer.mozilla.org/en-US/docs/Web/API/EventSource/EventSource',
+      confidence: 'alta',
+      note: 'Solo acepta url y withCredentials.',
+    },
+    {
+      title: 'LLM09:2026 Vector and Embedding Weaknesses',
+      publisher: 'OWASP GenAI Security Project',
+      year: 2026,
+      url: 'https://genai.owasp.org/llm2026/llm092026-vector-and-embedding-weaknesses/',
+      confidence: 'alta',
+      note: 'Filtrar por tenant dentro de la consulta al índice.',
+    },
+    {
+      title: 'Multitenancy',
+      publisher: 'Qdrant',
+      year: 2026,
+      url: 'https://qdrant.tech/documentation/manage-data/multitenancy/',
+      confidence: 'alta',
+      note: 'Una colección con índice de payload is_tenant.',
     },
   ],
 }

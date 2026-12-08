@@ -1,19 +1,10 @@
 import type { Lesson } from '../types'
 
 /**
- * Módulo 06 · Arquitectura — lección NUEVA: Sagas y transacciones distribuidas.
+ * Módulo 07 · Arquitectura — lección NUEVA: Sagas y transacciones distribuidas.
  * Se ubica justo después de `outbox-cdc-idempotencia` (orden 15) y antes de la de RAG (orden 20).
- * Fuentes verificadas (dic. 2026):
- * - H. Garcia-Molina y K. Salem, «Sagas», ACM SIGMOD 1987 (Princeton TR-070-87): transacciones de larga
- *   duración partidas en una secuencia T1..Tn con compensaciones C1..Cn.
- * - Chris Richardson, microservices.io «Pattern: Saga»: secuencia de transacciones locales coordinada;
- *   coreografía vs. orquestación; falta de aislamiento («la I de ACID») y contramedidas.
- * - Microsoft, Azure Architecture Center, «Saga design pattern»: transacciones compensables, pivote y
- *   reintentables; anomalías (actualizaciones perdidas, lecturas sucias) y contramedidas (lock semántico,
- *   actualizaciones conmutativas, releer valores); cuándo coreografía u orquestación; cuándo no usarlo.
- * - Martin Fowler, «CQRS» (bliki, 2011): la mayoría de los sistemas no lo necesita; usarlo solo en partes concretas.
- * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), según el índice de O'Reilly: cap. 8 (transacciones distribuidas,
- *   2PC) y cap. 3 («Event Sourcing and CQRS»). Las Sagas no aparecen en el índice: no se cita el libro para ellas.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * DDIA 2.ª ed. se cita solo para 2PC (cap. 8) y CQRS (cap. 3): las Sagas no aparecen en su índice.
  */
 const lesson: Lesson = {
   id: 'sagas-transacciones-distribuidas',
@@ -426,6 +417,48 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 650, dwellMs: 140, burst: 'ok' },
         { edgeId: 'e3', durationMs: 650, dwellMs: 300, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'Sagas',
+      publisher: 'H. Garcia-Molina y K. Salem, ACM SIGMOD',
+      year: 1987,
+      url: 'https://doi.org/10.1145/38713.38742',
+      confidence: 'alta',
+      note: 'Artículo original: pasos T1..Tn con compensaciones.',
+    },
+    {
+      title: 'Pattern: Saga',
+      publisher: 'Chris Richardson, microservices.io',
+      year: 2026,
+      url: 'https://microservices.io/patterns/data/saga.html',
+      confidence: 'media',
+      note: 'Coreografía vs. orquestación y falta de aislamiento.',
+    },
+    {
+      title: 'Saga design pattern',
+      publisher: 'Microsoft, Azure Architecture Center',
+      year: 2026,
+      url: 'https://learn.microsoft.com/en-us/azure/architecture/patterns/saga',
+      confidence: 'alta',
+      note: 'Pivote, anomalías y contramedidas.',
+    },
+    {
+      title: 'CQRS',
+      publisher: 'Martin Fowler',
+      year: 2011,
+      url: 'https://martinfowler.com/bliki/CQRS.html',
+      confidence: 'media',
+      note: 'CQRS solo en partes concretas.',
+    },
+    {
+      title: 'Designing Data-Intensive Applications, 2nd Edition',
+      publisher: "O'Reilly Media",
+      year: 2026,
+      url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/',
+      confidence: 'media',
+      note: '2PC (cap. 8) y CQRS (cap. 3).',
     },
   ],
 }

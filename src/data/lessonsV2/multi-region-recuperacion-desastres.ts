@@ -3,24 +3,8 @@ import type { Lesson } from '../types'
 /**
  * Módulo 05 · Fiabilidad — lección NUEVA: multi-región y recuperación ante desastres (DR).
  * Se ubica entre `rate-limiting-retries` (orden 10) y `observabilidad-opentelemetry` (orden 20).
- * Fuentes verificadas (dic. 2026):
- * - AWS, «Disaster Recovery of Workloads on AWS: Recovery in the Cloud» (whitepaper, 2021; rev. 2022):
- *   definiciones de RTO y RPO («defined by the organization»); cuatro estrategias en orden de costo y complejidad
- *   (backup & restore, pilot light, warm standby, multi-site active/active); active/active «near zero» RTO para la
- *   mayoría de desastres; recuperación de corrupción de datos siempre > 0; sección «Testing disaster recovery»:
- *   «the only error recovery that works is the path you test frequently».
- * - Seth Eliot, «Disaster Recovery (DR) Architecture on AWS, Part I», AWS Architecture Blog (abr. 2021): backup & restore
- *   «least efficient for RTO»; aunque se replique entre regiones hay que respaldar; borrados o corrupción exigen
- *   point-in-time recovery.
- * - GitLab, «Postmortem of database outage of January 31» (feb. 2017): ~300 GB borrados en la primaria, pg_dump
- *   fallaba en silencio (9.2 vs 9.6), alertas rechazadas por DMARC, restauración desde un snapshot LVM de 6 h,
- *   ~18 h de caída, nadie era responsable de probar los respaldos.
- * - GitHub, «October 21 post-incident analysis» (2018): las apps de la costa este no toleraban la latencia de escribir
- *   en la costa oeste.
- * - Martin Kleppmann, DDIA (2017), cap. 5: replicación multi-líder, conflictos de escritura, last write wins descarta
- *   escrituras concurrentes. En la 2.ª ed. (Kleppmann y Riccomini, O'Reilly, 2026; índice de O'Reilly) es el cap. 6:
- *   «Multi-Leader Replication», «Dealing with Conflicting Writes», «Multi-Region Operation».
- * - Reglamento (UE) 2016/679 (RGPD), cap. V: transferencias de datos personales fuera del EEE.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * DDIA: cap. 5 en la 1.ª ed. (2017), cap. 6 en la 2.ª (2026).
  */
 const lesson: Lesson = {
   id: 'multi-region-recuperacion-desastres',
@@ -105,6 +89,7 @@ const lesson: Lesson = {
         'El segundo desastre es más común y más traicionero: lo causa una persona o un bug. Un DELETE sin WHERE, una migración que corrompe una tabla, un ataque que cifra tus datos. La réplica copia el error en milisegundos, en todas las zonas: la replicación protege de máquinas que fallan, no de órdenes equivocadas.',
         'Prepararse para ambos casos se llama recuperación ante desastres (DR, disaster recovery): decidir cuántos datos puedes perder, cuánto puedes tardar en volver y desde qué copia volverás. A veces la respuesta incluye una segunda región (arquitectura multi-región); casi siempre incluye respaldos.',
       ],
+      why: 'AWS distingue dos escalas: contra la pérdida de un centro de datos basta repartir el sistema en varias zonas de una región; contra un desastre que afecta a la región entera hay que planear la recuperación en otra. Y contra el error humano recomienda respaldo continuo de los datos (AWS, whitepaper de DR, 2021).',
       commonMistake:
         'Creer que las réplicas son respaldos. Una réplica es una copia en vivo: replica también el DROP TABLE. AWS lo dice explícitamente: aunque replicas datos entre regiones, igual debes respaldarlos, porque un borrado o una corrupción solo se deshace volviendo a un punto anterior (Eliot, AWS Architecture Blog, 2021).',
       hudPills: [
@@ -211,6 +196,7 @@ const lesson: Lesson = {
         'Backup & restore: copias periódicas guardadas en otra región, y ante el desastre recreas servidores y bases de datos desde cero. Es la más barata y la más lenta para volver. Si además archivas continuamente el log de transacciones, tienes PITR (point-in-time recovery): restaurar al segundo anterior al DELETE, no solo a la copia de anoche.',
         'Pilot light («llama piloto», como la de un calentador a gas): en la región de respaldo los datos ya se replican en vivo, pero los servidores de aplicación están apagados. Al declarar el desastre los enciendes y escalas. Pagas poco mientras tanto y el RPO es bajo; el RTO es lo que tarde todo en arrancar.',
       ],
+      why: 'Un respaldo nocturno deja hasta un día de datos perdidos, y por eso los motores de bases de datos agregaron el archivado continuo del log de transacciones. GitLab, tras su incidente de 2017, se comprometió justamente a activar PITR y archivado continuo en PostgreSQL (postmortem de GitLab, 2017).',
       commonMistake:
         'Guardar los respaldos en la misma cuenta y la misma región que producción. Una credencial robada, un ataque que cifra datos o un error de automatización borra la base de datos y sus copias a la vez. Mantén al menos una copia aislada: otra región y otra cuenta con permisos separados.',
       hudPills: [
@@ -273,6 +259,7 @@ const lesson: Lesson = {
         'Multi-site activo-activo: dos o más regiones atienden usuarios al mismo tiempo. Si una cae, el DNS o un balanceador global manda todo el tráfico a las demás. AWS indica que puede llevar el RTO casi a cero en la mayoría de los desastres, y también que es la estrategia más compleja y costosa.',
         'Incluso en activo-activo, un DELETE o una corrupción se replican a todas las regiones. AWS aclara que recuperarse de datos corruptos siempre tiene RPO y RTO mayores que cero: los respaldos y el PITR siguen siendo obligatorios en cualquier estrategia.',
       ],
+      why: 'Reconstruir desde respaldos es la estrategia menos eficiente para el RTO (Eliot, AWS Architecture Blog, 2021): crear servidores, restaurar datos y verificarlos lleva horas. Cuando cada hora caída cuesta más que mantener servidores encendidos todo el año, pagar una copia viva sale más barato que esperar.',
       callout: {
         kind: 'idea',
         title: 'En el simulador',
@@ -385,6 +372,7 @@ const lesson: Lesson = {
         'Conflictos: si dos regiones aceptan escrituras sobre el mismo registro, pueden chocar. Ana cambia su dirección desde Europa y, a la vez, desde América. Con last-writer-wins gana la escritura con marca de tiempo mayor y la otra se descarta en silencio (Kleppmann, DDIA cap. 5, 2017; cap. 6 en la 2.ª ed., 2026); y ya viste que los relojes no son fiables.',
         'Lo más usado es evitar el conflicto: cada usuario tiene una región «hogar» donde se escriben sus datos, y las demás solo los leen. Además está la residencia de datos: leyes como el RGPD europeo (2016) limitan enviar datos personales fuera del Espacio Económico Europeo, así que replicarlo todo a todas partes puede no estar permitido.',
       ],
+      why: 'GitHub lo vivió en 2018: un corte de red de 43 segundos llevó a promover una base de datos primaria en la otra costa, y quedaron escrituras en ambos lados que no se habían replicado. Reconciliarlas sin perder datos de los usuarios mantuvo el servicio degradado alrededor de un día (GitHub, 2018).',
       whenNotToUse:
         'La mayoría de productos no necesita multi-región. Multi-AZ, respaldos en otra región con PITR y simulacros periódicos cubren los desastres frecuentes por una fracción del costo. Ve a multi-región cuando tu RTO acordado sea menor de lo que tardas en reconstruir, o cuando tus usuarios y tus leyes estén en varios continentes.',
       hudPills: [
@@ -463,6 +451,56 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 620, dwellMs: 140 },
         { edgeId: 'e3', durationMs: 650, dwellMs: 300, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'Disaster Recovery of Workloads on AWS: Recovery in the Cloud',
+      publisher: 'Amazon Web Services',
+      year: 2021,
+      url: 'https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.html',
+      confidence: 'alta',
+      note: 'RPO, RTO y las cuatro estrategias de DR en orden de costo.',
+    },
+    {
+      title: 'Disaster Recovery (DR) Architecture on AWS, Part I: Strategies for Recovery in the Cloud',
+      publisher: 'AWS Architecture Blog (S. Eliot)',
+      year: 2021,
+      url: 'https://aws.amazon.com/blogs/architecture/disaster-recovery-dr-architecture-on-aws-part-i-strategies-for-recovery-in-the-cloud/',
+      confidence: 'media',
+      note: 'Aunque repliques entre regiones, igual debes respaldar.',
+    },
+    {
+      title: 'Postmortem of database outage of January 31',
+      publisher: 'GitLab',
+      year: 2017,
+      url: 'https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/',
+      confidence: 'alta',
+      note: 'Respaldos vacíos sin que nadie lo notara y unas 18 h de caída.',
+    },
+    {
+      title: 'October 21 post-incident analysis',
+      publisher: 'GitHub',
+      year: 2018,
+      url: 'https://github.blog/news-insights/company-news/oct21-post-incident-analysis/',
+      confidence: 'alta',
+      note: 'Latencia entre costas y escrituras sin replicar tras 43 s de corte.',
+    },
+    {
+      title: 'Designing Data-Intensive Applications, 2nd Edition',
+      publisher: 'O\'Reilly (M. Kleppmann y C. Riccomini)',
+      year: 2026,
+      url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/',
+      confidence: 'media',
+      note: 'Cap. 6: replicación multi-líder, conflictos y last-writer-wins.',
+    },
+    {
+      title: 'Regulation (EU) 2016/679 (General Data Protection Regulation)',
+      publisher: 'Unión Europea (EUR-Lex)',
+      year: 2016,
+      url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng',
+      confidence: 'alta',
+      note: 'Cap. V: transferencias de datos personales fuera del EEE.',
     },
   ],
 }

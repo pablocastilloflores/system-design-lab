@@ -391,9 +391,10 @@ const BASE_GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Codificación Base62',
     simple: 'Representa números usando 0-9, a-z y A-Z para crear códigos cortos y legibles en URLs (como aB9x2K).',
   },
-  Liveness: {
-    term: 'Liveness (Vivacidad)',
-    simple: 'Garantía de que "algo bueno eventualmente ocurrirá": el sistema progresa y termina respondiendo en vez de quedar colgado para siempre.',
+  // Propiedad teórica de los algoritmos distribuidos. «Liveness» a secas es alias de Probe (Kubernetes).
+  Vivacidad: {
+    term: 'Vivacidad (liveness, propiedad de progreso)',
+    simple: 'Garantía de que "algo bueno eventualmente ocurrirá": el sistema progresa y termina respondiendo en vez de quedar colgado para siempre. No confundir con la liveness probe de Kubernetes.',
   },
   'Deadlock freedom': {
     term: 'Deadlock freedom (Libre de interbloqueo)',

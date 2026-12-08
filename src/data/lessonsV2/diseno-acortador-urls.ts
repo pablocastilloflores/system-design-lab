@@ -5,13 +5,8 @@ import type { Lesson } from '../types'
  * Conserva de la versión anterior: HLD vs. LLD, la proporción 100:1, Base62 de 7 caracteres,
  * Redis + PostgreSQL, el 302 con cabecera Location y la analítica de clics asíncrona.
  *
- * Fuentes verificadas (dic. 2026):
- * - RFC 9110 «HTTP Semantics» (2022), §15.1: 301 está entre los códigos cacheables por defecto; 302 no
- *   (lista confirmada en MDN, glosario «Cacheable»).
- * - Twitter Engineering, «Announcing Snowflake» (2010): IDs de 64 bits compuestos por marca de tiempo,
- *   número de máquina y secuencia, aproximadamente ordenables. Reparto 41/10/12 bits según el código de
- *   Snowflake (resumido en Wikipedia, «Snowflake ID»).
- * - Aritmética (no requiere fuente): 62⁷ = 3,521,614,606,208; 62¹⁰ ≈ 8.4×10¹⁷ < 2⁶³ ≈ 9.2×10¹⁸.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * Aritmética (no requiere fuente): 62⁷ = 3,521,614,606,208; 62¹⁰ ≈ 8.4×10¹⁷ < 2⁶³ ≈ 9.2×10¹⁸.
  * Todas las cifras de tráfico, tamaño de fila y proporción 80/20 son SUPUESTOS de enunciado y se dicen como tales.
  */
 const lesson: Lesson = {
@@ -477,6 +472,32 @@ const lesson: Lesson = {
         { edgeId: 'e3', durationMs: 600, dwellMs: 200, burst: 'ok' },
         { edgeId: 'e4', durationMs: 650, dwellMs: 300 },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'RFC 9110: HTTP Semantics',
+      publisher: 'IETF',
+      year: 2022,
+      url: 'https://www.rfc-editor.org/rfc/rfc9110.html',
+      confidence: 'alta',
+      note: '301 es cacheable por defecto y 302 no (§15.1).',
+    },
+    {
+      title: 'Cacheable',
+      publisher: 'MDN Web Docs (Mozilla)',
+      year: 2026,
+      url: 'https://developer.mozilla.org/en-US/docs/Glossary/Cacheable',
+      confidence: 'alta',
+      note: 'Lista de códigos de estado cacheables: 301 sí, 302 no.',
+    },
+    {
+      title: 'Announcing Snowflake',
+      publisher: 'Twitter Engineering',
+      year: 2010,
+      url: 'https://blog.x.com/engineering/en_us/a/2010/announcing-snowflake',
+      confidence: 'media',
+      note: 'IDs de 64 bits con marca de tiempo, máquina y secuencia.',
     },
   ],
 }

@@ -8,8 +8,8 @@ import type { ReferenceSection } from '../referenceTables'
  */
 const section: ReferenceSection = {
   id: 'seguridad-2025-cadena-suministro',
-  category: 'Seguridad 2025',
-  title: '9. Seguridad 2025: OWASP, Cadena de Suministro y Post-cuántica',
+  category: 'Seguridad',
+  title: '9. Seguridad: OWASP, Cadena de Suministro y Post-cuántica',
   subtitle:
     'Basada en el OWASP Top 10:2025 y en guías vigentes de CISA (2026), SLSA v1.2, Sigstore y NIST (FIPS 203, 2024; IR 8547, 2026).',
   headers: ['Concepto', 'Cuándo usarlo / qué cubre', 'Regla práctica o trampa típica'],

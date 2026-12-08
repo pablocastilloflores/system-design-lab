@@ -3,17 +3,7 @@ import type { Lesson } from '../types'
 /**
  * Módulo 09 · Caso completo HLD/LLD — News Feed / Timeline. Reescritura v2 de la lección existente.
  * Siete pasos de documento de diseño: requisitos, estimación, API, modelo de datos, HLD, LLD a fondo, fallos y 10×.
- * Fuentes verificadas (dic. 2026):
- * - High Scalability, «The Architecture Twitter Uses to Deal with 150M Active Users…» (jul. 2013), resumen de la charla
- *   «Timelines at Scale» de Raffi Krikorian (QCon SF 2012): ~300K QPS leyendo timelines; 5K tweets/s de promedio y >12K en
- *   eventos; home timeline de 800 entradas en un clúster Redis; entrega a 1 M de seguidores en 3.5 s (p50); un tweet de
- *   Lady Gaga (31 M de seguidores) podía tardar hasta 5 minutos; para cuentas enormes, mezcla al leer en vez de fanout.
- * - Michael Hahn, «Evolving API Pagination at Slack», Slack Engineering (2017): OFFSET relee y descarta filas y repite o salta
- *   elementos cuando hay escrituras; el cursor usa el índice y da una ventana estable.
- * - Twitter Engineering, «Announcing Snowflake» (2010): ids únicos aproximadamente ordenados por tiempo.
- * - IETF, draft-ietf-httpapi-idempotency-key-header-07 (oct. 2025, borrador): 400 / 422 / 409.
- * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), cap. 2 (índice de O'Reilly: «Case Study: Social Network Home
- *   Timelines», «Materializing and Updating Timelines»).
+ * Fuentes: ver `references` (visibles para el alumno).
  * Las cifras de carga del caso (100 M DAU, 100 páginas/día, 200 seguidores de promedio, 1 KB por post) son SUPUESTOS didácticos.
  */
 const lesson: Lesson = {
@@ -497,6 +487,48 @@ const lesson: Lesson = {
         { edgeId: 'e1', durationMs: 650, dwellMs: 160 },
         { edgeId: 'e2', durationMs: 700, dwellMs: 340, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'The Architecture Twitter Uses to Deal with 150M Active Users, 300K QPS, a 22 MB/S Firehose, and Send Tweets in Under 5 Seconds',
+      publisher: 'High Scalability',
+      year: 2013,
+      url: 'https://highscalability.com/the-architecture-twitter-uses-to-deal-with-150m-active-users/',
+      confidence: 'media',
+      note: 'Resumen de «Timelines at Scale»: 300K QPS, fanout y cuentas enormes.',
+    },
+    {
+      title: 'Evolving API Pagination at Slack',
+      publisher: 'Slack Engineering',
+      year: 2017,
+      url: 'https://slack.engineering/evolving-api-pagination-at-slack/',
+      confidence: 'media',
+      note: 'OFFSET vs. cursor con escrituras concurrentes.',
+    },
+    {
+      title: 'Announcing Snowflake',
+      publisher: 'Twitter Engineering',
+      year: 2010,
+      url: 'https://blog.x.com/engineering/en_us/a/2010/announcing-snowflake',
+      confidence: 'media',
+      note: 'IDs únicos aproximadamente ordenados por tiempo.',
+    },
+    {
+      title: 'Designing Data-Intensive Applications, 2nd Edition',
+      publisher: 'O\'Reilly Media (Kleppmann y Riccomini)',
+      year: 2026,
+      url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/',
+      confidence: 'media',
+      note: 'Cap. 2: caso de estudio de timelines de una red social.',
+    },
+    {
+      title: 'The Idempotency-Key HTTP Header Field (Internet-Draft)',
+      publisher: 'IETF HTTPAPI Working Group',
+      year: 2025,
+      url: 'https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/',
+      confidence: 'media',
+      note: 'Borrador, no RFC: respuestas 400, 422 y 409.',
     },
   ],
 }

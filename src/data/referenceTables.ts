@@ -93,7 +93,7 @@ const BASE_SECTIONS: ReferenceSection[] = [
         brief: 'Base de datos relacional en tablas con filas, columnas y relaciones estrictas.',
         cells: [
           'Tablas con esquema, JOINs, ACID y MVCC',
-          '85% de productos: pedidos, pagos, reservas, inventario',
+          'Opción por defecto para la mayoría de productos: pedidos, pagos, reservas, inventario',
         ],
       },
       {

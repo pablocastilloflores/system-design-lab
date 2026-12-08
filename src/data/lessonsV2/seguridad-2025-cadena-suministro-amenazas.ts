@@ -1,27 +1,12 @@
 import type { Lesson } from '../types'
 
 /**
- * Fuentes verificadas (consultadas en diciembre de 2026):
- * - OWASP Top 10:2025, introducción (589 CWE frente a ~400 en 2021; SSRF integrada en A01; A02 sube del 5.º al 2.º;
- *   A04 baja del 2.º al 4.º), A03:2025 Software Supply Chain Failures y A10:2025 Mishandling of Exceptional
- *   Conditions (24 CWE, entre ellos CWE-209 y CWE-636; reversión completa = «failing closed»).
- * - OWASP, «How to use the OWASP Top 10 as a standard» (2021): «primarily an awareness document»; recomienda ASVS.
- * - xz-utils: CVE-2024-3094, versiones 5.6.0 y 5.6.1, descubierta por Andres Freund el 29 de marzo de 2024
- *   (Rapid7, 2024); CVSS 10.0 y campaña iniciada en 2021 que duró más de dos años (Wikipedia, «XZ Utils backdoor»).
- * - SolarWinds: SUNSPOT reemplazaba un archivo fuente durante la compilación de Orion; ~18,000 clientes recibieron
- *   la actualización troyanizada (CrowdStrike / SecurityWeek, enero de 2021).
- * - Threat Modeling Manifesto (las cuatro preguntas) y Thoughtworks Technology Radar vol. 35 (noviembre de 2026):
- *   Threat modeling en Adopt (en Adopt desde noviembre de 2015).
- * - CISA et al., 2026 Minimum Elements for a Software Bill of Materials (17 campos; reemplaza NTIA 2021;
- *   nuevos: hash, licencia, herramienta, contexto de generación, firma del autor). Help Net Security, 30 jul 2026.
- * - SLSA v1.2 (vigente): Build L0–L3 y Source Track reintroducida en 1.2 (slsa.dev).
- * - Sigstore docs: Fulcio (certificado de vida corta ligado a OIDC), Rekor (log de transparencia), cosign.
- * - NIST FIPS 203 (ML-KEM), 13 de agosto de 2024; ML-KEM-768: llave pública 1184 B, texto cifrado 1088 B.
- * - draft-ietf-tls-ecdhe-mlkem-05 (mayo de 2026): X25519MLKEM768, key share del cliente 1216 B.
- * - Cloudflare, «Is your domain using post-quantum encryption?» (29 sept 2026): ~70 % del tráfico de navegadores
- *   con ML-KEM híbrido y ~15 % de los orígenes.
- * - NIST IR 8547 final (27 oct 2026): algoritmos vulnerables a cuántica deprecados después de 2030 y prohibidos
- *   después de 2035; cita «harvest now, decrypt later», inventario y agilidad criptográfica.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * Citadas en prosa sin entrada propia: CVE-2024-3094 (xz-utils), SolarWinds/SUNSPOT (2021), Threat Modeling
+ * Manifesto, Thoughtworks Radar vol. 35, Sigstore, draft-ietf-tls-ecdhe-mlkem-05 y Cloudflare (sept. 2026).
+ * Paso OWASP recortado (dic. 2026): solo lo que importa para diseñar (A03, A10, SSRF dentro de A01, concienciación
+ * vs. ASVS); sin datos de ranking de detalle. Los 17 campos del SBOM están verificados en la guía CISA 2026
+ * (8 de componente + 9 de metadatos del SBOM; copia en cyber.gov.au).
  */
 const lesson: Lesson = {
   id: 'seguridad-2025-cadena-suministro-amenazas',
@@ -29,7 +14,7 @@ const lesson: Lesson = {
   levelId: 3,
   orderInModule: 20,
   template: 'v2',
-  title: 'Seguridad 2025: Cadena de Suministro, Amenazas y Post-cuántica',
+  title: 'Seguridad: Cadena de Suministro, Amenazas y Post-cuántica',
   summary:
     'Tu código puede estar bien y aun así te comprometen una dependencia o tu propio pipeline. El mapa OWASP Top 10:2025, modelado de amenazas, lockfiles, SBOM, firmas con SLSA y Sigstore, fallar cerrado y la migración post-cuántica.',
   durationMin: 18,
@@ -149,18 +134,18 @@ const lesson: Lesson = {
       id: 'sc-2',
       shortTitle: 'OWASP 2025',
       tag: 'CLAVE',
-      title: 'El mapa OWASP Top 10:2025: qué cambió y por qué',
+      title: 'El mapa OWASP Top 10:2025: lo que cambia para diseñar',
       paragraphs: [
-        'El OWASP Top 10 es el ranking de riesgos de aplicaciones web más citado. La edición 2025 analizó 589 tipos de debilidad catalogados (CWE), frente a unos 400 en 2021, y reagrupó las categorías por causa raíz en vez de por síntoma. Además combina datos de pruebas con una encuesta a la comunidad, porque los datos tardan en reflejar los riesgos nuevos.',
-        'Hay dos novedades. A03 Software Supply Chain Failures (fallas en la cadena de suministro) amplía la vieja categoría de componentes vulnerables: ya no basta con librerías con fallas conocidas, también cuentan el build y la distribución. A10 Mishandling of Exceptional Conditions agrupa errores mal manejados, lógica que falla abierta y fugas en mensajes de error.',
-        'Otras piezas se movieron. SSRF, el ataque en que logras que el servidor haga peticiones a direcciones que eliges tú (por ejemplo, a su red interna), quedó dentro de A01 Broken Access Control, que sigue en el n.º 1. Security Misconfiguration subió del 5.º al 2.º puesto y Cryptographic Failures bajó del 2.º al 4.º.',
+        'El OWASP Top 10 es la lista de riesgos de aplicaciones web más citada. La edición 2025 agrupa las categorías por causa raíz en vez de por síntoma y combina datos de pruebas con una encuesta a la comunidad. Para diseñar importan tres cambios.',
+        'Dos categorías son nuevas. A03 Software Supply Chain Failures (fallas en la cadena de suministro) amplía la vieja categoría de componentes vulnerables: ya no basta con librerías con fallas conocidas, también cuentan el build y la distribución. A10 Mishandling of Exceptional Conditions agrupa errores mal manejados, lógica que falla abierta y fugas en mensajes de error.',
+        'El tercero: SSRF, el ataque en que logras que el servidor haga peticiones a direcciones que eliges tú (por ejemplo, a su red interna), ya no tiene categoría propia y quedó dentro de A01 Broken Access Control. En diseño significa que el servidor no llama a cualquier URL que le mande el usuario: solo a destinos permitidos.',
         'A01 (control de acceso), A04 (criptografía) y A07 (Authentication Failures) ya los trabajaste en Autenticación, Autorización y Secretos: allí están la denegación por defecto, el hash lento de contraseñas y PKCE. Esta lección se enfoca en lo que aquella no cubre: A03, A10 y el diseño seguro (A06).',
       ],
       infoCard: {
         title: 'OWASP Top 10:2025',
         rows: [
           { label: 'A01', value: 'Broken Access Control (+ SSRF)' },
-          { label: 'A02', value: 'Security Misconfiguration (sube)' },
+          { label: 'A02', value: 'Security Misconfiguration' },
           { label: 'A03', value: 'Software Supply Chain Failures', highlight: 'warn' },
           { label: 'A04', value: 'Cryptographic Failures' },
           { label: 'A05', value: 'Injection' },
@@ -171,7 +156,7 @@ const lesson: Lesson = {
           { label: 'A10', value: 'Mishandling of Exceptional Conditions', highlight: 'warn' },
         ],
       },
-      why: 'A03 fue el riesgo más votado en la encuesta comunitaria de 2025: la mitad de quienes respondieron lo puso en primer lugar. En los datos de pruebas tiene la incidencia media más alta (5.19 %), pero casi no aparece en las bases de vulnerabilidades (solo 11 CVE se asocian a sus debilidades, según OWASP 2025) porque un paquete alterado no se ve como un bug de tu código.',
+      why: 'Un paquete alterado casi no deja rastro en las bases de vulnerabilidades, porque no parece un bug de tu código, y los datos de pruebas tardan en reflejar riesgos nuevos. Por eso OWASP 2025 sumó la encuesta a la comunidad, donde la cadena de suministro fue el riesgo más votado.',
       whenNotToUse:
         'El Top 10 no es una lista de verificación completa: OWASP lo describe como un documento de concienciación y recomienda su estándar ASVS cuando necesitas requisitos verificables («How to use the OWASP Top 10 as a standard», 2021). Úsalo para priorizar, no para certificar que tu sistema es seguro.',
       hudPills: [
@@ -180,11 +165,11 @@ const lesson: Lesson = {
       ],
       changedNodeIds: ['v2025'],
       nodes: [
-        { id: 'v2021', label: 'OWASP 2021', sublabel: '~400 CWE', kind: 'service', x: 140, y: 220, tone: 'neutral', status: 'dimmed' },
+        { id: 'v2021', label: 'OWASP 2021', sublabel: 'Por síntoma', kind: 'service', x: 140, y: 220, tone: 'neutral', status: 'dimmed' },
         {
           id: 'v2025',
           label: 'OWASP Top 10:2025',
-          sublabel: '589 CWE · por causa raíz',
+          sublabel: 'Por causa raíz',
           kind: 'service',
           x: 395,
           y: 220,
@@ -223,7 +208,7 @@ const lesson: Lesson = {
         title: 'Ejemplo en una frase',
         text: 'Flecha «navegador → API de facturas». Spoofing: ¿y si alguien usa un token robado? Tampering: ¿y si cambia /facturas/42 por /43? Fuga: ¿el error devuelve el SQL? Cada respuesta se vuelve una tarea: sesiones revocables, autorización por objeto y errores genéricos.',
       },
-      why: 'Thoughtworks mantiene el modelado de amenazas en Adopt desde 2015 y lo reafirmó en su Technology Radar vol. 35 (noviembre de 2026): con agentes de IA aparecen riesgos, como la inyección de instrucciones o las acciones autónomas, que los escáneres basados en reglas no ven. Por eso pide sesiones regulares guiadas por personas.',
+      why: 'Thoughtworks mantiene el modelado de amenazas en Adopt desde 2015 y lo reafirmó en su Technology Radar vol. 35 (noviembre de 2026): cuando un modelo de lenguaje puede leer datos externos y actuar por su cuenta aparecen riesgos, como la inyección de instrucciones o las acciones autónomas, que los escáneres basados en reglas no ven. Por eso pide sesiones regulares guiadas por personas.',
       whenNotToUse:
         'No necesitas una sesión formal para cambiar un color o un texto. Reserva el ejercicio para cambios que cruzan límites de confianza: un endpoint nuevo, un proveedor externo, datos personales, pagos o un agente con acceso a herramientas.',
       commonMistake:
@@ -390,7 +375,7 @@ const lesson: Lesson = {
         'Los errores también filtran información. Un stack trace o el mensaje crudo de la base de datos en la respuesta le dice al atacante qué tecnología usas y cómo armar una inyección (CWE-209). Responde con un mensaje genérico y un id de error, y deja el detalle en tus logs.',
         'Y pon límite a la espera. Una llamada sin timeout que se cuelga retiene hilos y conexiones hasta agotar el servidor, un escenario que A10 describe tal cual. Con timeouts cortos, reintentos acotados y un Circuit Breaker, el fallo se vuelve rápido y explícito en vez de lento y ambiguo.',
       ],
-      why: 'OWASP separó A10 en 2025 porque estos errores quedaban escondidos dentro de «mala calidad de código»: reúne 24 tipos de debilidad, entre ellos CWE-636 (no fallar de forma segura) y CWE-209 (mensajes de error con información sensible).',
+      why: 'OWASP separó A10 en 2025 porque estos errores quedaban escondidos dentro de «mala calidad de código». Reúne debilidades como CWE-636 (no fallar de forma segura) y CWE-209 (mensajes de error con información sensible).',
       whenNotToUse:
         'Fallar cerrado no aplica a todo. Si cae el servicio de recomendaciones o el exportador de métricas, lo sensato es la degradación elegante (Graceful degradation) y seguir vendiendo. Fail closed es para las decisiones de seguridad; ahí, en vez de abrir, se agrega redundancia para que «cerrado» no signifique «caído».',
       commonMistake:
@@ -514,6 +499,56 @@ const lesson: Lesson = {
         { edgeId: 'e1', durationMs: 760, dwellMs: 160 },
         { edgeId: 'e2', durationMs: 760, dwellMs: 380, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'OWASP Top 10:2025',
+      publisher: 'OWASP Foundation',
+      year: 2025,
+      url: 'https://owasp.org/Top10/2025/',
+      confidence: 'alta',
+      note: 'Las categorías 2025: A03 cadena de suministro, A10 condiciones excepcionales y SSRF dentro de A01.',
+    },
+    {
+      title: 'How to use the OWASP Top 10 as a standard',
+      publisher: 'OWASP Foundation',
+      year: 2021,
+      url: 'https://top10.owasp.org/2021/A00_2021_How_to_use_the_OWASP_Top_10_as_a_standard/',
+      confidence: 'alta',
+      note: 'El Top 10 es de concienciación; para requisitos verificables, ASVS.',
+    },
+    {
+      title: '2026 Minimum Elements for a Software Bill of Materials (SBOM)',
+      publisher: 'CISA y agencias aliadas',
+      year: 2026,
+      url: 'https://www.cisa.gov/resources-tools/resources/2026-minimum-elements-software-bill-materials-sbom',
+      confidence: 'alta',
+      note: 'Los 17 campos mínimos del SBOM y los nuevos: hash, licencia, herramienta y firma del autor.',
+    },
+    {
+      title: 'SLSA specification v1.2: Build Track Basics',
+      publisher: 'OpenSSF (SLSA)',
+      year: 2025,
+      url: 'https://slsa.dev/spec/v1.2/build-track-basics',
+      confidence: 'alta',
+      note: 'Niveles de build L1 a L3 y proveniencia.',
+    },
+    {
+      title: 'FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard',
+      publisher: 'NIST',
+      year: 2024,
+      url: 'https://csrc.nist.gov/pubs/fips/203/final',
+      confidence: 'alta',
+      note: 'Estándar ML-KEM (agosto de 2024).',
+    },
+    {
+      title: 'NIST IR 8547: Transition to Post-Quantum Cryptography Standards',
+      publisher: 'NIST',
+      year: 2026,
+      url: 'https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf',
+      confidence: 'alta',
+      note: 'Plazos 2030 y 2035, «cosechar ahora, descifrar después» y agilidad criptográfica.',
     },
   ],
 }

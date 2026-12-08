@@ -4,21 +4,10 @@ import type { Lesson } from '../types'
  * Módulo 02 · Comunicación — reescritura v2 de `websockets-y-tiempo-real` (orden 30, después de `grpc-y-graphql`).
  * Se apoya en REST, Stateless y códigos de estado. NO usa como palabra los términos que introducen lecciones
  * posteriores (señales periódicas de vida, estado en línea del usuario, reanudación del chat → caso de chat del
- * módulo 09; reparto de mensajes entre servidores → módulo 06; esperas crecientes al reintentar → módulo 05):
+ * módulo 09; reparto de mensajes entre servidores → módulo 07; esperas crecientes al reintentar → módulo 05):
  * se explican en llano.
- * Fuentes verificadas (dic. 2026):
- * - RFC 6455, «The WebSocket Protocol» (dic. 2011): sección 1.1, la comunicación bidireccional «required an abuse of
- *   HTTP to poll the server»; handshake con Upgrade y respuesta 101 Switching Protocols; cabecera de trama de 2 bytes
- *   para cargas de hasta 125 bytes, + 4 bytes de máscara en tramas del cliente; 5.5.2 Ping «may serve either as a
- *   keepalive or as a means to verify that the remote endpoint is still responsive»; 5.5.3 Pong repite los datos del Ping.
- * - RFC 6202, «Known Issues and Best Practices for the Use of Long Polling and Streaming in Bidirectional HTTP»
- *   (abril 2011): cabeceras completas por mensaje, latencia máxima de tres tránsitos de red, recursos por cliente en
- *   espera, «generally 30 seconds is a safer value» para el tiempo límite (experimentos hasta 120 s).
- * - WHATWG HTML Living Standard, §9.2 Server-sent events: text/event-stream, reconexión automática, campo retry,
- *   cabecera Last-Event-ID al reconectar, línea de comentario «every 15 seconds or so» contra proxies que cortan.
- * - MDN, «Using server-sent events»: conexión de una sola vía; sin HTTP/2, límite de 6 conexiones por navegador y
- *   dominio; con HTTP/2 se negocian flujos simultáneos (100 por defecto).
- * - Simulador: la latencia por protocolo es un MODELO DIDÁCTICO (src/engine/simulator.ts), no un benchmark.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * Simulador: la latencia por protocolo es un MODELO DIDÁCTICO (src/engine/simulator.ts), no un benchmark.
  */
 const lesson: Lesson = {
   id: 'websockets-y-tiempo-real',
@@ -286,7 +275,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Una petición REST normal ocupa al servidor unos milisegundos y se olvida. Una conexión de SSE o WebSockets vive minutos u horas: mientras tanto ocupa memoria para sus búferes de entrada y salida y un descriptor de archivo del sistema operativo, aunque el usuario no diga nada.',
         'Cuenta con letras, porque la memoria por conexión depende de tu servidor y debes medirla: total = conexiones × memoria por conexión. Con 100,000 conexiones, cada KB por conexión suma 100,000 KB ≈ 100 MB; si cada una usa 20 KB, son unos 2 GB solo para tenerlas abiertas.',
-        'Y hay algo más importante: una conexión abierta es estado. El usuario queda atado al servidor que tiene su conexión, justo lo contrario de la API sin estado de la primera lección. Si el usuario B está conectado a otro servidor, el mensaje de A debe cruzar entre servidores; cómo hacerlo lo verás en el módulo 06 y en el caso del chat (módulo 09).',
+        'Y hay algo más importante: una conexión abierta es estado. El usuario queda atado al servidor que tiene su conexión, justo lo contrario de la API sin estado de la primera lección. Si el usuario B está conectado a otro servidor, el mensaje de A debe cruzar entre servidores; cómo hacerlo lo verás en el módulo 07 y en el caso del chat (módulo 09).',
       ],
       why: 'Por eso los servidores de tiempo real se separan del resto de la API: tienen otro perfil de consumo (muchas conexiones quietas en vez de muchas peticiones cortas) y se escalan y despliegan con cuidado. Reiniciar uno corta de golpe todas sus conexiones.',
       whenNotToUse:
@@ -432,6 +421,12 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 780, dwellMs: 380, burst: 'ok' },
       ],
     },
+  ],
+  references: [
+    { title: 'RFC 6455: The WebSocket Protocol', publisher: 'IETF', year: 2011, url: 'https://www.rfc-editor.org/rfc/rfc6455', confidence: 'alta', note: 'Handshake con 101 Switching Protocols, tramas de 2 bytes, Ping y Pong.' },
+    { title: 'RFC 6202: Known Issues and Best Practices for the Use of Long Polling and Streaming in Bidirectional HTTP', publisher: 'IETF', year: 2011, url: 'https://www.rfc-editor.org/rfc/rfc6202', confidence: 'alta', note: 'Costos del long polling y tiempo límite de ~30 s.' },
+    { title: 'HTML Living Standard, §9.2 Server-sent events', publisher: 'WHATWG', year: 2026, url: 'https://html.spec.whatwg.org/multipage/server-sent-events.html', confidence: 'alta', note: 'SSE: reconexión, campo retry, Last-Event-ID y comentario cada ~15 s.' },
+    { title: 'Using server-sent events', publisher: 'MDN Web Docs', year: 2026, url: 'https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events', confidence: 'alta', note: 'Límite de 6 conexiones por dominio sin HTTP/2; 100 flujos por defecto con HTTP/2.' },
   ],
 }
 

@@ -1,18 +1,12 @@
 import type { Lesson } from '../types'
 
 /**
- * Módulo 06 · Arquitectura — lección NUEVA: Outbox, CDC e idempotencia.
+ * Módulo 07 · Arquitectura — lección NUEVA: Outbox, CDC e idempotencia.
  * Se ubica justo después de `monolito-microservicios-colas` (orden 10) y antes de la de RAG (orden 20).
- * Fuentes verificadas (dic. 2026):
- * - Chris Richardson, microservices.io: «Transactional outbox», «Polling publisher», «Transaction log tailing».
- * - Documentación de Debezium, «Outbox Event Router» (columnas id/aggregatetype/aggregateid/type/payload; id para deduplicar; aggregateid como clave → orden por partición).
- * - Bernard Tison, «Avoiding dual writes in event-driven applications», Red Hat Developer (2021): insertar y borrar en la misma TX, Debezium lee el log.
- * - Gunnar Morling, «Can Debezium Lose Events?» (2023): semántica at-least-once, duplicados tras apagado brusco.
- * - Martin Kleppmann, «Using logs to build a solid data infrastructure (or: why dual writes are a bad idea)» (2015) y DDIA 1.ª ed. (2017), cap. 12 (argumento de punta a punta).
- * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), según el índice de O'Reilly: el argumento de punta a punta pasó
- *   al cap. 13 («The End-to-End Argument for Databases»); CDC está en el cap. 12 («Change Data Capture»); transacciones
- *   distribuidas entre sistemas distintos y «Exactly-Once Message Processing Revisited», en el cap. 8.
- * - Confluent, «Exactly-Once Semantics Are Possible: Here's How Kafka Does It» (2017): EOS solo dentro de Kafka; efectos externos no cubiertos.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * También consultadas: Red Hat Developer, «Avoiding dual writes in event-driven applications» (2021), y
+ * G. Morling, «Can Debezium Lose Events?» (2023). DDIA 2.ª ed., según el índice de O'Reilly: punta a punta en el
+ * cap. 13, CDC en el cap. 12 y «Exactly-Once Message Processing Revisited» en el cap. 8.
  */
 const lesson: Lesson = {
   id: 'outbox-cdc-idempotencia',
@@ -426,6 +420,48 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 620, dwellMs: 140 },
         { edgeId: 'e3', durationMs: 650, dwellMs: 300, burst: 'ok' },
       ],
+    },
+  ],
+  references: [
+    {
+      title: 'Pattern: Transactional outbox',
+      publisher: 'Chris Richardson, microservices.io',
+      year: 2026,
+      url: 'https://microservices.io/patterns/data/transactional-outbox.html',
+      confidence: 'media',
+      note: 'Patrón Outbox y relay por sondeo o por log.',
+    },
+    {
+      title: 'Outbox Event Router',
+      publisher: 'Debezium',
+      year: 2026,
+      url: 'https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html',
+      confidence: 'alta',
+      note: 'Columnas de la tabla outbox y clave de partición.',
+    },
+    {
+      title: 'Using logs to build a solid data infrastructure (or: why dual writes are a bad idea)',
+      publisher: 'Martin Kleppmann',
+      year: 2015,
+      url: 'https://martin.kleppmann.com/2015/05/27/logs-for-data-infrastructure.html',
+      confidence: 'media',
+      note: 'Por qué la doble escritura falla.',
+    },
+    {
+      title: 'Exactly-Once Semantics Are Possible: Here’s How Kafka Does It',
+      publisher: 'Confluent',
+      year: 2017,
+      url: 'https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/',
+      confidence: 'media',
+      note: 'Exactly-once solo dentro de Kafka.',
+    },
+    {
+      title: 'Designing Data-Intensive Applications, 2nd Edition',
+      publisher: "O'Reilly Media",
+      year: 2026,
+      url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/',
+      confidence: 'media',
+      note: 'CDC y argumento de punta a punta.',
     },
   ],
 }

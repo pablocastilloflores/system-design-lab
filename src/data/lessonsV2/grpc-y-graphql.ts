@@ -4,24 +4,8 @@ import type { Lesson } from '../types'
  * Módulo 02 · Comunicación — reescritura v2 de `grpc-y-graphql` (orden 20, después de `rest-y-http`).
  * Se apoya en REST, códigos de estado, Cache-Control y ETag. La puerta de entrada única (API Gateway) y el
  * versionado los enseña `api-gateway-versionado` (orden 35): aquí solo se anuncian. Tiempo real → lección siguiente.
- * Fuentes verificadas (dic. 2026):
- * - Facebook Engineering, «GraphQL: A data query language» (14 sept. 2015): nace en 2012 al reconstruir las apps
- *   móviles nativas y el News Feed; frustración por la distancia entre los datos que la app necesitaba y las consultas.
- * - Wikipedia «GraphQL»: publicación inicial 14 sept. 2015; GraphQL Foundation (Linux Foundation) desde 2018.
- * - graphql.org, «Announcing the September 2025 Edition of the GraphQL Specification» (8 sept. 2025): primera edición
- *   desde octubre de 2021.
- * - Apollo GraphQL Docs, «Handling the N+1 Problem»: topReviews(first: 10) resuelve Review.product diez veces;
- *   solución con DataLoader (una petición agrupada); Apollo recomienda usarlo en todos los resolvers.
- * - grpc.io, «About gRPC»: Google usaba Stubby para conectar sus microservicios; en 2015 decidió hacer su sucesor
- *   de código abierto. Google Developers Blog, «Introducing gRPC, a new open source HTTP/2 RPC Framework»
- *   (26 feb. 2015): streaming bidireccional, compresión de cabeceras, multiplexación en una conexión, control de flujo.
- * - grpc.io, «Core concepts, architecture and lifecycle»: Protobuf como IDL por defecto; RPC unaria, streaming del
- *   servidor, del cliente y bidireccional; deadlines; metadata.
- * - grpc.io blog, «The state of gRPC in the browser» (2019, actualizado 2021): imposible implementar gRPC sobre HTTP/2
- *   en el navegador; gRPC-Web requiere proxy (filtro de Envoy desde v1.4.0); solo unaria y streaming del servidor.
- * - Kleppmann y Riccomini, DDIA 2.ª ed. (O'Reilly, 2026), según el índice de O'Reilly: cap. 5 (Protocol Buffers,
- *   esquemas y evolución, «Dataflow Through Services: REST and RPC») y cap. 3 (sección «GraphQL»).
- * - Simulador: el costo de CPU por protocolo es un MODELO DIDÁCTICO (src/engine/simulator.ts), no un benchmark.
+ * Fuentes: ver `references` (visibles para el alumno).
+ * Simulador: el costo de CPU por protocolo es un MODELO DIDÁCTICO (src/engine/simulator.ts), no un benchmark.
  */
 const lesson: Lesson = {
   id: 'grpc-y-graphql',
@@ -452,6 +436,14 @@ const lesson: Lesson = {
         { edgeId: 'e2', durationMs: 760, dwellMs: 380, burst: 'ok' },
       ],
     },
+  ],
+  references: [
+    { title: 'GraphQL: A data query language', publisher: 'Facebook Engineering (L. Byron)', year: 2015, url: 'https://engineering.fb.com/2015/09/14/core-infra/graphql-a-data-query-language/', confidence: 'media', note: 'Origen de GraphQL en 2012, al rehacer las apps móviles y el News Feed.' },
+    { title: 'Announcing the September 2025 Edition of the GraphQL Specification', publisher: 'GraphQL Foundation', year: 2025, url: 'https://graphql.org/blog/2025-09-08-september-edition/', confidence: 'alta', note: 'Edición vigente de la especificación, la primera desde octubre de 2021.' },
+    { title: 'Handling the N+1 Problem', publisher: 'Apollo GraphQL Docs', year: 2026, url: 'https://www.apollographql.com/docs/graphos/schema-design/guides/handling-n-plus-one', confidence: 'media', note: 'Ejemplo topReviews(first: 10) y DataLoader como solución al N+1.' },
+    { title: 'About gRPC', publisher: 'gRPC Authors (grpc.io)', year: 2026, url: 'https://grpc.io/about/', confidence: 'alta', note: 'Stubby en Google y su sucesor de código abierto en 2015.' },
+    { title: 'Core concepts, architecture and lifecycle', publisher: 'gRPC Authors (grpc.io)', year: 2026, url: 'https://grpc.io/docs/what-is-grpc/core-concepts/', confidence: 'alta', note: 'Protobuf, RPC unaria y de streaming, deadlines y metadata.' },
+    { title: 'The state of gRPC in the browser', publisher: 'gRPC blog (J. Brandhorst)', year: 2019, url: 'https://grpc.io/blog/state-of-grpc-web/', confidence: 'media', note: 'gRPC-Web necesita un proxy y solo admite RPC unaria y streaming del servidor.' },
   ],
 }
 

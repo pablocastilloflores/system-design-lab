@@ -2,16 +2,7 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 05 · Fiabilidad — reescritura v2 de «Rate Limiting, Reintentos y Circuit Breakers».
- * Fuentes verificadas (dic. 2026):
- * - RFC 6585 (2012), sección 4: código HTTP 429 Too Many Requests.
- * - RFC 9110 (2022), HTTP Semantics: cabecera Retry-After (segundos o fecha; con 429, 503 y redirecciones).
- * - Google, «Site Reliability Engineering» (2016), cap. 22 «Addressing Cascading Failures»: limitar reintentos
- *   por petición, presupuesto de 60 reintentos/min por proceso, backoff exponencial aleatorio, no reintentar errores
- *   permanentes, amplificación 4 × 4 × 4 = 64 intentos con 3 capas, load shedding con 503.
- * - Marc Brooker, «Timeouts, retries, and backoff with jitter», Amazon Builders' Library (2019): reintentos «egoístas»,
- *   no reintentar errores del cliente, idempotencia antes de reintentar, jitter.
- * - David Yanacek, «Using load shedding to avoid overload», Amazon Builders' Library (2019): goodput, trabajo desperdiciado.
- * - Martin Fowler, «CircuitBreaker» (bliki, 2014), que acredita a Michael Nygard, «Release It!» (2007); estado half-open.
+ * Fuentes: ver `references` (visibles para el alumno).
  */
 const lesson: Lesson = {
   id: 'rate-limiting-retries',
@@ -370,6 +361,56 @@ const lesson: Lesson = {
       ],
       edges: [{ id: 'e1', from: 'lb', to: 'api', type: 'response', label: 'Tráfico limpio' }],
       sequence: [{ edgeId: 'e1', durationMs: 850, dwellMs: 380, burst: 'ok' }],
+    },
+  ],
+  references: [
+    {
+      title: 'RFC 6585: Additional HTTP Status Codes',
+      publisher: 'IETF',
+      year: 2012,
+      url: 'https://www.rfc-editor.org/rfc/rfc6585',
+      confidence: 'alta',
+      note: 'Define el código 429 Too Many Requests (sección 4).',
+    },
+    {
+      title: 'RFC 9110: HTTP Semantics',
+      publisher: 'IETF',
+      year: 2022,
+      url: 'https://www.rfc-editor.org/rfc/rfc9110',
+      confidence: 'alta',
+      note: 'Cabecera Retry-After.',
+    },
+    {
+      title: 'Site Reliability Engineering, cap. 22: Addressing Cascading Failures',
+      publisher: 'Google (O\'Reilly)',
+      year: 2016,
+      url: 'https://sre.google/sre-book/addressing-cascading-failures/',
+      confidence: 'alta',
+      note: 'Amplificación 4 × 4 × 4 = 64, presupuesto de reintentos y soltar carga con 503.',
+    },
+    {
+      title: 'Timeouts, retries, and backoff with jitter',
+      publisher: 'Amazon Builders\' Library (M. Brooker)',
+      year: 2019,
+      url: 'https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter',
+      confidence: 'media',
+      note: 'Reintentos «egoístas», jitter e idempotencia antes de reintentar.',
+    },
+    {
+      title: 'Using load shedding to avoid overload',
+      publisher: 'Amazon Builders\' Library (D. Yanacek)',
+      year: 2019,
+      url: 'https://builder.aws.com/content/3Eun1EEyX6p2e3VYNyRLSJzLuMV/using-load-shedding-to-avoid-overload',
+      confidence: 'media',
+      note: 'Goodput y trabajo desperdiciado bajo sobrecarga.',
+    },
+    {
+      title: 'CircuitBreaker',
+      publisher: 'Martin Fowler (bliki)',
+      year: 2014,
+      url: 'https://martinfowler.com/bliki/CircuitBreaker.html',
+      confidence: 'media',
+      note: 'Estados del Circuit Breaker; atribuye el patrón a Nygard, Release It! (2007).',
     },
   ],
 }
