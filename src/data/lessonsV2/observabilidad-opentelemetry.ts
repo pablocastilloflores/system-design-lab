@@ -32,7 +32,7 @@ const lesson: Lesson = {
     'Error Budget',
     'Burn rate',
   ],
-  relatedChallengeIds: ['reto-load-shedding', 'reto-hot-shard'],
+  relatedChallengeIds: ['reto-load-shedding', 'reto-hot-shard', 'audit-alerta-burn-rate'],
   youWillLearn: [
     'Qué aporta cada señal (métricas, logs y trazas) y cómo el trace_id las une',
     'Qué es OpenTelemetry (estándar neutral, no una base de datos) y para qué sirve su Collector',

@@ -4,6 +4,11 @@ import auditsSeguridad from './auditsTemas/seguridad'
 import auditsKubernetes from './auditsTemas/kubernetes'
 import auditsIacGitops from './auditsTemas/iac-gitops'
 import auditsAgentesIa from './auditsTemas/agentes-ia'
+import auditsStreaming from './auditsTemas/streaming'
+import auditsMultiRegion from './auditsTemas/multi-region'
+import auditsObservabilidad from './auditsTemas/observabilidad'
+import auditsEstructuras from './auditsTemas/estructuras-probabilisticas'
+import auditsEstimacion from './auditsTemas/estimacion'
 
 export type PracticeLever =
   | 'qps'
@@ -1332,4 +1337,9 @@ export const AI_AUDIT_CASES: AiAuditCase[] = [
   ...auditsKubernetes,
   ...auditsIacGitops,
   ...auditsAgentesIa,
+  ...auditsStreaming,
+  ...auditsMultiRegion,
+  ...auditsObservabilidad,
+  ...auditsEstructuras,
+  ...auditsEstimacion,
 ]
