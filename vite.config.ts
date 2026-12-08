@@ -32,6 +32,7 @@ const RELIABILITY_SECURITY_LESSONS = new Set([
   'chaos-engineering-resiliencia',
   'autenticacion-autorizacion',
   'seguridad-2025-cadena-suministro-amenazas',
+  'privacidad-cumplimiento',
 ])
 
 export default defineConfig({

@@ -12,11 +12,33 @@ const ext: GlossaryExtension = {
       simple:
         'Ola de peticiones repetidas que lanzan muchos clientes a la vez cuando un servidor falla; la carga extra impide que se recupere y puede tumbarlo del todo.',
     },
+    'Vecino ruidoso': {
+      term: 'Vecino ruidoso (noisy neighbor)',
+      simple:
+        'Cliente que comparte infraestructura con otros y consume tantos recursos comunes (conexiones, hilos, CPU o cuota) que degrada el servicio de todos los demás.',
+    },
+    Bulkhead: {
+      term: 'Bulkhead (mamparo)',
+      simple:
+        'Patrón que separa los recursos en compartimentos independientes, como pools de hilos o de conexiones por tipo de trabajo o por cliente, para que si uno se agota el resto siga funcionando. Toma el nombre de los compartimentos estancos de un barco (Nygard, Release It!).',
+    },
+    'Shuffle sharding': {
+      term: 'Shuffle sharding',
+      simple:
+        'Asignar a cada cliente una combinación pequeña y distinta de servidores, de modo que casi ningún par de clientes comparta exactamente el mismo grupo: si uno provoca una falla, el daño queda en su combinación. Técnica descrita por AWS (2019).',
+    },
   },
   aliases: {
     'tormenta de reintentos': 'Tormenta de reintentos',
     'tormentas de reintentos': 'Tormenta de reintentos',
     'retry storm': 'Tormenta de reintentos',
+    'vecino ruidoso': 'Vecino ruidoso',
+    'vecinos ruidosos': 'Vecino ruidoso',
+    'noisy neighbor': 'Vecino ruidoso',
+    bulkhead: 'Bulkhead',
+    bulkheads: 'Bulkhead',
+    Bulkheads: 'Bulkhead',
+    'shuffle sharding': 'Shuffle sharding',
   },
 }
 

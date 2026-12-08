@@ -5,6 +5,9 @@ import type { Lesson } from '../types'
  * Fuentes: ver `references` (visibles para el alumno).
  * Citadas en prosa sin entrada propia: SRE Book cap. 6 «Monitoring Distributed Systems» (2016), B. Gregg «The USE
  * Method» (2012) y Prometheus «Metric and label naming». Ventana del SLO: 30 días en toda la lección (igual que el Workbook).
+ * Paso de incidentes: SRE Book cap. 14 (en references), cap. 15 «Postmortem Culture» y apéndice D (2016), y la guía
+ * de respuesta a incidentes de PagerDuty (docs.pagerduty.com, roles y niveles de severidad). La palabra «postmortem»
+ * sola ya aparece antes (multi-region-recuperacion-desastres): por eso el término es «Postmortem sin culpa».
  */
 const lesson: Lesson = {
   id: 'observabilidad-opentelemetry',
@@ -14,8 +17,8 @@ const lesson: Lesson = {
   template: 'v2',
   title: 'Observabilidad: OpenTelemetry, RED/USE y Error Budgets',
   summary:
-    'Cuando alguien dice «está lento», necesitas saber dónde y por qué: métricas, logs y trazas unidos por trace_id, instrumentados con OpenTelemetry, medidos con RED y USE, y convertidos en SLOs y alertas por síntomas sin disparar la factura.',
-  durationMin: 13,
+    'Cuando alguien dice «está lento», necesitas saber dónde y por qué: métricas, logs y trazas unidos por trace_id, instrumentados con OpenTelemetry, medidos con RED y USE, y convertidos en SLOs y alertas por síntomas sin disparar la factura. Y cuando la alerta suena: roles claros, mitigar primero y un postmortem sin culpa.',
+  durationMin: 15,
   difficulty: 'Intermedio',
   recommended4thSem: true,
   available: true,
@@ -31,6 +34,8 @@ const lesson: Lesson = {
     'SLO',
     'Error Budget',
     'Burn rate',
+    'Incident commander',
+    'Postmortem sin culpa',
   ],
   relatedChallengeIds: ['reto-load-shedding', 'reto-hot-shard', 'audit-alerta-burn-rate'],
   youWillLearn: [
@@ -39,6 +44,7 @@ const lesson: Lesson = {
     'Cuándo usar RED (servicios, visto desde el usuario) y cuándo USE (recursos)',
     'Cómo se relacionan SLI, SLO, SLA y Error Budget, y por qué alertar por síntomas y no por CPU',
     'Cómo la cardinalidad y la retención disparan el costo de la telemetría',
+    'Cómo se gestiona un incidente (roles, severidad, mitigar antes de diagnosticar) y qué lleva un postmortem sin culpa',
   ],
   defaultSim: {
     qps: 1350,
@@ -316,12 +322,57 @@ const lesson: Lesson = {
       ],
     },
     {
+      id: 'obs-incidentes',
+      shortTitle: 'Incidentes',
+      tag: 'TÉCNICA',
+      title: 'Gestión de incidentes y postmortem',
+      paragraphs: [
+        'La alerta por síntomas sonó: ahora alguien tiene que responder. El SRE Book de Google (cap. 14, 2016) describe el caos típico: todos tocan el sistema a la vez y nadie coordina. La salida es separar roles. El Incident commander coordina, decide y delega, sin ponerse a arreglar; operaciones son las únicas personas que modifican el sistema; comunicación mantiene informados a clientes e interesados.',
+        'Para decidir cuánta gente movilizar se usa una escala de severidad. En la guía de PagerDuty, SEV-1 y SEV-2 son incidentes mayores (muchos clientes afectados) y activan el proceso completo con incident commander; SEV-5 es un detalle cosmético que se resuelve con un ticket. Regla útil: si dudas entre dos niveles, elige el más alto y discútelo después, no durante el incidente.',
+        'Primero mitigar, después diagnosticar. Google lo resume así: detener la hemorragia, restaurar el servicio y preservar la evidencia para buscar la causa más tarde. Mitigar es revertir el último despliegue, mover el tráfico a otra región o soltar carga, aunque aún no sepas por qué falló. Mientras tanto, el incident commander mantiene un documento vivo con el estado del incidente.',
+        'Al cerrar se escribe un Postmortem sin culpa (blameless): línea de tiempo, impacto, causas contribuyentes y acciones concretas, cada una con dueño. Sin culpa no significa sin responsables: asume que cada persona actuó con buena intención según la información que tenía, y busca qué hizo posible el error (una alerta que faltó, un comando sin confirmación) en lugar de a quién castigar.',
+      ],
+      why: 'Si el postmortem busca culpables, la gente esconde errores y la organización deja de aprender. El SRE Book (cap. 15, 2016) pide escribirlo ante caídas visibles para los usuarios, pérdida de datos, intervención manual de la guardia o fallas del monitoreo, y centrarlo en las causas contribuyentes sin acusar a personas ni equipos. Su ejemplo (apéndice D) incluye la línea de tiempo y una tabla de acciones con dueño.',
+      whenNotToUse: 'No montes el proceso completo, con incident commander y canal de crisis, por un detalle cosmético o una alerta aislada que se resolvió sola: basta un ticket. Pero ante la duda, Google recomienda declarar el incidente temprano: cerrar uno que resultó menor cuesta menos que organizar la respuesta horas tarde.',
+      commonMistake: 'Que la persona más experta sea a la vez incident commander y quien arregla: se encierra en la terminal, nadie coordina ni informa y dos personas aplican cambios contradictorios. La guía de PagerDuty lo dice sin rodeos: el incident commander delega todas las reparaciones; no es quien resuelve.',
+      infoCard: {
+        title: 'Roles en un incidente',
+        rows: [
+          { label: 'Incident commander', value: 'Coordina, decide y delega' },
+          { label: 'Operaciones', value: 'Únicas que cambian el sistema' },
+          { label: 'Comunicación', value: 'Informa a clientes e interesados' },
+          { label: 'Después', value: 'Postmortem sin culpa + acciones con dueño', highlight: 'good' },
+        ],
+      },
+      hudPills: [
+        { label: 'Severidad', value: 'SEV-1 · incidente mayor', tone: 'coral' },
+        { label: 'Prioridad', value: 'Mitigar antes que diagnosticar', tone: 'olive' },
+      ],
+      changedNodeIds: ['ic'],
+      nodes: [
+        { id: 'alert', label: 'Alerta de burn rate', sublabel: 'SLO en riesgo', kind: 'otel', x: 130, y: 220, tone: 'coral', status: 'hot', badge: 'SEV-1' },
+        { id: 'ic', label: 'Incident commander', sublabel: 'Coordina y delega', kind: 'service', x: 390, y: 220, tone: 'olive', status: 'highlighted', badge: 'IC' },
+        { id: 'ops', label: 'Operaciones', sublabel: 'Revierte el despliegue', kind: 'api', x: 645, y: 130, tone: 'blue', status: 'normal' },
+        { id: 'comms', label: 'Comunicación', sublabel: 'Página de estado', kind: 'client', x: 645, y: 315, tone: 'amber', status: 'normal' },
+      ],
+      edges: [
+        { id: 'e1', from: 'alert', to: 'ic', type: 'event', label: 'Declara incidente' },
+        { id: 'e2', from: 'ic', to: 'ops', type: 'request', label: 'Mitigar' },
+        { id: 'e3', from: 'ic', to: 'comms', type: 'request', label: 'Informar', dashed: true },
+      ],
+      sequence: [
+        { edgeId: 'e1', durationMs: 650, dwellMs: 200, burst: 'fail' },
+        { edgeId: 'e2', durationMs: 650, dwellMs: 300, burst: 'ok' },
+        { edgeId: 'e3', durationMs: 650, dwellMs: 300, parallelWithPrev: true },
+      ],
+    },
+    {
       id: 'obs-8',
       shortTitle: 'Resumen',
       tag: 'RESUMEN',
       title: 'De «está lento» a una respuesta en minutos',
       paragraphs: [
-        'Con las tres señales correlacionadas, un estándar neutral para emitirlas y metas claras, «está lento» deja de ser un misterio y pasa a ser un tramo concreto, con su causa y su costo bajo control.',
+        'Con las tres señales correlacionadas, un estándar neutral para emitirlas y metas claras, «está lento» deja de ser un misterio y pasa a ser un tramo concreto, con su causa y su costo bajo control. Y cuando algo se rompe de verdad, roles claros y un postmortem sin culpa convierten la caída en aprendizaje.',
       ],
       recapTable: {
         headers: ['Pieza', 'Para qué sirve', 'Regla práctica', 'Fuente'],
@@ -332,6 +383,7 @@ const lesson: Lesson = {
           ['SLI / SLO / SLA', 'Medir lo que siente el usuario y fijar metas', 'SLO interno más exigente que el SLA', 'Google SRE Book, cap. 4 (2016)'],
           ['Error Budget + Burn rate', 'Decidir entre velocidad y estabilidad', 'Alertar por síntomas: 2 % del presupuesto en 1 h', 'SRE Book, cap. 3; SRE Workbook, cap. 5 (2018)'],
           ['Cardinalidad acotada', 'Factura y series bajo control', 'Nada de user_id en etiquetas de métricas', 'Prometheus, buenas prácticas'],
+          ['Incident commander + Postmortem sin culpa', 'Caos durante la caída y repetir el mismo error', 'Roles separados, mitigar primero, acciones con dueño', 'SRE Book, caps. 14 y 15 (2016); PagerDuty'],
         ],
       },
       hudPills: [{ label: 'Regla', value: 'Síntomas, no causas', tone: 'olive' }],
@@ -391,6 +443,14 @@ const lesson: Lesson = {
       url: 'https://grafana.com/blog/the-red-method-how-to-instrument-your-services/',
       confidence: 'media',
       note: 'Método RED y por qué USE no encaja con servicios.',
+    },
+    {
+      title: 'Site Reliability Engineering, cap. 14: Managing Incidents',
+      publisher: 'Google (O\'Reilly)',
+      year: 2016,
+      url: 'https://sre.google/sre-book/incident-response/',
+      confidence: 'alta',
+      note: 'Roles (mando, operaciones, comunicación, planificación), documento vivo y «detener la hemorragia» antes de buscar la causa.',
     },
   ],
 }
