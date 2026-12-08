@@ -32,6 +32,21 @@ const ext: GlossaryExtension = {
       simple:
         'Extensión de CAP (Abadi, 2012): si hay Partición, eliges entre disponibilidad (A) y consistencia (C); si no (Else), entre Latencia (L) y consistencia (C).',
     },
+    'Consistencia causal': {
+      term: 'Consistencia causal (causal consistency)',
+      simple:
+        'Modelo de consistencia en el que, si una operación pudo influir en otra (una pregunta y su respuesta), todos las ven en ese orden; las operaciones independientes pueden verse en órdenes distintos. Más débil que la linealizabilidad, pero sigue respondiendo durante una partición si el cliente no cambia de servidor.',
+    },
+    'Garantías de sesión': {
+      term: 'Garantías de sesión (session guarantees)',
+      simple:
+        'Promesas que valen para cada usuario o sesión, no para todo el sistema (Terry et al., 1994). Las más usadas: Read-Your-Writes (ves lo que tú escribiste) y lecturas monótonas (tus lecturas no van hacia atrás). Son baratas: basta recordar qué escribió o leyó cada usuario.',
+    },
+    'Lecturas monótonas': {
+      term: 'Lecturas monótonas (monotonic reads)',
+      simple:
+        'Garantía de sesión: si ya leíste un dato en cierta versión, tus lecturas siguientes nunca devuelven una versión más vieja. Se logra, por ejemplo, enviando siempre las lecturas de un usuario a la misma réplica.',
+    },
   },
   aliases: {
     'consistencia eventual': 'Consistencia eventual',
@@ -49,6 +64,15 @@ const ext: GlossaryExtension = {
     linealizabilidad: 'Linearizability',
     'consistent hashing': 'Consistent Hashing',
     'Log Sequence Number': 'LSN',
+    'consistencia causal': 'Consistencia causal',
+    'causal consistency': 'Consistencia causal',
+    'garantías de sesión': 'Garantías de sesión',
+    'garantía de sesión': 'Garantías de sesión',
+    'Garantía de sesión': 'Garantías de sesión',
+    'session guarantees': 'Garantías de sesión',
+    'lecturas monótonas': 'Lecturas monótonas',
+    'lectura monótona': 'Lecturas monótonas',
+    'monotonic reads': 'Lecturas monótonas',
   },
 }
 

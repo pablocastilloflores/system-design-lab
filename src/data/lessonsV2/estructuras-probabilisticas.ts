@@ -17,12 +17,12 @@ const lesson: Lesson = {
   title: 'Estructuras Probabilísticas: Bloom, HyperLogLog y Count-Min Sketch',
   summary:
     '¿Existe esta clave? ¿Cuántos visitantes distintos hubo? ¿Qué producto es el más pedido? Con millones de datos, la respuesta exacta cuesta gigabytes. Cómo el Filtro de Bloom, HyperLogLog y Count-Min Sketch responden con memoria fija a cambio de un error pequeño y acotado, dónde los usan Cassandra, RocksDB, Bigtable y Redis, y cuándo jamás debes usarlos.',
-  durationMin: 15,
+  durationMin: 14,
   difficulty: 'Intermedio',
   recommended4thSem: true,
   available: true,
   prerequisites: ['sql-vs-nosql-indices', 'cache-y-cdn'],
-  introducesTerms: ['Filtro de Bloom', 'Falso positivo', 'Árbol LSM', 'SSTable', 'HyperLogLog', 'Count-Min Sketch'],
+  introducesTerms: ['Filtro de Bloom', 'Falso positivo', 'HyperLogLog', 'Count-Min Sketch'],
   relatedChallengeIds: ['reto-indice-bloqueos', 'reto-hot-shard', 'audit-topk-count-min'],
   youWillLearn: [
     'Por qué «¿existe?», «¿cuántos distintos?» y «¿cuántas veces?» cuestan memoria proporcional a los datos si se responden exacto',
@@ -211,58 +211,12 @@ const lesson: Lesson = {
     },
     // ---------------------------------------------------------------------
     {
-      id: 'prob-3',
-      shortTitle: 'Árbol LSM',
-      tag: 'TÉCNICA',
-      title: 'Antes del filtro: árboles LSM y SSTables',
-      paragraphs: [
-        'Muchas bases NoSQL pensadas para escribir muchísimo (Cassandra, RocksDB, Bigtable de Google) usan un árbol LSM (log-structured merge tree): las escrituras se juntan en memoria y, cuando ese bloque se llena, se vuelca a disco de una vez como un archivo ordenado e inmutable, una SSTable. Nunca se reescribe un archivo viejo: solo se agregan nuevos.',
-        'De vez en cuando, un proceso de fondo fusiona varias SSTables en una más grande y descarta las versiones viejas de cada clave (compactación). Kleppmann y Riccomini explican este diseño en DDIA 2.ª ed. (2026), cap. 4. El precio aparece al leer: con muchas SSTables, una clave puede estar en cualquiera, y buscar una que no existe obligaría a abrirlas todas.',
-      ],
-      why: 'Un B-Tree modifica páginas en su sitio, repartidas por el disco. Un árbol LSM convierte muchas escrituras pequeñas en pocos volcados secuenciales grandes, que el disco hace mejor. Por eso aparece donde se escribe mucho más de lo que se lee: mensajes, eventos, métricas.',
-      hudPills: [
-        { label: 'Escribir', value: 'Volcados secuenciales', tone: 'olive' },
-        { label: 'Leer una clave', value: 'Puede revisar varias SSTables', tone: 'amber' },
-      ],
-      diagramNote: 'Las escrituras se acumulan en memoria y bajan a disco como SSTables inmutables; leer puede tocar varias',
-      changedNodeIds: ['mem', 'sst1', 'sst2'],
-      nodes: [
-        { id: 'api', label: 'Escrituras', sublabel: 'put(user:42)', kind: 'api', x: 115, y: 220, tone: 'blue', status: 'normal' },
-        {
-          id: 'mem',
-          label: 'Memoria',
-          sublabel: 'Bloque ordenado',
-          kind: 'cache',
-          x: 390,
-          y: 220,
-          tone: 'olive',
-          status: 'highlighted',
-          inspector: {
-            role: 'Junta las escrituras recientes, ordenadas por clave, hasta que el bloque se llena.',
-            analogy: 'Anotar en una libreta y pasar en limpio a un tomo nuevo cuando se llena, sin tocar los tomos viejos.',
-          },
-        },
-        { id: 'sst1', label: 'SSTable 1', sublabel: 'Inmutable', kind: 'storage', x: 645, y: 120, tone: 'lavender', status: 'normal' },
-        { id: 'sst2', label: 'SSTable 2', sublabel: 'Recién volcada', kind: 'storage', x: 645, y: 320, tone: 'lavender', status: 'highlighted', badge: 'NUEVA' },
-      ],
-      edges: [
-        { id: 'e1', from: 'api', to: 'mem', type: 'request', label: 'Escribe en RAM' },
-        { id: 'e2', from: 'mem', to: 'sst2', type: 'event', label: 'Vuelca al llenarse' },
-        { id: 'e3', from: 'sst1', to: 'sst2', type: 'event', label: 'Compactación', dashed: true },
-      ],
-      sequence: [
-        { edgeId: 'e1', durationMs: 600, dwellMs: 140 },
-        { edgeId: 'e2', durationMs: 650, dwellMs: 200, burst: 'ok' },
-        { edgeId: 'e3', durationMs: 650, dwellMs: 300 },
-      ],
-    },
-    // ---------------------------------------------------------------------
-    {
       id: 'prob-4',
       shortTitle: 'Bloom en LSM',
       tag: 'TÉCNICA',
       title: 'Un filtro por SSTable: Cassandra, RocksDB y Bigtable',
       paragraphs: [
+        'Repaso de la lección «SQL vs. NoSQL, Índices y Transacciones»: Cassandra, RocksDB y Bigtable guardan sus datos en un árbol LSM, que vuelca las escrituras a disco como SSTables ordenadas e inmutables y las compacta de fondo. Su punto débil es la lectura: una clave puede estar en cualquiera de varias SSTables, y buscar una que no existe obligaría a abrirlas todas.',
         'Por eso cada SSTable lleva su propio filtro de Bloom en RAM: antes de abrir un archivo, la lectura le pregunta a su filtro y, si responde «no», ese archivo ni se lee. El paper de Bigtable (OSDI 2006) lo dice así: la mayoría de búsquedas de filas o columnas inexistentes no tocan el disco.',
         'La documentación de Cassandra lo describe con los mismos dos estados: «definitivamente no está» o «probablemente está». Su parámetro bloom_filter_fp_chance va típicamente de 0.01 a 0.1 (por defecto 0.01); más bajo significa menos lecturas inútiles pero más RAM: uno de 0.01 ocupa unas tres veces lo que uno de 0.1. RocksDB usa unos 10 bits por clave, cerca de 1 %.',
         '¿Y borrar? No puedes apagar un bit: quizá también lo encendió otra clave, y el filtro diría «no» sobre algo que sí existe, el único error que nunca debe cometer. Las SSTables lo esquivan porque son inmutables: al fusionar archivos se construye un filtro nuevo. Si necesitas borrar en línea, existen variantes como el filtro cuckoo (Fan y otros, CoNEXT 2014).',
@@ -518,7 +472,7 @@ const lesson: Lesson = {
         rows: [
           ['Filtro de Bloom', '¿Existe?', 'Falsos positivos (~1 % con ~9.6 bits por clave y k = 7); nunca dice «no» a algo que está; no admite borrar', 'Bloom, CACM (1970); wiki de RocksDB'],
           ['Filtro de Bloom por SSTable', '¿Abro este archivo?', 'Una lectura de más por falso positivo; 0.01 por defecto en Cassandra', 'Chang et al., Bigtable, OSDI (2006); docs de Cassandra 4.0'],
-          ['Árbol LSM con SSTables', 'Escrituras masivas', 'Una lectura puede tener que revisar varios archivos', 'Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 4'],
+          ['Árbol LSM con SSTables', 'Escrituras masivas', 'Una lectura puede tener que revisar varios archivos (repaso)', 'Lección «SQL vs. NoSQL, Índices y Transacciones»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 4'],
           ['HyperLogLog', '¿Cuántos distintos?', 'Error estándar ≈ 1.04/√m; Redis: 0.81 % con ≤ 12 KB', 'Flajolet et al., AofA (2007); documentación de Redis'],
           ['Count-Min Sketch', '¿Cuántas veces?', 'Solo de más: ≤ ε·N con probabilidad ≥ 1 − δ; malo para elementos raros', 'Cormode y Muthukrishnan, J. Algorithms (2005)'],
           ['Estructura exacta (UNIQUE, contador)', 'Dinero, permisos, unicidad', 'Cero error; memoria proporcional a los datos', 'Lección «SQL vs. NoSQL, Índices y Transacciones»'],

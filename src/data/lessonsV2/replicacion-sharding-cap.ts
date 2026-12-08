@@ -15,8 +15,8 @@ const lesson: Lesson = {
   template: 'v2',
   title: 'Replicación, Sharding y Teorema CAP',
   summary:
-    'Cuando una sola base de datos no alcanza: réplicas de lectura (y su retraso), cómo garantizar que cada usuario vea lo que acaba de guardar, cómo repartir filas entre máquinas sin crear shards calientes, por qué el consistent hashing mueve pocas claves y qué dicen de verdad CAP y PACELC.',
-  durationMin: 15,
+    'Cuando una sola base de datos no alcanza: réplicas de lectura (y su retraso), cómo garantizar que cada usuario vea lo que acaba de guardar, cómo repartir filas entre máquinas sin crear shards calientes, por qué el consistent hashing mueve pocas claves, qué dicen de verdad CAP y PACELC, y cómo elegir entre los modelos de consistencia (linealizable, causal, de sesión, eventual).',
+  durationMin: 18,
   difficulty: 'Avanzado',
   recommended4thSem: false,
   available: true,
@@ -34,6 +34,9 @@ const lesson: Lesson = {
     'Linearizability',
     'PACELC',
     'LSN',
+    'Consistencia causal',
+    'Garantías de sesión',
+    'Lecturas monótonas',
   ],
   relatedChallengeIds: ['reto-replication-lag', 'reto-hot-shard'],
   youWillLearn: [
@@ -42,6 +45,7 @@ const lesson: Lesson = {
     'Cómo elegir una clave de partición y reconocer un shard caliente',
     'Por qué hash % N mueve el 80 % de las claves al pasar de 4 a 5 shards y el consistent hashing solo ~20 %',
     'Qué afirma de verdad el teorema CAP y qué agrega PACELC para el funcionamiento normal',
+    'Cómo ordenar los modelos de consistencia (linealizable, causal, de sesión, eventual), qué cuesta cada uno y cuándo usarlo',
   ],
   defaultSim: {
     scenarioKind: 'lag',
@@ -403,11 +407,104 @@ const lesson: Lesson = {
     // ---------------------------------------------------------------------
     {
       id: 'rep-7',
+      shortTitle: 'Modelos de consistencia',
+      tag: 'CLAVE',
+      title: 'Modelos de consistencia: de «una sola copia» a «tarde o temprano»',
+      paragraphs: [
+        'Un modelo de consistencia es el contrato entre la base de datos y tu código: qué valores puede devolver una lectura cuando hay varias copias. Ya viste los dos extremos (linealizabilidad y consistencia eventual) y una garantía intermedia (Read-Your-Writes). Ordenados de más fuerte a más débil, cada escalón promete menos, pero cuesta menos latencia y aguanta mejor una red cortada.',
+        'Linealizable: el sistema se comporta como una sola copia y respeta el orden real: si una escritura terminó antes de que empezara tu lectura, la ves. Costo: cada operación se coordina con el líder o con la mayoría de las copias, y durante una partición algunos nodos no pueden responder. Ejemplo: vender el último asiento de un vuelo o reservar un nombre de usuario único.',
+        'Consistencia causal: si una operación pudo influir en otra (la respuesta depende de la pregunta), todos las ven en ese orden; las operaciones independientes pueden verse en órdenes distintos. Costo: cada escritura arrastra datos sobre sus dependencias, y en una partición el cliente solo avanza si sigue hablando con el mismo servidor. Ejemplo: en un foro, nadie ve una respuesta antes que la pregunta.',
+        'Garantías de sesión: promesas por usuario, no para todo el sistema. Una es Read-Your-Writes, que ya aplicaste; otra son las lecturas monótonas: al recargar, nunca ves datos más viejos que los que ya viste. Costo bajo: recordar el LSN de cada usuario o mandar siempre sus lecturas a la misma réplica. Ejemplo: tu perfil y tu feed no «retroceden» aunque dos recargas caigan en réplicas con distinto atraso.',
+        'Consistencia eventual: solo promete que, si dejan de llegar escrituras, las copias terminan coincidiendo; mientras tanto, una lectura puede devolver un valor viejo, incluso más viejo que el de la lectura anterior. Es la más barata: cualquier réplica responde sin esperar a nadie, también durante una partición. Ejemplo: el contador de likes o de vistas de un video.',
+      ],
+      why: 'Jepsen («Consistency Models», jepsen.io) ordena decenas de modelos en un mapa y muestra el precio de cada uno: un modelo linealizable no puede responder en todos los nodos durante una partición; uno causal o Read-Your-Writes, solo si el cliente no cambia de servidor; las lecturas monótonas, siempre. Kleppmann y Riccomini (DDIA 2.ª ed., 2026, caps. 6 y 10) recorren la misma escalera; las garantías de sesión vienen de Terry et al. (1994).',
+      commonMistake:
+        'Pedir «consistencia fuerte» para todo, por las dudas. Cada lectura linealizable paga un viaje al líder o a la mayoría de las copias; si el contador de likes la usa, pagas latencia sin que ningún usuario note la diferencia. Elige operación por operación: el pago, linealizable; el feed, garantías de sesión; los likes, eventual.',
+      recapTable: {
+        headers: ['Modelo (de fuerte a débil)', 'Promete', 'Cuesta', 'Ejemplo'],
+        rows: [
+          ['Linealizable', 'Una sola copia, orden real', 'Coordinar cada operación; sin respuesta en parte de una partición', 'Último asiento, usuario único'],
+          ['Causal', 'Causa antes que efecto, para todos', 'Metadatos de dependencias; cliente fijo a un servidor', 'Pregunta antes que respuesta'],
+          ['De sesión (Read-Your-Writes, lecturas monótonas)', 'Tu sesión no ve el pasado', 'Recordar el LSN o fijar réplica por usuario', 'Tu perfil, tu feed'],
+          ['Eventual', 'Las copias coinciden algún día', 'Lecturas viejas o que retroceden', 'Likes, vistas'],
+        ],
+      },
+      hudPills: [
+        { label: 'Más fuerte', value: 'Linealizable (más latencia)', tone: 'amber' },
+        { label: 'Más barato', value: 'Eventual (puede ir atrás)', tone: 'olive' },
+      ],
+      diagramNote: 'Una misma app usa cuatro modelos: el asiento espera al líder; el like lo responde cualquier réplica',
+      changedNodeIds: ['lin', 'causal', 'session', 'eventual'],
+      nodes: [
+        { id: 'app', label: 'App', sublabel: 'Elige por operación', kind: 'api', x: 130, y: 220, tone: 'blue', status: 'normal' },
+        {
+          id: 'lin',
+          label: 'Linealizable',
+          sublabel: 'Último asiento',
+          kind: 'db',
+          x: 430,
+          y: 100,
+          tone: 'amber',
+          status: 'highlighted',
+          badge: 'MÁS FUERTE',
+          inspector: {
+            role: 'Se comporta como una sola copia: toda lectura ve la última escritura terminada, a costa de coordinar con el líder.',
+            analogy: 'Una sola libreta de reservas que todos consultan antes de vender.',
+          },
+        },
+        { id: 'causal', label: 'Causal', sublabel: 'Pregunta → respuesta', kind: 'db', x: 650, y: 170, tone: 'blue', status: 'normal' },
+        {
+          id: 'session',
+          label: 'De sesión',
+          sublabel: 'Tu perfil no retrocede',
+          kind: 'db',
+          x: 650,
+          y: 290,
+          tone: 'lavender',
+          status: 'normal',
+          inspector: {
+            role: 'Solo protege lo que ve cada usuario: sus propias escrituras y que sus lecturas no vayan hacia atrás.',
+            samplePayload: 'GET /perfil (min_lsn = 0/3A2, réplica fija = #2)',
+          },
+        },
+        {
+          id: 'eventual',
+          label: 'Eventual',
+          sublabel: 'Contador de likes',
+          kind: 'db',
+          x: 430,
+          y: 340,
+          tone: 'olive',
+          status: 'normal',
+          badge: 'MÁS BARATO',
+          inspector: {
+            role: 'Cualquier réplica responde al instante; el número puede ir unos segundos atrás.',
+            analogy: 'El marcador de un estadio que se actualiza con un poco de retraso.',
+          },
+        },
+      ],
+      edges: [
+        { id: 'e1', from: 'app', to: 'lin', type: 'request', label: 'Reserva: espera al líder' },
+        { id: 'e2', from: 'app', to: 'causal', type: 'request', label: 'Respuesta tras pregunta' },
+        { id: 'e3', from: 'app', to: 'session', type: 'request', label: 'Mi perfil' },
+        { id: 'e4', from: 'app', to: 'eventual', type: 'request', label: 'Like' },
+      ],
+      sequence: [
+        { edgeId: 'e1', durationMs: 900, dwellMs: 260, burst: 'ok' },
+        { edgeId: 'e2', durationMs: 750, dwellMs: 200, burst: 'ok' },
+        { edgeId: 'e3', durationMs: 650, dwellMs: 180, burst: 'ok' },
+        { edgeId: 'e4', durationMs: 500, dwellMs: 320, burst: 'ok' },
+      ],
+    },
+    // ---------------------------------------------------------------------
+    {
+      id: 'rep-8',
       shortTitle: 'Resumen',
       tag: 'RESUMEN',
       title: 'Resumen: copiar para leer, repartir para crecer, elegir qué garantizar',
       paragraphs: [
         'Las réplicas multiplican lecturas pero introducen Replication Lag: protege al autor con Read-Your-Writes. El sharding reparte datos y escrituras, y todo depende de la clave de partición. El consistent hashing con nodos virtuales mueve pocas claves al crecer, pero no divide una clave viral. CAP habla de particiones; PACELC, del precio diario en latencia.',
+        'Y elige el modelo de consistencia operación por operación: linealizable cuando mentir cuesta dinero, garantías de sesión para que cada usuario vea un mundo coherente, eventual cuando un dato unos segundos atrasado no le importa a nadie.',
       ],
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Límite o costo', 'Fuente'],
@@ -418,6 +515,7 @@ const lesson: Lesson = {
           ['Consistent hashing + nodos virtuales', 'Mueve ~1/N de las claves al crecer', 'No divide una clave viral', 'Karger et al., STOC (1997); Dynamo, SOSP (2007)'],
           ['CAP', 'Elegir C o A durante una partición', '«2 de 3» es engañoso', 'Gilbert y Lynch (2002); Brewer, IEEE Computer (2012)'],
           ['PACELC', 'Nombra el costo sin partición: latencia vs. consistencia', 'Es un marco para razonar, no una garantía', 'Abadi, IEEE Computer (2012)'],
+          ['Modelos de consistencia', 'Elegir cuánto promete cada lectura: linealizable, causal, de sesión o eventual', 'Más fuerte = más latencia y menos disponibilidad en una partición', 'Jepsen, «Consistency Models»; Terry et al., PDIS (1994); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), caps. 6 y 10'],
         ],
       },
       hudPills: [{ label: 'Orden', value: 'Índice → caché → réplicas → shards', tone: 'olive' }],
@@ -443,6 +541,7 @@ const lesson: Lesson = {
     { title: 'Dynamo: Amazon\'s Highly Available Key-value Store', publisher: 'ACM SOSP (G. DeCandia et al.)', year: 2007, url: 'https://doi.org/10.1145/1294261.1294281', confidence: 'alta', note: 'Consistent hashing con nodos virtuales en producción.' },
     { title: 'Brewer\'s Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services', publisher: 'ACM SIGACT News (S. Gilbert y N. Lynch)', year: 2002, url: 'https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf', confidence: 'alta', note: 'Demostración formal del teorema CAP.' },
     { title: 'Consistency Tradeoffs in Modern Distributed Database System Design', publisher: 'IEEE Computer (D. Abadi)', year: 2012, url: 'https://cs.umd.edu/~abadi/papers/abadi-pacelc.pdf', confidence: 'alta', note: 'PACELC: sin partición también eliges entre latencia y consistencia.' },
+    { title: 'Consistency Models', publisher: 'Jepsen (K. Kingsbury)', year: 2026, url: 'https://jepsen.io/consistency/models', confidence: 'media', note: 'Mapa de modelos (linealizable, causal, Read-Your-Writes, lecturas monótonas) y su disponibilidad durante una partición.' },
   ],
 }
 

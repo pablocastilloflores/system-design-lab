@@ -47,6 +47,21 @@ const ext: GlossaryExtension = {
       simple:
         'Guardar cada columna por separado en vez de cada fila completa. Una consulta lee solo las columnas que usa y los datos se comprimen mejor; a cambio, leer o cambiar una fila entera cuesta más.',
     },
+    'Event Sourcing': {
+      term: 'Event sourcing (el log de eventos como fuente de verdad)',
+      simple:
+        'Guardar cada cambio como un evento inmutable en un log y obtener el estado actual reproduciendo esos eventos en orden. Da historia completa y auditoría; a cambio, borrar datos o cambiar el formato de los eventos se vuelve difícil.',
+    },
+    'Proyección': {
+      term: 'Proyección (vista de lectura)',
+      simple:
+        'Vista pensada para una consulta concreta (una tabla, un índice de búsqueda) que un consumidor construye leyendo el log de eventos. Si se daña o cambia de forma, se borra y se reconstruye releyendo el log.',
+    },
+    Snapshot: {
+      term: 'Snapshot (instantánea del estado)',
+      simple:
+        'Copia del estado calculado hasta cierto evento. Al reconstruir, se parte del último snapshot y se aplican solo los eventos posteriores, en vez de reproducir toda la historia.',
+    },
   },
   aliases: {
     'procesamiento de flujos': 'Procesamiento de flujos',
@@ -75,6 +90,14 @@ const ext: GlossaryExtension = {
     watermarks: 'Watermark',
     Watermarks: 'Watermark',
     'almacenamiento columnar': 'Almacenamiento columnar',
+    'event sourcing': 'Event Sourcing',
+    'Event sourcing': 'Event Sourcing',
+    'proyección': 'Proyección',
+    proyecciones: 'Proyección',
+    Proyecciones: 'Proyección',
+    snapshot: 'Snapshot',
+    snapshots: 'Snapshot',
+    Snapshots: 'Snapshot',
   },
 }
 

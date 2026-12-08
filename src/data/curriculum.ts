@@ -73,7 +73,7 @@ export const COURSE_MODULES: CourseModule[] = [
     number: '04',
     levelId: 2,
     title: 'Almacenamiento',
-    shortDesc: 'SQL, 4 NoSQL, B-Tree, concurrencia, sharding, consenso (Quórum, Raft), Object Storage, FTS y estructuras probabilísticas (Bloom, HyperLogLog).',
+    shortDesc: 'SQL, 4 NoSQL, B-Tree frente a LSM, concurrencia, sharding, modelos de consistencia, consenso (Quórum, Raft), relojes lógicos, NewSQL, Object Storage, FTS y estructuras probabilísticas (Bloom, HyperLogLog).',
     color: 'lavender',
     recommended4thSem: true,
   },

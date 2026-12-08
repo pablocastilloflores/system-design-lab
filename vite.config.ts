@@ -17,6 +17,7 @@ const FUNDAMENTALS_LESSONS = new Set([
   'replicacion-sharding-cap',
   'objetos-busqueda-media',
   'estructuras-probabilisticas',
+  'newsql-sql-distribuido',
 ])
 
 /**
