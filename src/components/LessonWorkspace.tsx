@@ -112,6 +112,19 @@ export function LessonWorkspace() {
   const visitedStepIndices = completedSteps[lesson.id] ?? [0]
   const progressRatio = visitedStepIndices.length / Math.max(1, lesson.steps.length)
   const isFinalStep = safeIndex === lesson.steps.length - 1
+  const isPilotModule = lesson.moduleId === '01-fundamentos'
+  const pilotVisualState: 'down' | 'hot' | 'normal' =
+    simResult.bottleneck === 'outage' || simResult.errorRatePct >= 20
+      ? 'down'
+      : simResult.health !== 'healthy' || simResult.apiCpuPct >= 75 || simResult.dbCpuPct >= 75
+        ? 'hot'
+        : 'normal'
+  const pilotSpriteSrc =
+    pilotVisualState === 'down'
+      ? '/assets/piloto/api-down.jpg'
+      : pilotVisualState === 'hot'
+        ? '/assets/piloto/api-hot.jpg'
+        : '/assets/piloto/api-normal.jpg'
 
   const handleLaunchMission = () => {
     if (!lesson.mission) return
@@ -472,6 +485,90 @@ export function LessonWorkspace() {
                 </tbody>
               </table>
             </div>
+          )}
+
+          {/* Piloto Estilo B: Maqueta 3D Viva en 3 estados (Normal / Saturado / Caído) */}
+          {isPilotModule && (showWhatIf || isFinalStep) && (
+            <div
+              className={`rounded-xl border p-3 space-y-2.5 transition-colors ${
+                pilotVisualState === 'down'
+                  ? 'border-[var(--coral-border)] bg-[var(--coral-soft)]'
+                  : pilotVisualState === 'hot'
+                    ? 'border-[var(--amber-border)] bg-[var(--amber-soft)]'
+                    : 'border-[var(--olive-border)] bg-[var(--olive-soft)]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono-tech text-[10px] uppercase tracking-wider font-bold text-[var(--text-primary)]">
+                  Maqueta 3D Viva · Estilo B
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-mono-tech font-bold ${
+                    pilotVisualState === 'down'
+                      ? 'bg-[var(--coral)] text-[#fcf9f2]'
+                      : pilotVisualState === 'hot'
+                        ? 'bg-[var(--amber)] text-[#fcf9f2]'
+                        : 'bg-[var(--olive)] text-[#fcf9f2]'
+                  }`}
+                >
+                  {pilotVisualState === 'down'
+                    ? 'CAÍDO · RESCATE'
+                    : pilotVisualState === 'hot'
+                      ? 'SATURADO'
+                      : 'ÓPTIMO'}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[#faf6ee] shadow-xs">
+                  <img
+                    src={pilotSpriteSrc}
+                    alt={`Servidor API en estado ${pilotVisualState}`}
+                    className="h-full w-full object-cover transition-all duration-300"
+                  />
+                </div>
+                <div className="space-y-1 text-xs min-w-0">
+                  <div className="font-semibold text-[var(--text-primary)]">
+                    {pilotVisualState === 'down'
+                      ? 'El nodo colapsó bajo el fallo'
+                      : pilotVisualState === 'hot'
+                        ? 'Sobrecalentamiento por carga alta'
+                        : 'Infraestructura estabilizada'}
+                  </div>
+                  <p className="text-[11px] text-[var(--text-secondary)] leading-snug">
+                    {pilotVisualState === 'down'
+                      ? 'Añade réplicas o quita la caída para devolver energía al rack.'
+                      : pilotVisualState === 'hot'
+                        ? 'Enciende la caché Redis o escala réplicas para enfriar el sistema.'
+                        : 'p95 fluido, 0% errores y carga equilibrada.'}
+                  </p>
+                  <div className="font-mono-tech text-[10.5px] text-[var(--text-muted)]">
+                    p95 {simResult.p95LatencyMs} ms · API {simResult.apiCpuPct}% · BD {simResult.dbCpuPct}%
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Piloto Estilo B: Diorama de portada del Módulo 01 (revelación progresiva en Paso 1) */}
+          {isPilotModule && safeIndex === 0 && !showWhatIf && (
+            <details
+              open
+              className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] overflow-hidden"
+            >
+              <summary className="cursor-pointer px-3 py-2 text-[11px] font-mono-tech uppercase tracking-wider text-[var(--olive)] flex items-center justify-between">
+                <span>Diorama 3D · Módulo 01 (Estilo B)</span>
+                <span className="text-[10px] text-[var(--text-muted)]">Maqueta</span>
+              </summary>
+              <div className="border-t border-[var(--border-subtle)] bg-[#faf6ee]">
+                <img
+                  src="/assets/piloto/mod-01-diorama.jpg"
+                  alt="Diorama 3D Maqueta del viaje de una petición"
+                  loading="lazy"
+                  className="w-full aspect-[16/9] object-cover"
+                />
+              </div>
+            </details>
           )}
 
           {/* Active-Recall Mini-Mission on Final Step */}

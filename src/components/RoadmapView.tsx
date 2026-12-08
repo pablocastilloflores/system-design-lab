@@ -129,6 +129,19 @@ export function RoadmapView() {
                         key={mod.id}
                         className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-stage)]/70 p-4 space-y-3"
                       >
+                        {mod.id === '01-fundamentos' && (
+                          <div className="relative overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[#faf6ee]">
+                            <img
+                              src="/assets/piloto/mod-01-diorama.jpg"
+                              alt="Diorama 3D Maqueta del Módulo 01: viaje de una petición"
+                              loading="lazy"
+                              className="w-full aspect-[16/7] object-cover object-center"
+                            />
+                            <span className="absolute bottom-2 right-2 rounded-full border border-[var(--olive-border)] bg-[var(--bg-surface)]/92 px-2 py-0.5 text-[10px] font-mono-tech font-semibold text-[var(--olive)] shadow-xs backdrop-blur-xs">
+                              Piloto Estilo B · Maqueta 3D
+                            </span>
+                          </div>
+                        )}
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <div className="font-mono-tech text-[11px] text-[var(--text-muted)]">
