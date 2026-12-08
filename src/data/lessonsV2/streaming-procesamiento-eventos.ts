@@ -9,6 +9,10 @@ import type { Lesson } from '../types'
  * También consultadas: anuncios de Kafka 4.0.0 (18/03/2025) y 4.2.0 (17/02/2026, share groups listos para producción),
  * javadoc de KafkaConsumer y KafkaShareConsumer, KIP-98, KIP-679, KIP-1274 (aceptado: KIP-848 por defecto en 5.0),
  * docs de Apache Druid y Apache Pinot, y DDIA 2.ª ed., cap. 12.
+ * Citas de «Design» y del javadoc de KafkaConsumer verificadas en la documentación de Kafka 4.4 (anuncio del 22/10/2026).
+ * Paso de event sourcing (str-es): Fowler, «Event Sourcing» (12/12/2005: Complete Rebuild, snapshots, gateways apagados al
+ * reproducir); DDIA 2.ª ed., cap. 3, sección «Event Sourcing and CQRS»; «Design» de Kafka 4.4, sección Log Compaction (lista
+ * event sourcing como caso de uso y conserva al menos el último valor por clave). RGPD: art. 17, derecho de supresión.
  * Supuestos didácticos: la app de delivery, los horarios del ejemplo, el tema con 4 particiones y los 1,500 eventos/s de la
  * mini-misión son ilustrativos. El simulador modela los «consumidores» con el control de réplicas.
  */
@@ -20,8 +24,8 @@ const lesson: Lesson = {
   template: 'v2',
   title: 'Streaming y procesamiento de eventos: del log a los paneles en tiempo real',
   summary:
-    'Por qué un log particionado y reproducible como Kafka no es una cola de trabajos: particiones, orden por clave, offsets, grupos de consumidores y rebalanceo. Cómo agregar un flujo infinito con tiempo de evento, ventanas y watermarks, qué garantiza de verdad el exactly-once de Kafka y por qué los paneles analíticos viven en una base OLAP columnar.',
-  durationMin: 18,
+    'Por qué un log particionado y reproducible como Kafka no es una cola de trabajos: particiones, orden por clave, offsets, grupos de consumidores y rebalanceo. Cómo agregar un flujo infinito con tiempo de evento, ventanas y watermarks, qué garantiza de verdad el exactly-once de Kafka, por qué los paneles analíticos viven en una base OLAP columnar y cuándo vale la pena usar el log como fuente de verdad (event sourcing).',
+  durationMin: 21,
   difficulty: 'Avanzado',
   recommended4thSem: false,
   available: true,
@@ -36,6 +40,9 @@ const lesson: Lesson = {
     'Watermark',
     'OLAP',
     'Almacenamiento columnar',
+    'Event Sourcing',
+    'Proyección',
+    'Snapshot',
   ],
   relatedChallengeIds: ['reto-dlq-cola', 'reto-hot-shard', 'audit-kafka-poll-lento'],
   youWillLearn: [
@@ -44,6 +51,7 @@ const lesson: Lesson = {
     'Por qué los agregados de negocio usan tiempo de evento, y cómo ventanas y watermarks manejan los eventos tardíos',
     'Qué garantiza el exactly-once de Kafka (productor idempotente, transacciones, read_committed) y qué no',
     'Por qué los paneles analíticos se consultan en un motor OLAP columnar y no en la BD transaccional',
+    'Qué es event sourcing, cómo se apoya en proyecciones y snapshots, y cuándo NO conviene usarlo',
   ],
   defaultSim: {
     scenarioKind: 'dlq',
@@ -454,24 +462,79 @@ const lesson: Lesson = {
     },
     // ---------------------------------------------------------------------
     {
+      id: 'str-es',
+      shortTitle: 'Event sourcing',
+      tag: 'TÉCNICA',
+      title: 'Event sourcing: el log como fuente de verdad',
+      paragraphs: [
+        'Hasta aquí, la BD de pedidos guarda el estado actual («pedido 42: entregado») y los eventos son avisos para otros. Event sourcing invierte el papel: la fuente de verdad es la secuencia de eventos (creado, pagado, asignado, entregado) y el estado actual se reconstruye reproduciéndolos en orden. Martin Fowler (2005) lo resume así: todo cambio del estado de la aplicación se guarda como un evento.',
+        'Ganas la historia completa: puedes responder «¿cómo estaba el pedido 42 a las 12:00?», auditar quién cambió qué y, si encuentras un bug, corregir el código y recalcular el estado desde los mismos eventos. Es la idea del reproceso por offsets que viste arriba, ahora aplicada a los datos principales del sistema.',
+        'Nadie arma una pantalla leyendo una lista de eventos. Por eso se construyen proyecciones: vistas de lectura (una tabla «pedidos por repartidor», un índice de búsqueda) que un consumidor arma leyendo el log. Es el modelo de lectura de CQRS que viste en la lección de Sagas, con un extra: si una vista se corrompe o cambia de forma, la borras y la reconstruyes leyendo desde el primer offset.',
+        'Reproducir miles de eventos en cada lectura sería lento. Un snapshot guarda el estado calculado hasta cierto evento: al reconstruir, partes del último snapshot y aplicas solo lo posterior. En Kafka, un tema compactado conserva al menos el último valor de cada clave: sirve para guardar snapshots o el estado actual, no la historia completa, que necesita un tema que no borre nada.',
+      ],
+      why: 'Fowler (2005) parte de una observación: si el estado se puede derivar por completo del log de eventos, puedes descartarlo y reconstruirlo cuando quieras, consultar cómo estaba en una fecha pasada y guardar copias del estado donde convenga. Kleppmann y Riccomini tratan event sourcing junto con CQRS en DDIA 2.ª ed. (2026), cap. 3, y la documentación de Kafka lo lista como un caso de uso de la compactación.',
+      whenNotToUse:
+        'En un CRUD simple (un catálogo, un panel de administración) es complejidad sin retorno: Fowler admite que a muchos equipos este estilo les resulta incómodo. También choca con el borrado: el RGPD europeo da derecho a pedir la supresión de datos personales (art. 17), y en un log inmutable no puedes borrar un evento sin romper la historia. Si aun así lo eliges, planéalo desde el inicio, por ejemplo guardando los datos personales fuera de los eventos.',
+      commonMistake:
+        'Tratar los eventos como filas que se migran. Un evento guardado no se edita: si mañana «pedido_pagado» cambia de forma, el log tendrá para siempre las dos versiones y todo código que reproduce la historia debe entender ambas, así que versiona cada tipo de evento desde el primer día. Otro clásico: reenviar correos o cobros al reproducir; Fowler recomienda apagar las llamadas a sistemas externos durante la reproducción.',
+      hudPills: [
+        { label: 'Fuente de verdad', value: 'Log de eventos', tone: 'lavender' },
+        { label: 'Lecturas', value: 'Proyecciones + snapshots', tone: 'olive' },
+      ],
+      diagramNote: 'El log manda: la proyección y el snapshot se derivan de él y se pueden reconstruir desde el primer evento',
+      changedNodeIds: ['events'],
+      nodes: [
+        { id: 'api', label: 'API Pedidos', sublabel: 'Valida comandos', kind: 'api', x: 115, y: 220, tone: 'blue', status: 'normal' },
+        {
+          id: 'events',
+          label: 'Log de eventos',
+          sublabel: 'Fuente de verdad',
+          kind: 'queue',
+          x: 390,
+          y: 220,
+          tone: 'lavender',
+          status: 'highlighted',
+          inspector: {
+            role: 'Guarda cada cambio como un evento inmutable; el estado de un pedido es el resultado de reproducir sus eventos en orden.',
+            analogy: 'El historial de movimientos de una cuenta bancaria: el saldo se calcula sumándolos, no se guarda aparte como verdad.',
+            samplePayload: 'pedido 42 · v1 creado · v2 pagado · v3 asignado · v4 entregado',
+          },
+        },
+        { id: 'proj', label: 'Proyección', sublabel: 'Vista «Mis pedidos»', kind: 'db', x: 645, y: 120, tone: 'olive', status: 'normal' },
+        { id: 'snap', label: 'Snapshot', sublabel: 'Estado hasta v3', kind: 'storage', x: 645, y: 320, tone: 'amber', status: 'normal' },
+      ],
+      edges: [
+        { id: 'e1', from: 'api', to: 'events', type: 'event', label: 'pedido_entregado' },
+        { id: 'e2', from: 'events', to: 'proj', type: 'event', label: 'Proyecta' },
+        { id: 'e3', from: 'events', to: 'snap', type: 'event', label: 'Cada N eventos', dashed: true },
+      ],
+      sequence: [
+        { edgeId: 'e1', durationMs: 650, dwellMs: 160, burst: 'ok' },
+        { edgeId: 'e2', durationMs: 650, dwellMs: 140 },
+        { edgeId: 'e3', durationMs: 650, dwellMs: 300, parallelWithPrev: true },
+      ],
+    },
+    // ---------------------------------------------------------------------
+    {
       id: 'str-8',
       shortTitle: 'Resumen',
       tag: 'RESUMEN',
       title: 'Resumen: un log que se relee, tiempo de evento y la consulta en su lugar',
       paragraphs: [
-        'Un log particionado guarda hechos en orden por clave y deja que cada grupo lea y relea por offsets. Agrega por tiempo de evento con ventanas, acepta que el watermark es una apuesta, recuerda que el exactly-once de Kafka termina donde empieza tu sumidero, y lleva los paneles a un motor OLAP. Y antes de todo eso, pregúntate si un cron o una cola bastan.',
+        'Un log particionado guarda hechos en orden por clave y deja que cada grupo lea y relea por offsets. Agrega por tiempo de evento con ventanas, acepta que el watermark es una apuesta, recuerda que el exactly-once de Kafka termina donde empieza tu sumidero, lleva los paneles a un motor OLAP y usa event sourcing solo donde la historia completa paga su costo. Y antes de todo eso, pregúntate si un cron o una cola bastan.',
       ],
       recapTable: {
         headers: ['Pieza', 'Qué garantiza', 'Qué NO garantiza', 'Fuente'],
         rows: [
-          ['Log particionado (Kafka)', 'Orden por clave dentro de la partición; releer por offset', 'Orden global entre particiones', 'Documentación de Apache Kafka 4.2, «Design»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 12'],
-          ['Grupo de consumidores', 'Cada partición a un solo miembro; paralelismo = particiones', 'Más velocidad con más consumidores que particiones', 'Javadoc de KafkaConsumer (Kafka 4.2)'],
+          ['Log particionado (Kafka)', 'Orden por clave dentro de la partición; releer por offset', 'Orden global entre particiones', 'Documentación de Apache Kafka 4.4, «Design»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 12'],
+          ['Grupo de consumidores', 'Cada partición a un solo miembro; paralelismo = particiones', 'Más velocidad con más consumidores que particiones', 'Javadoc de KafkaConsumer (Kafka 4.4)'],
           ['Rebalanceo con KIP-848', 'Asignación incremental calculada por el broker, sin barrera global', 'Activarse solo: el cliente usa group.protocol=consumer', 'Anuncio de Kafka 4.0 (2025); docs «Consumer Rebalance Protocol»'],
           ['Share groups (KIP-932)', 'Semántica de cola: varios consumidores por partición', 'Orden de los registros', 'Anuncio de Kafka 4.2 (2026); javadoc de KafkaShareConsumer'],
           ['Tiempo de evento + ventanas', 'Resultados correctos y reproducibles al reprocesar', 'Resultados inmediatos: hay que esperar al watermark', 'Documentación de Apache Flink («Timely Stream Processing», «Windows»); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 12'],
           ['Watermark', 'Cuándo emitir una ventana', 'Que no lleguen eventos tardíos', 'Akidau et al., «The Dataflow Model», VLDB 2015'],
           ['Exactly-once de Kafka', 'Una vez dentro de Kafka (idempotencia + TX + read_committed)', 'Efectos externos: el sumidero debe ser idempotente', 'Documentación de Kafka, «Design»; KIP-98; KIP-679'],
           ['OLAP columnar', 'Agregaciones rápidas sobre muchas filas y pocas columnas', 'Leer o cambiar filas sueltas barato', 'Documentación de ClickHouse, Apache Druid y Apache Pinot'],
+          ['Event sourcing', 'Historia completa; estado, proyecciones y snapshots reconstruibles desde el log', 'Borrar o editar eventos: RGPD y versiones se planean desde el inicio', 'Fowler, «Event Sourcing» (2005); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 3'],
         ],
       },
       hudPills: [{ label: 'Fórmula', value: 'Log + tiempo de evento + OLAP', tone: 'olive' }],
@@ -496,11 +559,11 @@ const lesson: Lesson = {
   references: [
     {
       title: 'Design',
-      publisher: 'Apache Software Foundation (Kafka 4.2)',
+      publisher: 'Apache Software Foundation (Kafka 4.4)',
       year: 2026,
-      url: 'https://kafka.apache.org/42/design/design/',
+      url: 'https://kafka.apache.org/44/design/design/',
       confidence: 'alta',
-      note: 'Offsets, productor idempotente, transacciones y read_committed.',
+      note: 'Offsets, productor idempotente, transacciones, read_committed y compactación.',
     },
     {
       title: 'Consumer Rebalance Protocol',
@@ -533,6 +596,22 @@ const lesson: Lesson = {
       url: 'https://clickhouse.com/docs/concepts/olap',
       confidence: 'alta',
       note: 'Bases OLAP para agregaciones amplias.',
+    },
+    {
+      title: 'Event Sourcing',
+      publisher: 'Martin Fowler',
+      year: 2005,
+      url: 'https://martinfowler.com/eaaDev/EventSourcing.html',
+      confidence: 'media',
+      note: 'Eventos como registro de todo cambio, reconstrucción del estado y snapshots.',
+    },
+    {
+      title: 'Designing Data-Intensive Applications, 2nd Edition',
+      publisher: "O'Reilly Media (M. Kleppmann y C. Riccomini)",
+      year: 2026,
+      url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/',
+      confidence: 'media',
+      note: 'Cap. 3, «Event Sourcing and CQRS»; cap. 12, procesamiento de flujos.',
     },
   ],
 }

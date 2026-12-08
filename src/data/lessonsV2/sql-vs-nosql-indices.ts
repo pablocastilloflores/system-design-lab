@@ -13,8 +13,8 @@ const lesson: Lesson = {
   template: 'v2',
   title: 'SQL vs. NoSQL, Índices y Transacciones',
   summary:
-    'Una búsqueda sin índice lee la tabla entera. Cómo un índice B-Tree salta a la fila correcta (y lo que cuesta al escribir), qué garantiza una transacción ACID, qué anomalías evita cada nivel de aislamiento, cómo vender un asiento a un solo comprador y cuándo tiene sentido cada familia NoSQL.',
-  durationMin: 15,
+    'Una búsqueda sin índice lee la tabla entera. Cómo un índice B-Tree salta a la fila correcta (y lo que cuesta al escribir), qué garantiza una transacción ACID, qué anomalías evita cada nivel de aislamiento, cómo vender un asiento a un solo comprador cuándo tiene sentido cada familia NoSQL y por qué un árbol LSM escribe más rápido que un B-Tree a cambio de lecturas y espacio.',
+  durationMin: 17,
   difficulty: 'Principiante',
   recommended4thSem: true,
   available: true,
@@ -33,6 +33,9 @@ const lesson: Lesson = {
     'Bloqueo pesimista',
     'Bloqueo optimista',
     'NoSQL',
+    'Árbol LSM',
+    'SSTable',
+    'Amplificación de escritura',
   ],
   relatedChallengeIds: ['reto-indice-bloqueos', 'audit-asiento-carrera'],
   youWillLearn: [
@@ -41,6 +44,7 @@ const lesson: Lesson = {
     'Qué garantiza una transacción ACID, qué anomalías evita cada nivel de aislamiento y cómo evitar lost update y write skew',
     'Cómo resolver «dos compradores, un asiento» con bloqueo pesimista u optimista, y qué aporta MVCC',
     'Por qué SQL es la opción por defecto y qué problema resuelve cada una de las 4 familias NoSQL',
+    'En qué se diferencian un B-Tree y un árbol LSM, y qué amplificación de escritura, de lectura y de espacio paga cada uno',
   ],
   defaultSim: {
     scenarioKind: 'locks',
@@ -475,12 +479,102 @@ const lesson: Lesson = {
     },
     // ---------------------------------------------------------------------
     {
+      id: 'sql-lsm',
+      shortTitle: 'B-Tree vs. LSM',
+      tag: 'TÉCNICA',
+      title: 'B-Tree frente a árbol LSM: dónde se paga cada escritura',
+      paragraphs: [
+        'El B-Tree del paso 2 actualiza en su sitio: para cambiar una fila, la base de datos modifica la página de 8 KB que la contiene y la vuelve a escribir en el mismo lugar del disco. Así trabajan PostgreSQL e InnoDB (el motor por defecto de MySQL). Leer una clave o un rango (WHERE fecha BETWEEN …) es barato: el árbol siempre está ordenado y cada clave vive en un solo lugar.',
+        'Las bases de columnas anchas del paso anterior (Cassandra, ScyllaDB) guardan sus datos en un árbol LSM (log-structured merge tree), igual que el motor RocksDB. Nunca modifica en su sitio: junta las escrituras en una tabla ordenada en memoria (y, como el WAL, las anota en un registro para sobrevivir a un apagón). Cuando esa tabla se llena, la vuelca a disco de una vez como un archivo ordenado e inmutable: una SSTable.',
+        'Para no acumular archivos sin fin, un proceso de fondo fusiona varias SSTables en una más grande y descarta las versiones viejas de cada clave: es la compactación. La wiki de RocksDB mide el costo de cualquier motor con tres números. Amplificación de escritura: bytes que llegan al disco por cada byte que escribe tu app. Amplificación de lectura: lecturas de disco por consulta. Amplificación de espacio: tamaño en disco frente al tamaño real de los datos.',
+        'El B-Tree reescribe una página entera para cambiar una fila pequeña, pero lee con pocos saltos y cada clave está en un solo sitio. El LSM convierte muchas escrituras pequeñas en volcados secuenciales grandes y suele aguantar más escrituras por segundo, pero una lectura puede revisar la memoria y varias SSTables, y vuelve a reescribir los datos en cada compactación. La forma de compactar decide cuál de las tres amplificaciones pagas más.',
+      ],
+      why: 'Patrick O\'Neil y sus coautores propusieron el árbol LSM en 1996 («The Log-Structured Merge-Tree», Acta Informatica) para tablas con muchísimas inserciones, donde mantener un B-Tree en su sitio costaba demasiadas operaciones de disco. Kleppmann y Riccomini comparan ambos diseños en DDIA 2.ª ed. (2026), cap. 4: como regla general, el LSM suele ganar al escribir y el B-Tree al leer.',
+      whenNotToUse:
+        'Un motor LSM no compensa si tu app lee mucho más de lo que escribe, o si necesitas latencias de lectura muy parejas: la compactación corre de fondo y compite por disco y CPU con tu tráfico. Para pedidos, pagos e inventario, el B-Tree de PostgreSQL o InnoDB sigue siendo la opción por defecto.',
+      commonMistake:
+        'Tomar «LSM para escribir, B-Tree para leer» como una ley. Es una tendencia: el resultado cambia con el tamaño de las filas, la proporción de lecturas y escrituras, la estrategia de compactación y el hardware. Antes de cambiar de motor, mide con una copia de tu carga real cuánto escribe el disco por cada byte que escribe tu app.',
+      recapTable: {
+        headers: ['Amplificación', 'B-Tree (PostgreSQL, InnoDB)', 'Árbol LSM (RocksDB, Cassandra, ScyllaDB)'],
+        rows: [
+          ['De escritura', 'Reescribe una página entera por una fila pequeña', 'Reescribe los datos en cada compactación'],
+          ['De lectura', 'Baja: pocos saltos y la clave está en un solo lugar', 'Puede revisar la memoria y varias SSTables'],
+          ['De espacio', 'Huecos libres en páginas a medio llenar', 'Versiones viejas hasta que la compactación las descarta'],
+        ],
+      },
+      hudPills: [
+        { label: 'B-Tree', value: 'Lecturas y rangos', tone: 'lavender' },
+        { label: 'Árbol LSM', value: 'Escrituras intensivas', tone: 'olive' },
+      ],
+      diagramNote: 'Arriba, el B-Tree reescribe la página en su sitio; abajo, el LSM junta en memoria, vuelca SSTables inmutables y las compacta de fondo',
+      changedNodeIds: ['mem', 'sst'],
+      nodes: [
+        { id: 'api', label: 'Escrituras', sublabel: 'UPDATE / put(clave)', kind: 'api', x: 110, y: 220, tone: 'blue', status: 'normal' },
+        {
+          id: 'btree',
+          label: 'B-Tree',
+          sublabel: 'Página en su sitio',
+          kind: 'btree',
+          x: 420,
+          y: 115,
+          tone: 'lavender',
+          status: 'normal',
+          badge: 'LEE BIEN',
+          inspector: {
+            role: 'Busca la página de la fila, la modifica y la reescribe en el mismo lugar del disco.',
+            analogy: 'Corregir a mano una ficha dentro de un archivador ya ordenado.',
+          },
+        },
+        {
+          id: 'mem',
+          label: 'Memoria',
+          sublabel: 'Tabla ordenada',
+          kind: 'cache',
+          x: 360,
+          y: 325,
+          tone: 'olive',
+          status: 'highlighted',
+          inspector: {
+            role: 'Junta las escrituras recientes ordenadas por clave hasta que se llena y se vuelca a disco.',
+            analogy: 'Anotar en una libreta y pasar en limpio a un tomo nuevo cuando se llena, sin tocar los tomos viejos.',
+          },
+        },
+        {
+          id: 'sst',
+          label: 'SSTables',
+          sublabel: 'Inmutables + compactación',
+          kind: 'storage',
+          x: 630,
+          y: 325,
+          tone: 'olive',
+          status: 'highlighted',
+          badge: 'ESCRIBE BIEN',
+          inspector: {
+            role: 'Archivos ordenados que nunca se modifican; de fondo se fusionan y se descartan versiones viejas.',
+            samplePayload: 'SSTable 1 + SSTable 2 → compactación → SSTable 3',
+          },
+        },
+      ],
+      edges: [
+        { id: 'e1', from: 'api', to: 'btree', type: 'request', label: 'Reescribe la página' },
+        { id: 'e2', from: 'api', to: 'mem', type: 'request', label: 'Escribe en RAM' },
+        { id: 'e3', from: 'mem', to: 'sst', type: 'event', label: 'Vuelca y compacta' },
+      ],
+      sequence: [
+        { edgeId: 'e1', durationMs: 650, dwellMs: 200 },
+        { edgeId: 'e2', durationMs: 650, dwellMs: 160 },
+        { edgeId: 'e3', durationMs: 700, dwellMs: 340, burst: 'ok' },
+      ],
+    },
+    // ---------------------------------------------------------------------
+    {
       id: 'sql-8',
       shortTitle: 'Resumen',
       tag: 'RESUMEN',
       title: 'Resumen: índices para leer, transacciones para no perder, SQL por defecto',
       paragraphs: [
         'Un índice B-Tree convierte un escaneo de miles de páginas en 3 o 4 saltos, a cambio de escrituras algo más caras: créalo para las consultas que de verdad haces y compruébalo con EXPLAIN. Una transacción ACID hace atómicos varios cambios; el nivel de aislamiento decide qué anomalías toleras, y los bloqueos cierran la carrera de «leer y luego escribir».',
+        'Si escribes muchísimo más de lo que lees, un árbol LSM (RocksDB, Cassandra, ScyllaDB) cambia lecturas y espacio por escrituras secuenciales; el B-Tree sigue siendo la opción por defecto para leer y recorrer rangos. Mide las tres amplificaciones con tu carga antes de elegir.',
       ],
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Límite o costo', 'Fuente'],
@@ -493,6 +587,7 @@ const lesson: Lesson = {
           ['MVCC', 'Leer no bloquea escribir (y viceversa)', 'Guarda versiones viejas que luego hay que limpiar', 'PostgreSQL 19 docs, «MVCC Introduction»'],
           ['Bloqueo pesimista / optimista', 'Un solo ganador por asiento', 'Esperas vs. reintentos; nunca con la transacción abierta', 'PostgreSQL docs (FOR UPDATE)'],
           ['SQL vs. 4 familias NoSQL', 'Elegir por patrón de acceso', 'NoSQL pierde JOINs y transacciones amplias', 'Stack Overflow Developer Survey 2025; Dynamo, SOSP 2007; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 3'],
+          ['B-Tree vs. árbol LSM', 'B-Tree: lecturas y rangos; LSM: escrituras intensivas', 'Amplificación de escritura, lectura y espacio: la compactación decide cuál pagas', 'O\'Neil et al., Acta Informatica (1996); wiki de RocksDB, «RocksDB Tuning Guide»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 4'],
         ],
       },
       hudPills: [{ label: 'Regla', value: 'Mide antes de optimizar', tone: 'olive' }],
@@ -549,7 +644,7 @@ const lesson: Lesson = {
       year: 2026,
       url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/',
       confidence: 'media',
-      note: 'Cap. 4 (B-tree, LSM) y cap. 8 (lost update, write skew).',
+      note: 'Cap. 4 (B-tree frente a LSM y sus amplificaciones) y cap. 8 (lost update, write skew).',
     },
     {
       title: 'Stack Overflow Developer Survey 2025: Technology',
@@ -558,6 +653,14 @@ const lesson: Lesson = {
       url: 'https://survey.stackoverflow.co/2025/technology',
       confidence: 'baja',
       note: 'PostgreSQL, la base más usada (55.6 %). Es una encuesta.',
+    },
+    {
+      title: 'The Log-Structured Merge-Tree (LSM-Tree)',
+      publisher: 'Acta Informatica (O\'Neil, Cheng, Gawlick y O\'Neil)',
+      year: 1996,
+      url: 'https://doi.org/10.1007/s002360050048',
+      confidence: 'alta',
+      note: 'Artículo que propone el árbol LSM para cargas con muchísimas inserciones.',
     },
   ],
 }

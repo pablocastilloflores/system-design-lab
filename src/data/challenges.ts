@@ -9,6 +9,7 @@ import auditsMultiRegion from './auditsTemas/multi-region'
 import auditsObservabilidad from './auditsTemas/observabilidad'
 import auditsEstructuras from './auditsTemas/estructuras-probabilisticas'
 import auditsEstimacion from './auditsTemas/estimacion'
+import auditsNewsql from './auditsTemas/newsql'
 
 export type PracticeLever =
   | 'qps'
@@ -1342,4 +1343,5 @@ export const AI_AUDIT_CASES: AiAuditCase[] = [
   ...auditsObservabilidad,
   ...auditsEstructuras,
   ...auditsEstimacion,
+  ...auditsNewsql,
 ]
