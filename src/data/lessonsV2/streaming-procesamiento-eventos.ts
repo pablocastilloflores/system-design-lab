@@ -37,7 +37,7 @@ const lesson: Lesson = {
     'OLAP',
     'Almacenamiento columnar',
   ],
-  relatedChallengeIds: ['reto-dlq-cola', 'reto-hot-shard'],
+  relatedChallengeIds: ['reto-dlq-cola', 'reto-hot-shard', 'audit-kafka-poll-lento'],
   youWillLearn: [
     'Por qué un log particionado y reproducible (Kafka) no es lo mismo que una cola de trabajos',
     'Cómo funcionan las particiones, el orden por clave, los offsets, los grupos de consumidores y el rebalanceo (KIP-848)',

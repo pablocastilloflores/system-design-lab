@@ -23,7 +23,7 @@ const lesson: Lesson = {
   available: true,
   prerequisites: ['sql-vs-nosql-indices', 'cache-y-cdn'],
   introducesTerms: ['Filtro de Bloom', 'Falso positivo', 'Árbol LSM', 'SSTable', 'HyperLogLog', 'Count-Min Sketch'],
-  relatedChallengeIds: ['reto-indice-bloqueos', 'reto-hot-shard'],
+  relatedChallengeIds: ['reto-indice-bloqueos', 'reto-hot-shard', 'audit-topk-count-min'],
   youWillLearn: [
     'Por qué «¿existe?», «¿cuántos distintos?» y «¿cuántas veces?» cuestan memoria proporcional a los datos si se responden exacto',
     'Cómo un Filtro de Bloom responde «seguro que no» o «quizá» con bits y k hashes, y cómo dimensionarlo',

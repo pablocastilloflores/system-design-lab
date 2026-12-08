@@ -32,7 +32,7 @@ const lesson: Lesson = {
     'Last-writer-wins',
     'Residencia de datos',
   ],
-  relatedChallengeIds: ['reto-az-sesiones'],
+  relatedChallengeIds: ['reto-az-sesiones', 'audit-failover-sin-fencing'],
   youWillLearn: [
     'Por qué Multi-AZ y las réplicas no te protegen de una región caída ni de un borrado accidental',
     'Qué miden RPO (datos que puedes perder) y RTO (tiempo que puedes estar caído) y quién los decide',

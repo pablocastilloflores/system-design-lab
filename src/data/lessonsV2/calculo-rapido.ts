@@ -20,7 +20,7 @@ const lesson: Lesson = {
   available: true,
   prerequisites: ['como-viaja-una-peticion', 'latencia-y-rendimiento'],
   introducesTerms: ['DAU'],
-  relatedChallengeIds: ['reto-presigned-uploads', 'reto-load-shedding'],
+  relatedChallengeIds: ['reto-presigned-uploads', 'reto-load-shedding', 'audit-estimacion-sin-pico'],
   youWillLearn: [
     'Convertir usuarios activos diarios (DAU) en peticiones por segundo (QPS) promedio y pico',
     'Separar el tráfico de lectura y de escritura para saber qué parte del sistema sufre',
