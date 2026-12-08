@@ -154,6 +154,7 @@ const lesson: Lesson = {
         'La FinOps Foundation incluye la economía unitaria entre las capacidades de su marco y da ejemplos: costo por transacción, por cliente o por tenant, y métricas de eficiencia como costo por GB guardado o por vCPU. Con 9,000 USD al mes y 3 millones de reservas (SUPUESTO), cada reserva cuesta 0.003 USD.',
         'Ese número cuenta otra historia que el total. Si la factura sube un 20 % porque se duplicaron las reservas, el costo unitario bajó: vas bien. Si sube un 40 % con un 10 % más de usuarios, el costo por usuario empeoró y hay que buscar el desperdicio. Para poder dividir, cada recurso necesita etiquetas (equipo, servicio, entorno) que atribuyan su gasto.',
       ],
+      why: 'En la nube, comprar infraestructura pasó de tardar días o semanas a tardar segundos, y la decisión quedó en manos de quien programa. La Linux Foundation lo resumió en 2020, al acoger a la FinOps Foundation: el resultado son costos sin control que nadie pronosticó. Una factura total que sube no dice si es por éxito o por desperdicio; dividirla entre las unidades del negocio sí.',
       commonMistake:
         'Optimizar sin medir: achicar o apagar lo que «parece caro» sin saber cuánto aporta a cada petición. Primero etiqueta y atribuye el gasto, calcula el costo unitario y ordena por impacto; muchas veces el gasto grande está donde nadie miraba (registros, egress, entornos olvidados).',
       infoCard: {
@@ -281,6 +282,7 @@ const lesson: Lesson = {
         'Los datos también tienen temperatura. El almacenamiento por niveles deja lo que se lee a diario en una clase rápida y cara, y lo viejo en clases frías y baratas, con lectura más lenta o con cobro por recuperar. Las reglas de ciclo de vida del Object Storage lo hacen solas: pasar a frío a los 30 días y borrar a los 365 (SUPUESTO de política), en vez de guardarlo todo para siempre.',
         'Y lo más barato es el trabajo que no repites. Una CDN y una caché bien puestas responden sin volver a calcular ni a consultar la BD; una Cache Stampede, en cambio, hace que cientos de peticiones recalculen lo mismo a la vez. Cada cálculo repetido se paga en CPU, en dinero y en energía: es justo lo que vas a arreglar en la mini-misión.',
       ],
+      why: 'En diciembre de 2009, AWS empezó a dejar que sus clientes ofertaran por la capacidad de EC2 que no estaba usando (Spot Instances): máquinas que ya existían y estaban ociosas se volvieron cómputo barato. En agosto de 2012 lanzó Glacier, a 0.01 USD por GB al mes y con lecturas de 3 a 5 horas, para archivos que se guardan años con poca o ninguna razón para leerlos (AWS News Blog, 2012).',
       whenNotToUse:
         'Nunca pongas en instancias spot una base de datos primaria ni nada con estado que no tolere desaparecer en dos minutos: AWS las desaconseja para cargas inflexibles, con estado, intolerantes a fallos o muy acopladas entre nodos. Y la clase fría sobra para datos que lees a menudo: el cobro por recuperarlos puede superar lo ahorrado.',
       hudPills: [
@@ -344,6 +346,7 @@ const lesson: Lesson = {
         'El segundo número mide la red eléctrica: la intensidad de carbono, en gramos de CO₂ equivalente por kWh (gCO2eq/kWh). Depende de la mezcla de generación: una red con mucha energía hidroeléctrica, solar o eólica emite poco; una con carbón o gas, mucho. Y cambia por región y por hora: un mediodía soleado puede ser mucho más limpio que la noche.',
         'Emisiones de operación ≈ energía total × intensidad de carbono. Un trabajo que consume 40 kWh, PUE incluido, emite unos 20 kg de CO₂e en una red de 500 gCO2eq/kWh y unos 4 kg en una de 100 gCO2eq/kWh (SUPUESTOS didácticos, no datos de una red real). El mismo código puede emitir cinco veces más según dónde y cuándo corra.',
       ],
+      why: 'En 2007, la EPA de Estados Unidos informó al Congreso que los centros de datos del país consumieron unos 60,000 millones de kWh en 2006, cerca del 1.5 % de la electricidad nacional. Ese mismo año, el consorcio The Green Grid publicó el PUE para que cada operador midiera cuánta energía se iba en el edificio y no en los servidores (The Green Grid, White Paper #49, 2012).',
       callout: {
         kind: 'warning',
         title: 'El PUE no mide tu software',
@@ -465,6 +468,7 @@ const lesson: Lesson = {
         'Los proveedores lo incorporaron a sus marcos. AWS sumó en diciembre de 2021 la sostenibilidad como sexto pilar de su Well-Architected Framework, con responsabilidad compartida: AWS cuida la sostenibilidad «de» la nube y tú, la de tu carga «en» la nube. Google tiene un pilar de sostenibilidad en su marco; Microsoft reparte su guía de cargas sostenibles entre los pilares del suyo.',
         'Un límite honesto: las cifras de carbono de cada proveedor son estimaciones con metodologías propias. AWS, por ejemplo, añadió en junio de 2025 el método basado en ubicación (la intensidad promedio de la red) junto al basado en mercado (que considera la energía renovable que la empresa compra por contrato). Compara tendencias dentro de un mismo proveedor, no cifras entre proveedores.',
       ],
+      why: 'La Green Software Foundation nació en mayo de 2021 (Accenture, GitHub, Microsoft y Thoughtworks, con la Linux Foundation) y en diciembre de ese año publicó la versión alfa de SCI porque faltaba una forma de medir qué solución emite menos «hasta el nivel del código». Su argumento central: los totales no permiten comparar, las tasas sí (GSF, 2021).',
       commonMistake:
         'Confundir compensar con reducir. Comprar compensaciones de carbono puede ser parte de la estrategia de una empresa, pero no cambia cuánta energía consume tu sistema ni cuánto emite cada petición. Por eso SCI no las cuenta: si el número bajó, fue porque el software o su infraestructura cambiaron.',
       infoCard: {

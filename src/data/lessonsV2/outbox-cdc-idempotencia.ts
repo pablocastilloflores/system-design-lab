@@ -122,6 +122,7 @@ const lesson: Lesson = {
         'La respuesta de libro sería una transacción distribuida con 2PC (two-phase commit, commit en dos fases): un coordinador pregunta a la BD y al broker «¿puedes confirmar?» y, solo si ambos responden que sí, les ordena confirmar. Así ocurren las dos escrituras o ninguna.',
         'En la práctica casi no se usa para esto. La BD o el broker pueden no soportarlo, y mientras el coordinador decide, ambos quedan bloqueados esperando; si el coordinador cae, esperan más. Chris Richardson (microservices.io) lo descarta como opción viable entre la base de datos y el broker.',
       ],
+      why: 'Jim Gray describió el commit en dos fases en 1978 («Notes on Data Base Operating Systems») para que varias bases de datos confirmaran juntas. Su punto débil se vio pronto: si el coordinador cae después del PREPARE, los participantes no pueden decidir solos y esperan con sus datos bloqueados. Dale Skeen lo formalizó en 1981 («Nonblocking Commit Protocols», SIGMOD) al clasificarlo como un protocolo bloqueante.',
       commonMistake:
         'Creer que un `await` o un try/catch hacen atómicas dos escrituras en sistemas distintos. Solo una transacción dentro de UNA base de datos es atómica; todo lo que cruza la red puede quedar a medias.',
       hudPills: [
@@ -233,6 +234,7 @@ const lesson: Lesson = {
         'Opción 2, CDC (change data capture): en vez de consultar la tabla, el relay lee el registro de transacciones de la base de datos, donde ya queda cada cambio confirmado (el WAL en PostgreSQL, el binlog en MySQL). Ve cada INSERT en outbox_events poco después del COMMIT, sin consultas extra.',
         'Debezium es una plataforma de código abierto para CDC que corre sobre Kafka Connect. Su «outbox event router» convierte cada fila en un mensaje de Kafka y usa el id del pedido como clave: así todos los eventos de un mismo pedido caen en la misma partición y se leen en orden.',
       ],
+      why: 'Leer el registro de transacciones no se inventó para el Outbox: las bases de datos ya lo usaban para alimentar a sus réplicas. LinkedIn aprovechó esa idea con Databus, que liberó como código abierto en 2013, para llevar cada cambio confirmado en Oracle a los índices de búsqueda y las cachés que dependían de esos datos, de forma consistente y con poca demora.',
       callout: {
         kind: 'idea',
         title: 'Truco con CDC',
@@ -299,6 +301,7 @@ const lesson: Lesson = {
         'Receta 1, tabla de mensajes procesados: en la misma transacción que aplica el efecto, el consumidor inserta el id del evento en processed_messages, con ese id como clave primaria. Si el evento ya había llegado, el INSERT choca con la clave, la transacción se deshace y el consumidor solo confirma (ack) y sigue.',
         'Receta 2, clave de idempotencia: cuando el efecto ocurre fuera de tu BD (cobrar con una pasarela de pagos, enviar un correo), mandas al proveedor un identificador estable derivado del evento y él descarta la repetición. Stripe, por ejemplo, acepta una cabecera Idempotency-Key con ese fin.',
       ],
+      why: 'En pagos, un duplicado es un cobro doble, y los reintentos tras un timeout son inevitables. Stripe explicó su solución en 2017 (Brandur Leach, «Designing robust and predictable APIs with idempotency»): el cliente envía una clave única con cada operación y el servidor recuerda el resultado de la primera para devolverlo ante cualquier repetición. La tabla processed_messages aplica la misma idea dentro de tu consumidor.',
       commonMistake:
         'Comprobar con un SELECT «¿ya procesé este id?» y aplicar el efecto en otra transacción. Dos workers con el mismo evento duplicado pasan el SELECT a la vez y ambos cobran. Deja que la restricción de unicidad de la BD decida, dentro de la misma transacción.',
       hudPills: [
@@ -351,6 +354,7 @@ const lesson: Lesson = {
         'La red no puede distinguir «el mensaje se perdió» de «llegó, pero se perdió la confirmación». Ante la duda, quien envía reintenta y quien recibe ve un duplicado. Ningún broker puede impedirlo por ti cuando el efecto es un correo, un cobro o una llamada HTTP.',
         'La fórmula que sí funciona: al-menos-una-vez + consumidor idempotente = efecto exactamente una vez. Kleppmann lo explica con el argumento de punta a punta (DDIA 1.ª ed., cap. 12; cap. 13 en la 2.ª ed., 2026): genera un id único por operación en el origen y haz que viaje por todas las capas hasta la base de datos que aplica el efecto.',
       ],
+      why: 'El argumento viene de Saltzer, Reed y Clark («End-to-End Arguments in System Design», ACM TOCS, 1984). Con el ejemplo de copiar un archivo entre dos máquinas mostraron que, aunque cada capa de la red verifique y reintente, solo una comprobación en los extremos garantiza el resultado. Por eso «exactamente una vez» no lo puede prometer el transporte: lo completa la aplicación con su id de operación.',
       callout: {
         kind: 'idea',
         title: 'Puente al módulo 09',

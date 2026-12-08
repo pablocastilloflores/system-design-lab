@@ -112,6 +112,7 @@ const lesson: Lesson = {
         'Una Traza distribuida sigue una petición a través de todos los servicios. Se compone de tramos, cada uno llamado Span, que miden una operación (la llamada a pagos, el query SQL) con su inicio y su duración. Al verlos en cascada, el tramo lento salta a la vista.',
         'Lo que une las tres señales es el trace_id: un identificador único que viaja con la petición en la cabecera estándar traceparent (W3C Trace Context). Si cada log incluye ese trace_id, pasas del pico en la métrica a la traza lenta y de ahí a los logs exactos de esa petición.',
       ],
+      why: 'Google publicó en 2010 Dapper, su sistema de trazas, porque sus servicios podían abarcar miles de máquinas y hacía falta entender en qué se iba el tiempo (Sigelman et al., 2010). Después, cada herramienta propagaba su propio identificador y una traza que cruzaba de un proveedor a otro no se podía unir; el W3C publicó Trace Context como recomendación en febrero de 2020 para dar al trace_id una cabecera común.',
       commonMistake: 'Escribir logs sin trace_id ni estructura y luego buscar «a ojo» entre millones de líneas. Otro clásico: mirar solo promedios en las métricas, que esconden la cola lenta que sí revela el p95.',
       infoCard: {
         title: 'Qué responde cada señal',
@@ -260,6 +261,7 @@ const lesson: Lesson = {
         'Alerta por síntomas que el usuario siente (el SLO en riesgo), no por causas como «CPU al 85 %». El SRE Book (cap. 6) recomienda esforzarse mucho más en detectar síntomas que causas. Una CPU alta con usuarios felices no debería despertar a nadie a las 3 a. m.',
         'Para eso se mide el Burn rate: qué tan rápido gastas el presupuesto comparado con el ritmo que lo agotaría justo al final del periodo. Con una ventana de 30 días, el SRE Workbook (cap. 5, 2018) sugiere avisar a la guardia si se consume el 2 % del presupuesto en 1 hora (burn rate 14.4) o el 5 % en 6 horas (burn rate 6).',
       ],
+      why: 'La alerta más obvia, avisar si los errores superan el umbral del SLO durante 10 minutos, tiene poca precisión: con un SLO de 99.9 %, ese caso gasta solo el 0.02 % del presupuesto del mes, y podrías recibir hasta 144 alertas al día sin actuar y aun así cumplir el SLO (SRE Workbook, cap. 5, 2018). El Burn rate se introdujo para detectar rápido sin perder precisión.',
       commonMistake: 'Alertar por cada pico de CPU o por cada error suelto. El resultado es fatiga de alertas: el equipo silencia el canal y se pierde justo la alerta que importaba.',
       infoCard: {
         title: 'Ejemplo de Error Budget',
