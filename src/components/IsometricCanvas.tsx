@@ -176,6 +176,28 @@ function isMobileClient(node: DiagramNode): boolean {
   return /móvil|movil|celular|3g|4g|ios|android/i.test(`${node.label} ${node.sublabel ?? ''}`)
 }
 
+/** Resolve Estilo B 3D tabletop maquette sprite for core architecture nodes */
+function getMaquetteSprite(
+  node: DiagramNode,
+  isHot: boolean,
+  isDown: boolean,
+): string | null {
+  if (node.kind === 'client') {
+    if (isCrowdClient(node) || isMobileClient(node)) return null
+    return '/assets/sprites/client-normal.jpg'
+  }
+  if (node.kind === 'dns') return '/assets/sprites/dns-normal.jpg'
+  if (node.kind === 'lb') return '/assets/sprites/lb-normal.jpg'
+  if (node.kind === 'api' || node.kind === 'service') {
+    if (isDown) return '/assets/sprites/api-down.jpg'
+    if (isHot) return '/assets/sprites/api-hot.jpg'
+    return '/assets/sprites/api-normal.jpg'
+  }
+  if (node.kind === 'cache') return '/assets/sprites/cache-normal.jpg'
+  if (node.kind === 'db') return '/assets/sprites/db-normal.jpg'
+  return null
+}
+
 /** Split prism label cleanly into 1 or 2 crisp lines to fit inside the rounded top face */
 function splitBlockTitle(label: string): string[] {
   const clean = label.trim()
@@ -426,7 +448,61 @@ function IsometricEntity({
         />
       )}
 
-      {node.kind === 'client' && crowd ? (
+      {(() => {
+        const maquetteSprite = getMaquetteSprite(node, isHot, isDown)
+        if (maquetteSprite) {
+          return (
+            <g>
+              {/* Warm studio medallion pad shown only in Dark Mode so Estilo B maquettes glow cleanly */}
+              <rect
+                x="-46"
+                y="-48"
+                width="92"
+                height="90"
+                rx="18"
+                fill="#faf6ee"
+                stroke="var(--border-strong)"
+                strokeWidth="1.2"
+                opacity="var(--iso-sprite-pad-opacity)"
+              />
+              <image
+                href={maquetteSprite}
+                x="-52"
+                y="-54"
+                width="104"
+                height="100"
+                preserveAspectRatio="xMidYMid meet"
+                clipPath="url(#iso-sprite-clip)"
+                className="iso-sprite-img"
+              />
+              {/* Subtle live CPU bar at base of maquette when What-If metrics are active */}
+              {liveCpuPct !== undefined && !isDown && (
+                <g transform="translate(-26, 36)">
+                  <rect
+                    x="0"
+                    y="0"
+                    width="52"
+                    height="4.5"
+                    rx="2.2"
+                    fill="var(--bg-surface)"
+                    stroke="var(--svg-ink)"
+                    strokeWidth="0.8"
+                  />
+                  <rect
+                    x="0.8"
+                    y="0.8"
+                    width={Math.max(3, Math.round((Math.min(100, liveCpuPct) / 100) * 50.4))}
+                    height="2.9"
+                    rx="1.4"
+                    fill={liveCpuPct >= 82 ? 'var(--coral)' : liveCpuPct >= 62 ? 'var(--amber)' : 'var(--olive)'}
+                  />
+                </g>
+              )}
+            </g>
+          )
+        }
+        return null
+      })() ?? (node.kind === 'client' && crowd ? (
         /* ORIGINAL Multi-Device User Fleet Deck (strictly contained inside its isometric diamond!) */
         <g>
           {/* Soft drop shadow */}
@@ -1162,7 +1238,7 @@ function IsometricEntity({
             ))
           )}
         </g>
-      )}
+      ))}
 
       {/* Visual queueing dots stacking at overloaded ingress */}
       {queueCount > 0 && (
@@ -1909,6 +1985,10 @@ export function IsometricCanvas({
             <filter id="blur-lg" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="6" />
             </filter>
+
+            <clipPath id="iso-sprite-clip">
+              <rect x="-46" y="-48" width="92" height="90" rx="18" />
+            </clipPath>
 
             <pattern id="iso-grid" width="28" height="14" patternUnits="userSpaceOnUse">
               <path

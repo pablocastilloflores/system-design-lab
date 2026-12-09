@@ -167,6 +167,11 @@ export function quadBezierPoint(p0: Point, p1: Point, p2: Point, t: number): Poi
 export function isPrismInBlockNode(kind: DiagramNode['kind']): boolean {
   return (
     kind !== 'client' &&
+    kind !== 'dns' &&
+    kind !== 'lb' &&
+    kind !== 'api' &&
+    kind !== 'service' &&
+    kind !== 'cache' &&
     kind !== 'db' &&
     kind !== 'pages' &&
     kind !== 'btree' &&

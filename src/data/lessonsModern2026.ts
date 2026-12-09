@@ -195,9 +195,9 @@ export const MODERN_2026_LESSONS: Lesson[] = [
         changedNodeIds: ['s3'],
         nodes: [
           { id: 'client', label: 'Navegador', sublabel: 'Archivo 50 MB', kind: 'client', x: 100, y: 220, tone: 'amber', status: 'normal' },
-          { id: 'api', label: 'API Auth', sublabel: 'Emite llave 5 min', kind: 'api', x: 350, y: 110, tone: 'blue', status: 'normal' },
+          { id: 'api', label: 'API Auth', sublabel: 'Emite llave 5 min', kind: 'api', x: 350, y: 80, tone: 'blue', status: 'normal' },
           { id: 's3', label: 'Object Storage', sublabel: 'S3 / R2 + CDN', kind: 'storage', x: 615, y: 220, tone: 'olive', status: 'highlighted', badge: 'DIRECT PUT' },
-          { id: 'db', label: 'PostgreSQL', sublabel: 'Dueño + estado', kind: 'db', x: 350, y: 325, tone: 'lavender', status: 'normal' },
+          { id: 'db', label: 'PostgreSQL', sublabel: 'Dueño + estado', kind: 'db', x: 350, y: 345, tone: 'lavender', status: 'normal' },
         ],
         edges: [
           { id: 'e1', from: 'client', to: 'api', type: 'request', label: '1. Pide URL' },

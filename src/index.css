@@ -93,10 +93,19 @@
   --iso-slab-top-2: light-dark(#ebe3d5, #363029);
   --iso-slab-side-1: light-dark(#dcd2c0, #2b2620);
   --iso-slab-side-2: light-dark(#c9bda8, #1f1b17);
+  --iso-sprite-pad-opacity: light-dark(0, 0.96);
 
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.iso-sprite-img {
+  mix-blend-mode: multiply;
+}
+
+:root[data-theme='dark'] .iso-sprite-img {
+  mix-blend-mode: normal;
 }
 
 * {
