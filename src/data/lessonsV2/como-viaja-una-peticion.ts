@@ -59,6 +59,7 @@ const lesson: Lesson = {
         'Para traer el menú, la petición da varios saltos: cada salto es un cruce por la red hacia otra máquina (preguntar una dirección, llegar al servidor, consultar los datos) y vuelta. Ninguno es gratis: cada uno añade milisegundos de espera.',
         'A ese tiempo total, desde que sale la petición hasta que vuelve la respuesta, lo llamamos latencia. Diseñar sistemas es, en buena parte, decidir qué saltos son necesarios y cuáles podemos evitar.',
       ],
+      why: 'Google lo midió en 2009 (Jake Brutlag, «Speed Matters»): al retrasar sus resultados de búsqueda entre 100 y 400 milisegundos, cada usuario hizo entre 0.2% y 0.6% menos búsquedas, y quienes sufrieron el retraso más largo siguieron buscando menos semanas después de quitarlo. La gente nota la espera aunque no sepa nombrarla; por eso cada salto de la petición importa.',
       callout: {
         kind: 'idea',
         title: 'Idea clave',
@@ -260,6 +261,7 @@ const lesson: Lesson = {
         'Con 10 usuarios todo va perfecto. Pero a la hora del almuerzo llegan 2,000 personas pidiendo el MISMO menú en el mismo minuto, y la base de datos repite 2,000 veces el mismo trabajo. Se llena de pedidos en espera y todo se vuelve lento.',
         'Ir a disco es caro. Según la tabla de latencias de Dean y Norvig (versión ~2012), leer de la memoria principal toma unos 100 nanosegundos y una búsqueda en disco giratorio unos 10 milisegundos: ¡100,000 veces más! Los SSD acortan mucho esa distancia, pero la memoria sigue siendo más rápida.',
       ],
+      why: 'Edgar F. Codd (IBM) abrió su artículo de 1970 sobre el modelo relacional pidiendo que quienes usan grandes bancos de datos no tuvieran que saber cómo se organizan dentro de la máquina. Sacar los datos a un sistema propio, compartido por muchos programas, creó la fuente de verdad. Ese mismo papel la vuelve el lugar donde todos coinciden y, por eso, la primera pieza en saturarse.',
       callout: {
         kind: 'warning',
         title: '¡Cuidado!',
@@ -321,6 +323,7 @@ const lesson: Lesson = {
         'La regla es simple: el servidor API primero pregunta a Redis. Si el menú está («hit»), responde sin tocar la base de datos. Si no está («miss»), lo lee de la base de datos y deja una copia en Redis con un TTL, por ejemplo de 60 segundos.',
         'Si 9 de cada 10 lecturas son hit, la base de datos recibe solo 1 de cada 10. Y la lectura en Redis cuesta, sobre todo, un viaje dentro del mismo centro de datos: unos 0.5 ms según Dean y Norvig. Enciende y apaga la caché en el Simulador What-If y mira caer la CPU de la BD.',
       ],
+      why: 'Brad Fitzpatrick creó memcached en 2003 para LiveJournal con un fin explícito: aliviar la carga de la base de datos en aplicaciones web dinámicas (memcached.org). Redis, creado por Salvatore Sanfilippo en 2009, siguió la misma idea de guardar en RAM lo que se pide una y otra vez. Ambos nacieron porque la base de datos repetía el mismo trabajo para miles de usuarios.',
       whenNotToUse:
         'Sobra para datos que casi nadie relee (cada usuario ve algo distinto una sola vez) y es peligrosa para datos que deben ser exactos al instante, como el saldo de una cuenta o el stock en el momento de pagar: una copia vieja ahí causa errores reales.',
       commonMistake:

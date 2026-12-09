@@ -122,6 +122,7 @@ const lesson: Lesson = {
         'La respuesta tiene la misma forma que la consulta: el nombre y 3 totales, nada más, en un solo viaje. Como el esquema tiene tipos, el servidor rechaza una consulta que pide un campo inexistente antes de ejecutarla, y los editores pueden autocompletar las consultas mientras las escribes.',
         'Facebook publicó GraphQL en 2015 y desde 2018 lo cuida la GraphQL Foundation, dentro de la Linux Foundation. La especificación vigente es la edición de septiembre de 2025, la primera desde la de octubre de 2021 (graphql.org).',
       ],
+      why: 'Al anunciar su API en GraphQL (septiembre de 2016), GitHub explicó sus motivos: armar la vista completa de un recurso a veces exigía dos o tres llamadas REST, las respuestas mandaban datos de sobra y aun así les faltaba lo que el cliente necesitaba, y su API REST generaba más del 60% de las peticiones a sus bases de datos. Pedir la forma exacta atacaba esas quejas.',
       whatChanged: [
         { type: '+', text: 'Un solo endpoint /graphql con consultas a medida' },
         { type: '+', text: 'Esquema con tipos: el contrato entre frontend y backend' },
@@ -179,6 +180,7 @@ const lesson: Lesson = {
         'Ahí aparece el problema N+1. La consulta { resenas(primeras: 10) { texto producto { nombre } } } hace 1 consulta a la base de datos para traer 10 reseñas y luego el resolver de producto corre 10 veces, una por reseña: 1 + 10 = 11 viajes. Con 100 reseñas son 101, cuando bastaban 2 (documentación de Apollo GraphQL).',
         'La solución estándar es agrupar con el patrón DataLoader. Cada resolver, en vez de consultar al instante, anota el id que necesita; cuando todos terminaron de anotar, DataLoader hace una sola consulta con todos los ids juntos (WHERE id IN (…)). De 101 viajes pasas a 2. Apollo recomienda usarlo en todos los resolvers.',
       ],
+      why: 'Facebook chocó con este problema antes que GraphQL: en 2010 Nick Schrock creó una API interna llamada Loader para unificar el acceso a los muchos almacenes clave-valor de la empresa. DataLoader, que Facebook publicó como código abierto, es una versión de esa API (repositorio graphql/dataloader). Agrupar pedidos no es un truco opcional: es lo que permite que los resolvers escalen.',
       commonMistake:
         'Probar en desarrollo con 3 reseñas y no notar nada: 4 consultas son rápidas. En producción la lista tiene 500 elementos y una sola pantalla dispara 501 consultas. Mide cuántas consultas a la base de datos genera cada petición, no solo cuánto tarda.',
       whenNotToUse:
@@ -312,6 +314,7 @@ const lesson: Lesson = {
         'Y no todo es pregunta-respuesta. gRPC define cuatro tipos de llamada (grpc.io): unaria (1 petición, 1 respuesta); streaming del servidor (1 petición, muchas respuestas, como el avance de un reporte largo); streaming del cliente (muchos envíos, 1 respuesta, como subir lecturas de un sensor); y bidireccional (ambos envían cuando quieren).',
         'Además, el cliente declara un plazo (deadline): cuánto está dispuesto a esperar. Si Pagos no responde en, por ejemplo, 300 ms, la llamada se cancela en ambos lados en vez de dejar a todos esperando. Prueba en el simulador: cambia de REST a gRPC y mira bajar la CPU de la API (es un modelo didáctico, no una medición).',
       ],
+      why: 'En HTTP/1.1, en la práctica cada conexión atiende una petición a la vez, así que los navegadores abrían varias conexiones por servidor y aun así hacían fila. Google probó en 2009 un protocolo experimental, SPDY, que mezclaba muchas peticiones en una sola conexión; sirvió de base para HTTP/2 (RFC 7540, 2015). gRPC nació ese mismo año apoyado en HTTP/2 para no reinventar ese transporte.',
       hudPills: [
         { label: 'Transporte', value: 'HTTP/2 multiplexado', tone: 'blue' },
         { label: 'Tipos de llamada', value: '4', tone: 'olive' },
@@ -357,6 +360,7 @@ const lesson: Lesson = {
         '¿Y gRPC directo desde el navegador? No se puede: los navegadores no dan acceso a las tramas de HTTP/2 ni permiten forzar su uso, así que el protocolo no puede implementarse ahí (blog de gRPC, «The state of gRPC in the browser», 2019). Existe gRPC-Web: el navegador hace peticiones HTTP normales y un proxy, como Envoy, las traduce a gRPC.',
         'gRPC-Web tiene límites: admite llamadas unarias y streaming del servidor, pero no streaming del cliente ni bidireccional. Por eso el patrón más común es mixto: REST o GraphQL hacia afuera, para navegadores y apps, y gRPC por dentro, entre servicios. Cómo ordenar esa puerta de entrada lo verás más adelante en este módulo.',
       ],
+      why: 'Google resolvió este dilema en casa: su guía de diseño de APIs, usada internamente desde 2014, define cada API una sola vez en Protocol Buffers y la sirve por gRPC, mientras una capa traduce peticiones JSON sobre HTTP para quien no puede usar gRPC. Y gRPC-Web llegó a versión estable en octubre de 2018 (blog de gRPC) para cubrir el hueco del navegador.',
       whenNotToUse:
         'No uses gRPC para una API pública que consumen navegadores o empresas externas: los obligas a generar código desde tu .proto, a montar un proxy y a depurar binario. Y no pongas GraphQL entre dos servicios internos que siempre piden lo mismo: pagas su flexibilidad sin usarla.',
       infoCard: {

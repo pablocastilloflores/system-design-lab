@@ -86,6 +86,7 @@ const lesson: Lesson = {
         'Un día tiene 86,400 segundos. Para hacer cuentas mentales redondeamos a 100,000 (10⁵). Entonces: 1,000,000 ÷ 100,000 = 10 QPS promedio. La cuenta exacta da 11.6; redondear así subestima un 14%, aceptable cuando buscas el orden de magnitud.',
         'Ahora escálalo: 10 millones de DAU con 20 peticiones cada uno son 2 × 10⁸ peticiones al día ÷ 10⁵ = 2,000 QPS promedio. Mismo método, otro mundo de diseño.',
       ],
+      why: 'Antes de lanzar Pokémon GO en 2016, los equipos de Niantic y Google estimaron un tráfico objetivo y un peor caso de unas 5 veces ese objetivo. El tráfico real llegó a 50 veces el objetivo, 10 veces su peor caso (blog de Google Cloud, 2016). Estimar no garantiza acertar, pero sin un número de partida no sabes cuánto te equivocaste ni cuánto margen preparar.',
       callout: {
         kind: 'idea',
         title: 'Truco de entrevista',
@@ -130,6 +131,7 @@ const lesson: Lesson = {
         'Por eso usamos un factor de pico. Supuesto común para empezar: pico ≈ 3 × promedio. Con 10 QPS promedio, diseñamos para ~30 QPS; con 2,000 QPS promedio, para ~6,000. Si hay eventos (inscripciones, ventas flash), el factor puede ser mucho mayor: mídelo en cuanto tengas datos.',
         'Recuerda la curva de colas de la lección anterior: si dimensionas justo para el pico, en el pico vives cerca del 100% de uso. Deja margen encima.',
       ],
+      why: 'En noviembre de 2022, la preventa de la gira «The Eras Tour» de Taylor Swift generó 3,500 millones de peticiones al sistema de Ticketmaster, 4 veces su pico anterior, sumando fans y ataques de bots (Ticketmaster, 2022). El sitio tuvo que frenar las filas para no caerse. Un sistema no falla en el día promedio: falla en el minuto en que todos llegan juntos.',
       commonMistake:
         'Dimensionar para el promedio diario. El sistema va sobrado 20 horas y se cae justo en las 4 horas en que todos lo necesitan (el día de inscripciones, la hora del almuerzo).',
       hudPills: [
@@ -163,6 +165,7 @@ const lesson: Lesson = {
         'Muchas aplicaciones leen bastante más de lo que escriben: miles de personas ven el menú y solo el administrador lo cambia. Supuesto: proporción 10:1 (10 lecturas por cada escritura). Con 2,000 QPS promedio, eso es ~1,820 lecturas y ~180 escrituras por segundo.',
         'Separar ambas cifras dice qué parte del sistema sufrirá. Muchas lecturas repetidas → una caché como Redis y réplicas de lectura alivian mucho. Muchas escrituras → la caché ayuda poco, y el problema es que la base de datos aguante guardar tanto.',
       ],
+      why: 'Facebook diseñó TAO, el sistema que guarda sus amistades, «me gusta» y publicaciones, sabiendo que su carga era abrumadoramente de lectura: el artículo (Bronson et al., USENIX ATC 2013) habla de unos mil millones de lecturas por segundo frente a millones de escrituras. Esa proporción justificó un diseño lleno de copias en caché. Conocer tu proporción decide dónde poner el esfuerzo.',
       whenNotToUse:
         'No asumas 10:1 por costumbre. Un sistema de sensores o de registros (logs) puede escribir mucho más de lo que lee; un chat se acerca a 1:1. Pregunta o mide la proporción real de TU caso.',
       whatChanged: [
@@ -203,6 +206,7 @@ const lesson: Lesson = {
         'Ancho de banda = QPS × tamaño de cada respuesta. Supuesto: respuestas de 50 KB. En el pico de 30 QPS son 1.5 MB/s. En el ejemplo grande, 6,000 QPS × 50 KB = 300 MB/s.',
         'Ojo con las unidades: la red se mide en bits y los archivos en bytes (1 byte = 8 bits). 300 MB/s son 2.4 Gbit/s, más de lo que da una tarjeta de red de 1 Gbit/s. Esa cuenta te avisa que necesitas varias máquinas o servir imágenes desde otro lugar.',
       ],
+      why: 'Las unidades no son un detalle menor: en 1999 la NASA perdió la sonda Mars Climate Orbiter porque un equipo entregó datos en unidades inglesas (libras-fuerza) y otro los leyó como métricas (newtons). Por costumbre, la red se mide en bits y el disco en bytes; mezclarlas te desvía 8 veces sin que nada avise. Por eso las cuentas se escriben con la unidad al lado.',
       commonMistake:
         'Confundir MB con Mb (megabytes con megabits): te equivocas 8 veces. Otro clásico: olvidar las copias, los índices y los respaldos, que multiplican el espacio real que ocupan tus datos.',
       hudPills: [
@@ -238,6 +242,7 @@ const lesson: Lesson = {
         'Ojo con la fecha: la versión más citada es de ~2012 y sus valores vienen de 2001. Colin Scott (2012) mostró que el hardware mejoró mucho desde entonces (sobre todo los SSD) y que sus valores por año son extrapolaciones aproximadas. Lo que no mejora es la velocidad de la luz: cruzar el planeta sigue costando lo mismo.',
         'Un dato más reciente de otra fuente: Brendan Gregg («Systems Performance», 2013) da ~120 ns para memoria principal, 1–10 ms para un disco giratorio y ~40 ms para ir por internet de San Francisco a Nueva York. Mismos órdenes de magnitud.',
       ],
+      why: 'Grace Hopper repartía en sus charlas trozos de cable de unos 30 cm: la distancia máxima que recorre la luz en un nanosegundo. Con ellos explicaba a militares por qué un mensaje vía satélite tardaba tanto. La tabla de Dean y Norvig persigue lo mismo: que sientas las distancias entre operaciones, porque la física pone un piso que ningún hardware nuevo baja.',
       recapTable: {
         headers: ['Operación (Dean/Norvig, ~2012)', 'Tiempo', 'Comparado con RAM'],
         rows: [

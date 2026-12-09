@@ -146,6 +146,7 @@ const lesson: Lesson = {
         'El dato que cambia el diseño es el Fanout: cada post debe llegar a todos los seguidores del autor. Con 200 seguidores de promedio (supuesto), 1,000 posts/s se vuelven 200,000 inserciones de timeline por segundo. Pero una cuenta con 50 millones de seguidores genera 50 millones de inserciones con un solo post: 250 segundos de toda esa capacidad para una foto.',
         'Memoria: guardar los últimos 800 ids por usuario (como Twitter en 2013) × 16 bytes (id del post + puntaje) ≈ 13 KB por usuario; × 100 M DAU ≈ 1.3 TB antes de la sobrecarga de Redis: hace falta un clúster con sharding. Posts: 10⁸/día × 1 KB ≈ 100 GB/día ≈ 36 TB/año, sin contar fotos (que van a Object Storage).',
       ],
+      why: 'Los picos de un feed no los anuncia el promedio. El 3 de agosto de 2013, durante la emisión de «El castillo en el cielo» en Japón, Twitter registró 143,199 tweets en un segundo, unas 25 veces su promedio de entonces (unos 5,700 por segundo); el mismo post recuerda que en el Mundial de 2010 cada gol lo dejaba caído por momentos (blog de Twitter, 2013). Por eso se estima el peor caso.',
       commonMistake:
         'Calcular solo con el promedio de seguidores. El costo del fanout lo dominan unas pocas cuentas enormes: el promedio (200) esconde la cola larga (50 millones). Pregunta siempre por el peor autor, no por el típico.',
       infoCard: {
@@ -206,6 +207,7 @@ const lesson: Lesson = {
         'GET /feed?limit=20&cursor=… responde 200 con {items, next_cursor}. Es paginación por cursor: el cliente pide «los siguientes 20 después de este punto» devolviendo tal cual el texto opaco que recibió; por dentro es el id del último post visto. Un cursor alterado o demasiado viejo responde 400 y la app recarga desde arriba.',
         'PUT /users/{id}/following/{target} sigue a una cuenta y DELETE sobre la misma ruta deja de seguirla: repetirlos deja el mismo estado, así que no necesitan clave. DELETE /posts/{id} responde 204 (404 si no existe, 403 si no es tuyo) y PATCH /posts/{id} cambia la visibilidad.',
       ],
+      why: 'Slack contó en 2017 por qué su API pasó de OFFSET a cursores (Michael Hahn, Slack Engineering): con datos que se escriben sin parar, la ventana de cada página se corre y repite o salta resultados. Eligió un cursor opaco, codificado en Base64, para poder cambiar por dentro la forma de paginar de cada endpoint sin romper a quien usa la API. Un feed, donde siempre entra contenido arriba, sufre lo mismo.',
       callout: {
         kind: 'idea',
         title: '¿Por qué un cursor opaco?',
@@ -271,6 +273,7 @@ const lesson: Lesson = {
         'Timelines: en Redis, un conjunto ordenado (sorted set) por usuario, timeline:{user_id}, con el post_id como miembro y como puntaje, recortado a 800 entradas. Solo guarda ids: el contenido se busca después en una caché de posts. Es un dato derivado: si se pierde, se reconstruye desde posts y follows.',
         '¿Por qué este reparto? Los posts necesitan durabilidad y crecen ~36 TB/año: van a una BD con sharding por author_id (SQL particionado o una de columna ancha). Los timelines necesitan lecturas de pocos milisegundos y se pueden reconstruir: van a RAM. Nunca armes el feed con un JOIN de todos los que sigues a 100,000 lecturas/s.',
       ],
+      why: 'Twitter llegó a este reparto en 2013: los home timelines vivían en Redis, solo con ids de tweet y de autor, copiados en 3 máquinas y solo para quienes habían entrado en los últimos 30 días; si un timeline no estaba en caché, se reconstruía leyendo del disco (High Scalability, 2013). Tratar el timeline como dato derivado permite guardarlo en RAM sin miedo: perderlo cuesta latencia, no información.',
       whenNotToUse:
         'Materializar timelines sobra con pocos miles de usuarios: un SELECT con índice (author_id, created_at) sobre las cuentas que sigues responde bien y te ahorra workers, Redis y reconstrucciones. Materializa cuando la consulta al leer ya no aguante la carga del paso 2.',
       infoCard: {
@@ -385,6 +388,7 @@ const lesson: Lesson = {
         'Borrados: no persigues el post en millones de timelines. Marcas state = DELETED y subes version: una lápida (tombstone). Al hidratar, el servicio de Feed descarta todo post con lápida o que ya no puedes ver, y un worker limpia los timelines después, sin prisa. Ese filtro al leer es lo que protege la invariante.',
         'Reintentos viejos: si un worker lento reprocesa «post_creado» después del borrado, el id vuelve a un timeline, pero la lápida lo filtra al leer: no resucita. El worker además compara versiones y descarta eventos con version menor a la guardada. Y el fanout es idempotente: un ZADD repetido del mismo post_id deja una sola entrada.',
       ],
+      why: 'Las lápidas vienen de las bases de datos replicadas. Cassandra no borra un valor al instante: escribe un tombstone, porque si una réplica estaba caída durante el borrado y vuelve con su copia vieja, sin la marca el dato «resucita» como zombi; por eso guarda las lápidas 10 días por defecto (gc_grace_seconds, documentación de Apache Cassandra). Un feed tiene el mismo riesgo: copias del id en millones de timelines.',
       callout: {
         kind: 'warning',
         title: 'Cambios de visibilidad y de seguidores',

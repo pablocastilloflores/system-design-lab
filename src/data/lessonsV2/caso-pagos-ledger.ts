@@ -164,6 +164,7 @@ const lesson: Lesson = {
         'Disco: 8 millones × ~200 bytes ≈ 1.6 GB al día ≈ 0.6 TB al año, más índices. Y no se borra: los registros contables se conservan años por exigencias legales y de auditoría (el plazo depende del país). Un PostgreSQL bien dimensionado lo aguanta bastante tiempo: el volumen no es el reto.',
         'El reto está en otro lado: (1) la red con el PSP falla de formas ambiguas; (2) los webhooks llegan duplicados y desordenados; (3) todas las comisiones caen en UNA cuenta de la plataforma, así que 600 escrituras por segundo pelean por la misma fila de saldo. Es contención, como el asiento 14 del caso de reservas.',
       ],
+      why: 'Modern Treasury llama cuenta caliente (hot account) a la que recibe un gran volumen de entradas, como la de comisiones de una plataforma, y su guía «Design a Ledger for Concurrency» (2026) recomienda no ponerle condiciones de saldo: bloquear solo las cuentas de usuario y dejar que las entradas de la cuenta caliente se apliquen de forma asíncrona. Por eso esta estimación busca contención, no solo volumen.',
       commonMistake:
         'Estimar solo QPS y concluir «es poco tráfico, cualquier cosa sirve». En pagos, 20 escrituras por segundo con un error de redondeo o un cobro duplicado cuestan más que 20,000 lecturas lentas. La estimación te dice cuántas máquinas; la invariante te dice cómo escribir cada fila.',
       infoCard: {
@@ -226,6 +227,7 @@ const lesson: Lesson = {
         'POST /payments/{id}/refunds con {amount_minor} e Idempotency-Key crea un reembolso total o parcial; nunca puede superar lo capturado menos lo ya reembolsado. GET /payments/{id} devuelve el estado y su historial. GET /accounts/{id}/balance devuelve el saldo del vendedor calculado desde el ledger, nunca un número escrito a mano.',
         'POST /webhooks/psp lo llama la pasarela: verifica la firma, guarda el evento crudo con su event_id como clave única y responde 2xx enseguida; un worker lo procesa después. Stripe reintenta hasta 3 días, no garantiza el orden y puede repetir un evento: recomienda registrar los event IDs ya procesados (documentación de Stripe, 2026).',
       ],
+      why: 'Separar autorizar de capturar resuelve un problema viejo del pago con tarjeta: el monto final o la entrega se conocen después de la compra. Stripe pone el ejemplo del hotel, que autoriza el total antes de la llegada y captura cuando el huésped se va, y advierte que algunos estados de cuenta no distinguen una autorización de un cobro, lo que confunde a los clientes (Stripe, 2026). La clave de idempotencia protege cada paso.',
       callout: {
         kind: 'idea',
         title: 'Qué guarda Stripe con tu clave',
@@ -293,6 +295,7 @@ const lesson: Lesson = {
         '¿Por qué enteros? En binario, 0.1 + 0.2 da 0.30000000000000004 (pruébalo en la consola de JavaScript): un float no representa exacta la mayoría de los decimales y los errores se acumulan. Stripe recibe los montos en la unidad menor de la moneda: 1099 son 10.99 USD, y en monedas sin decimales, 500 son 500 JPY (Stripe, 2026). Por eso cada monto viaja con su moneda.',
         'Inmutable y solo de agregar (append-only): las entradas nunca se actualizan ni se borran; quita los permisos de UPDATE y DELETE al usuario de la aplicación. El saldo se deriva con SUM de las entradas de la cuenta. Para leerlo rápido se materializa en account_balances(account_id, posted, pending, version), actualizado en la MISMA transacción de BD que inserta las entradas.',
       ],
+      why: 'Los errores de redondeo binario tienen una historia trágica: el 25 de febrero de 1991, en Dhahran, una batería Patriot no interceptó un misil Scud porque su reloj sumaba décimas de segundo y 0.1 no es exacto en binario; tras unas 100 horas encendida acumulaba un error de 0.34 s, y murieron 28 soldados (GAO, 1992). En dinero el error por operación es diminuto, pero se acumula igual.',
       commonMistake:
         'Guardar el dinero como FLOAT o DOUBLE «porque tiene decimales», o modelar el saldo como una columna que se cambia con UPDATE … SET saldo = saldo + x sin ninguna entrada que lo explique. Pierdes centavos por redondeo, pierdes la historia y, si dos procesos lo hacen a la vez sin bloqueo, pierdes también actualizaciones.',
       whenNotToUse:
@@ -423,6 +426,7 @@ const lesson: Lesson = {
         'Saldos que no pueden quedar en negativo: antes de debitar a un vendedor (un reembolso, un retiro a su banco) hay que comprobar el saldo y escribir sin que otro proceso se cuele entre ambos pasos. Opción pesimista: SELECT … FROM account_balances WHERE account_id IN (…) ORDER BY account_id FOR UPDATE; validas; insertas las entradas; actualizas saldos; COMMIT.',
         'Ordenar por account_id evita interbloqueos, igual que al apartar varios asientos. Opción optimista: UPDATE account_balances SET posted = posted - :x, version = version + 1 WHERE account_id = :a AND posted >= :x; cero filas = saldo insuficiente. TigerBeetle lo ofrece como bandera de cuenta, debits_must_not_exceed_credits: rechaza la transferencia que dejaría los débitos por encima de los créditos.',
       ],
+      why: 'Pat Helland lo resumió en 2007 con el título de un artículo de su blog en MSDN, «Accountants Don\'t Use Erasers» (los contadores no usan borrador): en un sistema serio, cada cambio se registra como una entrada nueva y la historia nunca se sobrescribe. Las entradas inmutables y los asientos de reverso aplican esa regla, y la máquina de estados que solo avanza impide que un webhook viejo deshaga lo ocurrido.',
       callout: {
         kind: 'idea',
         title: 'Prueba de cordura en una consulta',

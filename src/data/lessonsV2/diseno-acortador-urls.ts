@@ -150,6 +150,7 @@ const lesson: Lesson = {
         'Almacenamiento: supón 500 bytes por fila (URL larga, código, fechas y dueño). 10⁶ × 500 B = 500 MB al día ≈ 180 GB al año ≈ 0.9 TB en 5 años, unos 1,800 millones de enlaces. Cabe en un PostgreSQL con réplicas: todavía no hace falta Sharding.',
         'Ancho de banda: una respuesta 302 es casi solo cabeceras; supón 500 bytes. 3,000 × 500 B ≈ 1.5 MB/s en pico: trivial. Caché: si el 20% de los enlaces recibe casi todos los clics (supuesto 80/20), guardar el 20% de los clics diarios cuesta 2×10⁷ × 500 B ≈ 10 GB de RAM: cabe en un solo nodo Redis.',
       ],
+      why: 'Estimar antes de diseñar es una costumbre que Google volvió famosa: Jeff Dean la defendió en su charla de LADIS 2009, con su lista de «números que todo ingeniero debería conocer», para descartar en una servilleta los diseños que no escalan antes de escribir código. Aquí la cuenta revela que el sistema vive de lecturas, y ese dato decide la arquitectura antes de dibujar una sola caja.',
       infoCard: {
         title: 'Napkin math (todo son supuestos)',
         rows: [
@@ -197,6 +198,7 @@ const lesson: Lesson = {
         'Idempotencia: si la app reintenta el POST tras un timeout, podrías crear dos códigos para la misma intención. Exige una cabecera Idempotency-Key: el servidor guarda la clave junto con la respuesta y, ante el reintento, devuelve el mismo código. GET y DELETE ya son idempotentes por naturaleza.',
         '¿301 o 302? RFC 9110 (2022, §15.1) incluye el 301 entre los códigos cacheables por defecto: el navegador puede recordar el destino y no volver a preguntarte. Ahorras tráfico, pero pierdes el conteo de clics y no puedes desactivar el enlace para quien ya lo visitó. El 302 no es cacheable por defecto: cada clic pasa por ti. Elegimos 302.',
       ],
+      why: 'Un timeout no dice si el servidor alcanzó a crear el recurso, y reintentar a ciegas un POST puede duplicarlo. Stripe explicó en 2017 (Brandur Leach, «Designing robust and predictable APIs with idempotency») cómo su cabecera Idempotency-Key permite reintentar sin cobrar dos veces; hoy la IETF trabaja en estandarizarla. Un enlace duplicado no es grave, pero el patrón es el mismo que protege un pago.',
       whenNotToUse:
         'El 301 sí conviene cuando el destino nunca cambiará y no necesitas contar clics, por ejemplo al migrar un dominio antiguo al nuevo: dejas que navegadores y buscadores recuerden la redirección y te ahorras ese tráfico.',
       hudPills: [
@@ -301,6 +303,7 @@ const lesson: Lesson = {
         'Recorrido de un clic en go.ly/aB9x2K: (1) DNS y TLS llevan al navegador hasta el balanceador; (2) una réplica de la API busca «aB9x2K» en Redis; (3) si hay acierto, responde 302 con Location en pocos milisegundos; (4) si falla, lee una réplica de PostgreSQL, guarda el resultado en Redis con TTL y responde; (5) en paralelo, publica el evento de clic sin esperarlo.',
         'Separar lectura y escritura permite tener muchas réplicas de redirección sin tocar la creación, y que un pico viral no frene a quien crea enlaces. Como las réplicas no guardan estado, el balanceador puede sumar o quitar réplicas, o rodear una caída, sin que nadie lo note.',
       ],
+      why: 'Poner una caché delante de la base de datos y separar el camino de lectura es la respuesta clásica a una carga dominada por lecturas. Facebook describió en NSDI 2013 («Scaling Memcache at Facebook», Nishtala y coautores) cómo una capa de memcached frente a MySQL atendía miles de millones de peticiones por segundo, de modo que la BD solo veía los fallos de caché. El acortador aplica la misma idea a menor escala.',
       whenNotToUse:
         'No hacen falta dos microservicios el día 1: con 30 QPS de escritura, un solo servicio con dos rutas (POST y GET) y despliegue único es más fácil de operar. Sepáralos cuando la carga o los equipos lo pidan; el diagrama lógico sigue siendo el mismo.',
       hudPills: [

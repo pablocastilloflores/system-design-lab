@@ -91,6 +91,7 @@ const lesson: Lesson = {
         'Hay dos problemas distintos y cada uno tiene su herramienta. Demasiadas LECTURAS: copiar el mismo dato en varias máquinas (replicación). Demasiados DATOS o ESCRITURAS para una máquina: repartir filas distintas entre varias máquinas (sharding). Confundirlos es uno de los errores más caros de este módulo.',
         'Orden recomendado para escalar datos: primero índices y consultas eficientes, luego caché, luego réplicas de lectura y, solo si nada de eso basta, sharding. Cada escalón suma complejidad que tendrás que operar para siempre.',
       ],
+      why: 'Le pasa a casi toda empresa que crece. Figma contó en 2024 que su pila de bases de datos creció casi 100 veces desde 2020: empezó con un solo PostgreSQL en la instancia física más grande de AWS y, a fines de 2022, ya sumaba caché, réplicas de lectura y una docena de bases separadas por grupos de tablas, antes de partir filas (Figma, «How Figma’s databases team lived to tell the scale», 2024).',
       commonMistake:
         'Agregar réplicas o shards sin mirar antes EXPLAIN. Si la base de datos va lenta por una consulta sin índice, cada réplica repite el mismo escaneo completo: multiplicas máquinas y costo, no velocidad.',
       hudPills: [
@@ -251,6 +252,7 @@ const lesson: Lesson = {
         'Esa decisión es la clave de partición: la columna que decide a qué shard va cada fila. Una buena clave reparte parejo y mantiene juntas las filas que se consultan juntas. En una red social, user_id suele ser buena: todas las publicaciones de un usuario quedan en el mismo shard.',
         'Una mala clave crea un shard caliente: uno que recibe mucho más tráfico que los demás. Por país, arde el shard del país más grande. Por fecha, todas las escrituras de hoy caen en el mismo shard. Y aunque la clave sea buena, una sola clave viral (la cuenta de una celebridad) puede concentrar el tráfico en un único shard.',
       ],
+      why: 'Notion lo hizo en 2021, cuando su único PostgreSQL ya no daba más: picos de CPU que despertaban a los ingenieros de guardia y un proceso de limpieza (VACUUM) que se atascaba sin liberar espacio. Repartió los datos en 480 shards lógicos sobre 32 bases físicas, con el ID del espacio de trabajo como clave de partición, porque cada bloque pertenece a uno solo (Notion, «Herding elephants», 2021).',
       whenNotToUse:
         'Es el último escalón. Las consultas que cruzan shards (JOINs, totales, «ordena a todos los usuarios») se vuelven lentas o imposibles; un cambio que toca dos shards ya no es una transacción ACID simple; y cambiar la clave después obliga a mover todos los datos. Si una máquina más grande o réplicas de lectura alcanzan, quédate ahí.',
       commonMistake:
@@ -304,6 +306,7 @@ const lesson: Lesson = {
         'El Consistent Hashing (Karger y otros, STOC 1997) pone claves y servidores sobre un anillo de valores hash. Cada clave pertenece al primer servidor que encuentra avanzando en sentido horario. Si agregas un servidor, solo le quita claves a su vecino: en promedio se mueve ~1/N de las claves. Con 5 servidores, ~20 % en vez del 80 %.',
         'Con pocos puntos en el anillo, el reparto sale disparejo. Por eso cada servidor ocupa muchos puntos: los nodos virtuales. Amazon lo describió en Dynamo (SOSP 2007): la carga queda más pareja, si un servidor cae su carga se reparte entre muchos (no solo en el vecino) y un servidor más potente puede recibir más puntos.',
       ],
+      why: 'Karger, Leighton, Lewin y otros lo inventaron en el MIT para aliviar los «puntos calientes» de la web: un sitio popular recibe tantas peticiones que queda inutilizable. Repartir el contenido entre cachés con un hash común fallaba porque las máquinas caen y vuelven, y cada cliente ve una lista distinta de cachés activas (STOC 1997). Leighton y Lewin fundaron Akamai en 1998 sobre esas ideas.',
       commonMistake:
         'Creer que los nodos virtuales dividen una clave viral. Una misma clave siempre cae en el mismo punto del anillo, o sea, en un solo servidor. Para una clave caliente necesitas caché delante o partirla a propósito (likes:42:0 … likes:42:9, y sumar al leer).',
       infoCard: {

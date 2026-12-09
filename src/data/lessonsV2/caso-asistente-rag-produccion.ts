@@ -168,6 +168,7 @@ const lesson: Lesson = {
         'Índice (supuesto): 10,000 documentos por tenant × 10 fragmentos = 20 millones de fragmentos. Con text-embedding-3-small cada vector tiene 1,536 números (OpenAI, 2026); en float32 son 4 bytes cada uno, ≈ 6 KB por vector y ≈ 123 GB solo de vectores. Encima va el grafo HNSW, el índice que encuentra vecinos parecidos sin comparar todos los vectores; supón +50% y mídelo en tu base.',
         'Embeddings: indexar todo desde cero son 20 M × 500 = 10,000 millones de tokens; a $0.02 por millón (OpenAI, 2026) cuesta ≈ $200. La ingesta diaria (supuesto: 200,000 fragmentos nuevos o cambiados) cuesta ≈ $2. Conclusión: la factura la dominan la generación y la RAM del índice. Re-indexar es barato en dinero pero caro en tiempo, y eso marcará el paso 6.',
       ],
+      why: 'Las API de LLM cobran por token, no por petición, y el token de salida suele costar varias veces el de entrada: en la lista de precios de Anthropic usada en este paso, 5 veces. Por eso un sistema pequeño en QPS puede costar decenas de miles de dólares al mes. Anthropic lanzó la caché de prompts en agosto de 2024 justamente para abaratar la parte del prompt que se repite en cada llamada.',
       commonMistake:
         'Estimar con el promedio diario (2.3/s) en vez del pico (≈ 20/s), o contar peticiones en vez de tokens. Dos consultas pesan igual en el QPS, pero una que arrastra 20 fragmentos (≈ 11,500 tokens) cuesta casi el triple que una con 5.',
       whenNotToUse:
@@ -251,6 +252,7 @@ const lesson: Lesson = {
         'Ingesta: POST /v1/documents (el archivo se sube aparte con una URL prefirmada) responde 202 Accepted con { doc_id, version, status: "queued" }, y GET /v1/documents/{doc_id} muestra queued → indexing → ready o failed. Lleva Idempotency-Key: reintentar la subida no crea versiones duplicadas.',
         'Cuotas: antes del primer byte, el gateway reserva del saldo del tenant los tokens estimados (entrada + max_output_tokens) y al final ajusta con el uso real. Sin saldo: 429 con Retry-After y un cuerpo que dice qué cuota se agotó. 429 significa «superaste TU cuota»; si el proveedor está caído, responde 503: no mezcles los dos.',
       ],
+      why: 'Jakob Nielsen resumió en 1993 los tres límites del tiempo de respuesta: 0.1 s se siente instantáneo, 1 s mantiene el hilo de pensamiento y hacia los 10 s la persona pierde la atención. Una respuesta larga de un LLM supera con facilidad ese último límite; por eso las API de los proveedores transmiten los tokens por SSE: el primero aparece pronto y el resto llega mientras se lee.',
       commonMistake:
         'Enviar el 200 y empezar a transmitir antes de revisar el JWT, el saldo y los permisos. Si la cuota falla después, ya no puedes devolver 429. Valida todo lo barato antes del primer byte y deja para el flujo solo lo que de verdad ocurre durante la generación.',
       whenNotToUse:
@@ -424,6 +426,7 @@ const lesson: Lesson = {
         'Camino de consulta (en línea): gateway (JWT y cuota) → orquestador → caché semántica aislada → embedding de la pregunta → búsqueda híbrida con filtro de tenant y grupos → Reranking → LLM con streaming → Guardrails de salida (cada cita debe existir y estar autorizada) → eventos SSE al cliente.',
         'Presupuesto del TTFT (supuesto de diseño): si la meta es 2 s en p95, reparte, por ejemplo, ≤ 300 ms para caché, búsqueda y Reranking, y el resto para la cola y el prefill del modelo. Los dos caminos solo se tocan en PostgreSQL y en el índice: se escalan y despliegan por separado, y una avalancha de documentos no sube el TTFT.',
       ],
+      why: 'El artículo que dio nombre a RAG (Lewis y coautores, Facebook AI Research, NeurIPS 2020) ya separaba los dos tiempos: un índice denso de vectores de Wikipedia, construido de antemano, y un buscador neuronal que lo consulta en cada pregunta. En producción esa separación se vuelve arquitectura: la ingesta es lenta, llega en ráfagas y puede reintentarse; la consulta tiene un presupuesto de TTFT y no puede esperar.',
       whenNotToUse:
         'Si el corpus es pequeño y cambia una vez al mes (un manual de 200 páginas para un solo cliente), cola, Outbox y workers son sobreingeniería: un script nocturno que re-indexa todo basta, y te ahorras tres piezas que vigilar.',
       commonMistake:
