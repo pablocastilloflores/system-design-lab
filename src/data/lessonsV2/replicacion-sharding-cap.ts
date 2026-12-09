@@ -455,14 +455,14 @@ const lesson: Lesson = {
             analogy: 'Una sola libreta de reservas que todos consultan antes de vender.',
           },
         },
-        { id: 'causal', label: 'Causal', sublabel: 'Pregunta → respuesta', kind: 'db', x: 650, y: 170, tone: 'blue', status: 'normal' },
+        { id: 'causal', label: 'Causal', sublabel: 'Pregunta → respuesta', kind: 'db', x: 650, y: 145, tone: 'blue', status: 'normal' },
         {
           id: 'session',
           label: 'De sesión',
           sublabel: 'Tu perfil no retrocede',
           kind: 'db',
           x: 650,
-          y: 290,
+          y: 315,
           tone: 'lavender',
           status: 'normal',
           inspector: {

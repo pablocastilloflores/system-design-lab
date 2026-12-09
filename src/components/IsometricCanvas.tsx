@@ -177,11 +177,14 @@ function isMobileClient(node: DiagramNode): boolean {
 }
 
 function isBotClient(node: DiagramNode, isHot: boolean): boolean {
+  if (/atacante|malicioso|bot abusiv/i.test(`${node.label} ${node.sublabel ?? ''}`)) return true
   if (node.kind !== 'client') return false
-  return (
-    node.tone === 'coral' ||
-    isHot ||
-    /bot|abusiv|atac/i.test(`${node.label} ${node.sublabel ?? ''}`)
+  return node.tone === 'coral' || isHot || /\bbot\b|abusiv/i.test(`${node.label} ${node.sublabel ?? ''}`)
+}
+
+function isAuthSecurityNode(node: DiagramNode): boolean {
+  return /oidc|terminaci[oó]n tls|servicio auth|guardia rbac|waf|autorizaci[oó]n|secretos/i.test(
+    `${node.label} ${node.sublabel ?? ''}`,
   )
 }
 
@@ -191,11 +194,14 @@ function getMaquetteSprite(
   isHot: boolean,
   isDown: boolean,
 ): string | null {
+  if (isBotClient(node, isHot)) return '/assets/sprites/bot-normal.jpg'
   if (node.kind === 'client') {
-    if (isBotClient(node, isHot)) return '/assets/sprites/bot-normal.jpg'
     if (isCrowdClient(node)) return '/assets/sprites/crowd-normal.jpg'
     if (isMobileClient(node)) return '/assets/sprites/mobile-normal.jpg'
     return '/assets/sprites/client-normal.jpg'
+  }
+  if (isAuthSecurityNode(node) && (node.kind === 'api' || node.kind === 'service' || node.kind === 'lb')) {
+    return '/assets/sprites/cdn-normal.jpg'
   }
   if (node.kind === 'dns') return '/assets/sprites/dns-normal.jpg'
   if (node.kind === 'lb') return '/assets/sprites/lb-normal.jpg'
@@ -213,6 +219,16 @@ function getMaquetteSprite(
   if (node.kind === 'otel') return '/assets/sprites/otel-normal.jpg'
   if (node.kind === 'llm') return '/assets/sprites/llm-normal.jpg'
   return null
+}
+
+type SpriteColorVariant = 'default' | 'blue' | 'green' | 'violet' | 'amber'
+
+function resolveSpriteClass(variant: SpriteColorVariant): string {
+  if (variant === 'blue') return 'iso-sprite-blue'
+  if (variant === 'green') return 'iso-sprite-green'
+  if (variant === 'violet') return 'iso-sprite-violet'
+  if (variant === 'amber') return 'iso-sprite-amber'
+  return 'iso-sprite-img'
 }
 
 /** Split prism label cleanly into 1 or 2 crisp lines to fit inside the rounded top face */
@@ -400,6 +416,7 @@ function IsometricEntity({
   queueCount,
   liveCpuPct,
   clientScreenState,
+  spriteVariant = 'default',
   onSelect,
 }: {
   node: DiagramNode
@@ -410,6 +427,7 @@ function IsometricEntity({
   queueCount: number
   liveCpuPct?: number
   clientScreenState: 'idle' | 'loading' | 'ok' | 'fail'
+  spriteVariant?: SpriteColorVariant
   onSelect: () => void
 }) {
   const effectiveTone: SemanticTone = isDown || isHot ? 'coral' : node.tone
@@ -469,17 +487,21 @@ function IsometricEntity({
         const maquetteSprite = getMaquetteSprite(node, isHot, isDown)
         if (maquetteSprite) {
           const isBot = isBotClient(node, isHot)
-          const isAltClient =
-            node.kind === 'client' && !isBot && !crowd && !mobile && (node.tone === 'blue' || node.tone === 'olive')
-          const spriteClass = isAltClient ? 'iso-sprite-alt' : 'iso-sprite-img'
+          const spriteClass = isBot ? 'iso-sprite-img' : resolveSpriteClass(spriteVariant)
           const ledColor =
             isDown || isBot
               ? '#e55a4f'
               : isHot
                 ? '#e88b3a'
-                : isProcessing
+                : spriteVariant === 'green'
                   ? '#79b859'
-                  : '#5a9be8'
+                  : spriteVariant === 'violet'
+                    ? '#9c7bf2'
+                    : spriteVariant === 'amber'
+                      ? '#e88b3a'
+                      : isProcessing
+                        ? '#79b859'
+                        : '#5a9be8'
           return (
             <g className={isProcessing && !isDown ? 'anim-maquette-active' : undefined}>
               {/* Solid inner core backing so grid lines never bleed through the porcelain chassis */}
@@ -1370,7 +1392,7 @@ function HardShadowPill({
   iconKind?: 'users' | 'laptop' | 'phone' | 'db' | 'request' | 'response' | 'event' | 'error'
 }) {
   const rx = Math.min(11, height / 2)
-  const textShiftX = iconKind ? 6 : 0
+  const textCenterX = iconKind ? 22 + (width - 26) / 2 : width / 2
   return (
     <g transform={`translate(${x}, ${y})`}>
       <rect x="0" y="2.2" width={width} height={height} rx={rx} fill="var(--svg-pill-shadow)" />
@@ -1391,7 +1413,7 @@ function HardShadowPill({
       )}
       {lines.length === 1 ? (
         <text
-          x={width / 2 + textShiftX}
+          x={textCenterX}
           y={height / 2 + fontSize * 0.35}
           textAnchor="middle"
           fill="var(--text-primary)"
@@ -1405,7 +1427,7 @@ function HardShadowPill({
         lines.map((line, i) => (
           <text
             key={i}
-            x={width / 2 + textShiftX}
+            x={textCenterX}
             y={12.5 + i * 12}
             textAnchor="middle"
             fill="var(--text-primary)"
@@ -2233,47 +2255,67 @@ export function IsometricCanvas({
             })}
           </g>
 
-          {/* Living Editorial 3D Isometric Entities */}
+          {/* Living Editorial 3D Isometric Entities (auto-differentiated color when same sprite repeats!) */}
           <g className="layer-ents">
-            {layout.nodes.map(({ node }) => {
-              let isHot = node.status === 'hot'
-              let isDown = node.status === 'down'
-              let queueCount = 0
-              let liveCpuPct: number | undefined
+            {(() => {
+              const spriteCounts = new Map<string, number>()
+              const paletteCycle: SpriteColorVariant[] = ['default', 'blue', 'green', 'violet', 'amber']
 
-              if (showLiveMetrics && simResult) {
-                if (node.kind === 'api' || node.kind === 'service') {
-                  liveCpuPct = simResult.apiCpuPct
-                  if (simResult.bottleneck === 'outage') {
-                    isDown = true
-                  } else if (simResult.apiCpuPct >= 82) {
-                    isHot = true
-                    queueCount = Math.ceil((simResult.apiCpuPct - 75) / 7)
-                  }
-                } else if (node.kind === 'db') {
-                  liveCpuPct = simResult.dbCpuPct
-                  if (simResult.dbCpuPct >= 82) {
-                    isHot = true
-                    queueCount = Math.ceil((simResult.dbCpuPct - 75) / 7)
+              return layout.nodes.map(({ node }) => {
+                let isHot = node.status === 'hot'
+                let isDown = node.status === 'down'
+                let queueCount = 0
+                let liveCpuPct: number | undefined
+
+                if (showLiveMetrics && simResult) {
+                  if (node.kind === 'api' || node.kind === 'service') {
+                    liveCpuPct = simResult.apiCpuPct
+                    if (simResult.bottleneck === 'outage') {
+                      isDown = true
+                    } else if (simResult.apiCpuPct >= 82) {
+                      isHot = true
+                      queueCount = Math.ceil((simResult.apiCpuPct - 75) / 7)
+                    }
+                  } else if (node.kind === 'db') {
+                    liveCpuPct = simResult.dbCpuPct
+                    if (simResult.dbCpuPct >= 82) {
+                      isHot = true
+                      queueCount = Math.ceil((simResult.dbCpuPct - 75) / 7)
+                    }
                   }
                 }
-              }
 
-              return (
-                <IsometricEntity
-                  key={node.id}
-                  node={node}
-                  isHot={isHot}
-                  isDown={isDown}
-                  isProcessing={visibleProcessingNodeId === node.id}
-                  isSelected={selectedNodeId === node.id}
-                  queueCount={queueCount}
-                  liveCpuPct={liveCpuPct}
-                  clientScreenState={visibleClientScreenState}
-                  onSelect={() => setSelectedNodeId((prev) => (prev === node.id ? null : node.id))}
-                />
-              )
-            })}
+                // Compute distinct visual variant whenever multiple nodes share the same sprite
+                const sp = getMaquetteSprite(node, isHot, isDown) ?? node.kind
+                const occ = spriteCounts.get(sp) ?? 0
+                spriteCounts.set(sp, occ + 1)
+
+                let spriteVariant: SpriteColorVariant = 'default'
+                if (/\bblue\b/i.test(node.label)) {
+                  spriteVariant = 'blue'
+                } else if (/\bgreen\b/i.test(node.label)) {
+                  spriteVariant = 'green'
+                } else if (occ > 0) {
+                  spriteVariant = paletteCycle[occ % paletteCycle.length]
+                }
+
+                return (
+                  <IsometricEntity
+                    key={node.id}
+                    node={node}
+                    isHot={isHot}
+                    isDown={isDown}
+                    isProcessing={visibleProcessingNodeId === node.id}
+                    isSelected={selectedNodeId === node.id}
+                    queueCount={queueCount}
+                    liveCpuPct={liveCpuPct}
+                    clientScreenState={visibleClientScreenState}
+                    spriteVariant={spriteVariant}
+                    onSelect={() => setSelectedNodeId((prev) => (prev === node.id ? null : node.id))}
+                  />
+                )
+              })
+            })()}
           </g>
 
           {/* 60fps Volumetric Glowing Energy Orbs along 3D Glass Conduits */}

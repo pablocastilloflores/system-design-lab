@@ -62,10 +62,11 @@ export function measurePill(
   paddingX = 18,
   minWidth = 54,
   iconExtra = 0,
+  singleLine = false,
 ): { width: number; height: number; lines: string[] } {
   const trimmed = text.trim()
   let lines: string[] = [trimmed]
-  if (trimmed.length > 20 && trimmed.includes(' ')) {
+  if (!singleLine && trimmed.length > 20 && trimmed.includes(' ')) {
     const words = trimmed.split(' ')
     const mid = Math.ceil(trimmed.length / 2)
     let bestSplit = 1
@@ -83,7 +84,7 @@ export function measurePill(
   }
 
   const maxChars = Math.max(...lines.map((l) => l.length))
-  const charWidth = fontSize * 0.64
+  const charWidth = fontSize * 0.68
   const width = Math.max(minWidth, Math.ceil(maxChars * charWidth + paddingX + iconExtra))
   const height = lines.length > 1 ? 32 : 22
   return { width, height, lines }
@@ -230,38 +231,8 @@ function buildIsometricWaypoints(
     return { waypoints: [start, e1, e2, end], control }
   }
 
-  // Single link: if almost already on a 2:1 isometric axis (|dy/dx| ≈ 0.5), keep ultra-clean straight line
-  const absSlope = Math.abs(dy) / Math.max(1, Math.abs(dx))
-  if (Math.abs(dy) < 10) {
-    // Horizontal link: crisp straight architectural connector
-    return { waypoints: [start, end], control: { x: mx, y: my } }
-  }
-  if (Math.abs(absSlope - 0.5) < 0.12) {
-    return { waypoints: [start, end], control: { x: mx, y: my } }
-  }
-
-  // True 2:1 isometric dogleg: solve start + u*(1, -0.5) + v*(1, +0.5) = end
-  // Pick the elbow that keeps the path compact and aligned with the diamond grid!
-  const u = (dx - 2 * dy) / 2
-  const elbowA: Point = { x: start.x + u, y: start.y - 0.5 * u }
-  const v = (dx + 2 * dy) / 2
-  const elbowB: Point = { x: start.x + v, y: start.y + 0.5 * v }
-
-  // Choose elbow closer to our preferred bend side
-  const dotA = (elbowA.x - mx) * nx + (elbowA.y - my) * ny
-  const dotB = (elbowB.x - mx) * nx + (elbowB.y - my) * ny
-  const elbow = bend >= 0 ? (dotA >= dotB ? elbowA : elbowB) : dotA <= dotB ? elbowA : elbowB
-
-  // Guard against overly huge elbows on nearly vertical connections
-  const maxReach = dist * 0.85
-  if (Math.hypot(elbow.x - mx, elbow.y - my) > maxReach) {
-    const midY = my + ny * bend * 0.5
-    const e1: Point = { x: start.x + dx * 0.25, y: midY }
-    const e2: Point = { x: end.x - dx * 0.25, y: midY }
-    return { waypoints: [start, e1, e2, end], control: { x: mx, y: midY } }
-  }
-
-  return { waypoints: [start, elbow, end], control: elbow }
+  // Single link: clean direct architectural conduit (avoids wild elbows crossing other links!)
+  return { waypoints: [start, end], control: { x: mx, y: my } }
 }
 
 /**
@@ -312,12 +283,12 @@ export function solveDiagramLayout(
         height: node.sublabel ? 16 : 6,
       }
     } else {
-      // Client (crowd/laptop) and DB cylinders render a crisp micro-icon pill underneath
-      const cap = measurePill(node.label, 10, 18, 86, 16)
+      // External crisp micro-icon pill underneath every 3D maquette (single-line, guaranteed no icon overlap)
+      const cap = measurePill(node.label, 9.8, 22, 88, 22, true)
       const subExtra = node.sublabel ? 15 : 0
       const captionWidth = Math.max(
         cap.width,
-        node.sublabel ? Math.ceil(node.sublabel.length * 5.6 + 10) : 0,
+        node.sublabel ? Math.ceil(node.sublabel.length * 5.8 + 14) : 0,
       )
       captionBox = {
         x: node.x - captionWidth / 2,

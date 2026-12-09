@@ -104,14 +104,24 @@
   filter: contrast(1.09) saturate(1.14);
 }
 
-.iso-sprite-bot {
+.iso-sprite-blue {
   mix-blend-mode: multiply;
-  filter: brightness(0.76) contrast(1.28) sepia(0.32) hue-rotate(-38deg) saturate(1.9);
+  filter: hue-rotate(175deg) saturate(1.38) contrast(1.1);
 }
 
-.iso-sprite-alt {
+.iso-sprite-green {
   mix-blend-mode: multiply;
-  filter: hue-rotate(155deg) saturate(1.18) contrast(1.1);
+  filter: hue-rotate(82deg) saturate(1.32) contrast(1.1);
+}
+
+.iso-sprite-violet {
+  mix-blend-mode: multiply;
+  filter: hue-rotate(248deg) saturate(1.28) contrast(1.1);
+}
+
+.iso-sprite-amber {
+  mix-blend-mode: multiply;
+  filter: sepia(0.28) saturate(1.55) hue-rotate(-10deg) contrast(1.1);
 }
 
 .iso-sprite-dark-pad {
@@ -119,8 +129,10 @@
 }
 
 :root[data-theme='dark'] .iso-sprite-img,
-:root[data-theme='dark'] .iso-sprite-bot,
-:root[data-theme='dark'] .iso-sprite-alt {
+:root[data-theme='dark'] .iso-sprite-blue,
+:root[data-theme='dark'] .iso-sprite-green,
+:root[data-theme='dark'] .iso-sprite-violet,
+:root[data-theme='dark'] .iso-sprite-amber {
   mix-blend-mode: normal;
 }
 
