@@ -398,7 +398,7 @@ function IsometricEntity({
   const effectiveTone: SemanticTone = isDown || isHot ? 'coral' : node.tone
   const gradKey = TONE_GRADIENT_KEY[effectiveTone]
   const isDimmed = node.status === 'dimmed' && !isSelected
-  const opacity = isDimmed ? 0.34 : 1
+  const opacity = isDimmed ? 0.58 : 1
   const crowd = isCrowdClient(node)
   const mobile = isMobileClient(node)
   const titleLines = splitBlockTitle(node.label)
@@ -451,82 +451,72 @@ function IsometricEntity({
       {(() => {
         const maquetteSprite = getMaquetteSprite(node, isHot, isDown)
         if (maquetteSprite) {
-          const ledColor = isDown
-            ? '#e55a4f'
-            : isHot
-              ? '#e88b3a'
-              : isProcessing
-                ? '#79b859'
-                : '#5a9be8'
+          const isBotClient =
+            node.kind === 'client' &&
+            (node.tone === 'coral' || isHot || /bot|abusiv|atac/i.test(`${node.label} ${node.sublabel ?? ''}`))
+          const isAltClient =
+            node.kind === 'client' && !isBotClient && (node.tone === 'blue' || node.tone === 'olive')
+          const spriteClass = isBotClient
+            ? 'iso-sprite-bot'
+            : isAltClient
+              ? 'iso-sprite-alt'
+              : 'iso-sprite-img'
+          const ledColor =
+            isDown || isBotClient
+              ? '#e55a4f'
+              : isHot
+                ? '#e88b3a'
+                : isProcessing
+                  ? '#79b859'
+                  : '#5a9be8'
           return (
             <g className={isProcessing && !isDown ? 'anim-maquette-active' : undefined}>
+              {/* Solid inner core backing so grid lines never bleed through the porcelain chassis */}
+              <ellipse cx="0" cy="-4" rx="34" ry="26" fill="var(--bg-stage)" />
+
               {/* Warm studio medallion pad shown ONLY in Dark Mode (opacity: 0 in Light Mode!) */}
               <rect
-                x="-46"
-                y="-48"
-                width="92"
-                height="90"
-                rx="22"
+                x="-54"
+                y="-56"
+                width="108"
+                height="104"
+                rx="24"
                 fill="#faf6ee"
                 stroke="var(--border-strong)"
                 strokeWidth="1.2"
                 className="iso-sprite-dark-pad"
               />
 
-              {/* Subtle glowing floor energy ring while actively processing a packet */}
-              {isProcessing && !isDown && (
-                <ellipse
-                  cx="0"
-                  cy="24"
-                  rx="44"
-                  ry="20"
-                  fill="none"
-                  stroke={isHot ? 'var(--amber)' : 'var(--olive)'}
-                  strokeWidth="2"
-                  strokeDasharray="8 5"
-                  opacity="0.82"
-                  className="anim-orbit-ring"
-                />
-              )}
-
               <image
                 href={maquetteSprite}
-                x="-52"
-                y="-54"
-                width="104"
-                height="100"
+                x="-67"
+                y="-68"
+                width="134"
+                height="128"
                 preserveAspectRatio="xMidYMid meet"
                 mask="url(#iso-sprite-feather)"
-                className="iso-sprite-img"
+                className={spriteClass}
               />
 
-              {/* Living blinking telemetry LEDs overlaid cleanly on the 3D chassis */}
-              <g transform="translate(22, -32)">
+              {/* Single crisp blinking telemetry LED (no duplicate dots) */}
+              <g transform="translate(28, -36)">
                 <circle
                   cx="0"
                   cy="0"
                   r="5.5"
                   fill={ledColor}
-                  opacity="0.28"
+                  opacity="0.3"
                   filter="url(#blur-sm)"
                   className="anim-led"
                 />
                 <circle
                   cx="0"
                   cy="0"
-                  r="2.4"
+                  r="2.6"
                   fill={ledColor}
                   stroke="#fcf9f2"
-                  strokeWidth="0.7"
+                  strokeWidth="0.8"
                   className="anim-led"
-                />
-                <circle
-                  cx="7"
-                  cy="2.5"
-                  r="1.9"
-                  fill={isDown ? '#555' : '#79b859'}
-                  opacity={isProcessing ? 1 : 0.65}
-                  className={isProcessing ? 'anim-led' : undefined}
                 />
               </g>
 
@@ -1459,7 +1449,7 @@ export function IsometricCanvas({
   stageHeightClass = 'h-[355px] sm:h-[400px] lg:h-[430px]',
 }: IsometricCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null)
-  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1)
+  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(0.5)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [burstBoost, setBurstBoost] = useState(0)
