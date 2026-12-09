@@ -70,6 +70,7 @@ const lesson: Lesson = {
         'Un día alguien renombra el campo «precio» a «precio_total» porque «suena mejor». La app nueva funciona, pero la vieja busca «precio», no lo encuentra y muestra $0 o se cierra. No puedes arreglarlo desde el servidor: el código roto está instalado en miles de teléfonos.',
         'Lo mismo pasa con otras empresas que integran tu API: escribieron su código una vez y no lo van a tocar por ti. Por eso una API publicada es un contrato: puedes agregarle cosas, pero romperlo te cuesta usuarios y confianza.',
       ],
+      why: 'Facebook vivió este problema con miles de apps externas: cada cambio en su plataforma podía romper integraciones que nadie había vuelto a tocar. En su conferencia F8 de 2014 anunció versiones para la Graph API, empezando por la v2.0, con la promesa de que cada una seguiría funcionando al menos dos años. La lección para la industria: una API publicada es un contrato con código que no controlas.',
       hudPills: [
         { label: 'App nueva', value: '200 OK', tone: 'olive' },
         { label: 'App vieja', value: 'Falta «precio» ✗', tone: 'coral' },
@@ -127,6 +128,7 @@ const lesson: Lesson = {
         'Un cambio incompatible (breaking change) rompe a quien ya funcionaba: quitar o renombrar un campo, cambiar su tipo (de 42 a "42"), volver obligatorio un parámetro, cambiar un valor por defecto o el significado de un campo. Google (AIP-180) y GitHub publican listas casi idénticas.',
         'Hay incompatibilidades disfrazadas. Agregar paginación a un endpoint que devolvía todo parece una mejora, pero los clientes viejos creen que la primera página es la lista completa (Google AIP-158). Y una validación nueva sobre un parámetro existente rompe a quien enviaba valores que antes se aceptaban (GitHub).',
       ],
+      why: 'Hyrum Wright, ingeniero de Google, lo resumió en la llamada ley de Hyrum (recogida en Software Engineering at Google, 2020): con suficientes usuarios, alguien dependerá de cada comportamiento observable de tu API, esté o no en el contrato. Por eso Google y GitHub publican listas de lo que cuenta como cambio incompatible: el orden de una lista o el texto de un error pueden ser, para algún cliente, parte de lo que prometiste.',
       commonMistake:
         'Pensar «solo cambié el nombre, es lo mismo». Para el cliente, renombrar es quitar un campo y agregar otro: el viejo deja de existir. La alternativa compatible es agregar el nuevo, mantener el viejo un tiempo y retirarlo con aviso.',
       infoCard: {
@@ -247,6 +249,7 @@ const lesson: Lesson = {
         'Y si entra un pedido nuevo mientras paginas, todo se corre una posición: ves un pedido repetido o te saltas otro. Con el cursor, la respuesta incluye un token con la posición del último elemento (next_page_token) y la siguiente petición lo devuelve. En SQL: WHERE id < 9980 ORDER BY id DESC LIMIT 20.',
         'Con un índice sobre id, la base de datos salta directo a esa posición: el costo no crece con la profundidad y los pedidos nuevos no desordenan las páginas. El precio: no puedes saltar a la página 500, solo avanzar. Google pide que el token sea opaco y que una respuesta sin next_page_token signifique «no hay más».',
       ],
+      why: 'Slack paginaba con offset y, al crecer, chocó con los dos problemas de este paso: las páginas profundas se volvían lentas y los elementos que entraban mientras alguien paginaba hacían repetir o saltar resultados. En 2017 contó en su blog de ingeniería («Evolving API Pagination at Slack») cómo pasó a cursores opacos, el mismo diseño que hoy recomienda Google en sus guías de API.',
       commonMistake:
         'Exponer el cursor como ?after_id=9980 y documentarlo. Los clientes lo construirán a mano y ya no podrás cambiar el orden ni la clave sin romperlos. Devuelve un token opaco y trátalo como un detalle interno.',
       whenNotToUse:
@@ -355,6 +358,7 @@ const lesson: Lesson = {
         'También suma un salto de red en cada petición y puede volverse un cuello de botella. microservices.io enumera sus dos desventajas: otra pieza que desarrollar, desplegar y operar, y un tiempo de respuesta mayor por ese salto extra. Mide su latencia p95 como la de cualquier otro servicio.',
         'El riesgo silencioso es organizativo: el gateway acumula reglas de negocio («si el cliente es premium, aplica descuento…») y cada cambio de cualquier equipo pasa por él. Mantenlo delgado: enrutar, autenticar, limitar y, como mucho, agregar. La lógica de negocio vive en los servicios.',
       ],
+      why: 'Antes de los microservicios, muchas empresas ponían en el centro un bus de integración que, además de conectar sistemas, acumulaba transformaciones y reglas de negocio hasta que nadie podía cambiarlo sin coordinar con todos. James Lewis y Martin Fowler (2014) resumieron la lección como «extremos inteligentes y tuberías tontas»: la lógica vive en los servicios y lo que está en medio solo transporta.',
       whenNotToUse:
         'Con un solo backend y un solo cliente web no necesitas un gateway: un balanceador o proxy inverso que termine HTTPS hace el trabajo. Agrégalo cuando haya varios servicios o varios tipos de cliente que proteger detrás de un contrato estable.',
       commonMistake:

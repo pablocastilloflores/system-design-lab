@@ -147,6 +147,7 @@ const lesson: Lesson = {
         'Lecturas: 20,000/s ÷ ~455 QPS útiles por réplica de API (70 % de los ~650 en que satura el simulador, tabla de bolsillo) ≈ 44 servidores si todo llegara a la API y a la BD. Con el mapa en CDN/Redis y un TTL de 1–2 s, la BD solo ve los fallos de caché: unas pocas consultas por sección cada segundo. Escrituras: 2,000 UPDATE/s, cortos y cada uno sobre UNA fila por clave primaria.',
         'Disco: 50,000 filas × ~200 bytes ≈ 10 MB por evento. Con 2,000 eventos al año son ~20 GB, más pedidos y outbox: cabe holgado en un PostgreSQL primario con réplica. Conclusión: el problema NO es el volumen, sino la contención: miles de peticiones pelean por las mismas filas en el mismo segundo.',
       ],
+      why: 'Dimensionar con el tráfico esperado y no con el pico real tiene historia: HealthCare.gov abrió el 1 de octubre de 2013 preparado para 50,000 a 60,000 visitantes simultáneos y, según Todd Park, director de tecnología del gobierno de EE. UU., recibió más de 250,000; «estos fallos fueron funciones del volumen», dijo (TPM, 2013). En una venta de entradas, además, ese pico cae sobre unas pocas filas.',
       commonMistake:
         'Dimensionar con el tráfico promedio del día. En venta de entradas el promedio engaña: casi todo ocurre en los primeros minutos tras abrir la venta. Dimensiona para el pico de apertura y decide de antemano qué tráfico se queda esperando fuera (la sala de espera) en vez de intentar atenderlo todo.',
       infoCard: {
@@ -195,6 +196,7 @@ const lesson: Lesson = {
         'POST /holds/{hold_id}/checkout crea el intento de pago en la pasarela y le pasa el hold_id como clave de idempotencia; si el hold ya venció responde 410 Gone. DELETE /holds/{hold_id} libera los asientos (204). GET /orders/{id} informa PENDING, CONFIRMED o REFUNDED, para que la app nunca tenga que adivinar.',
         'POST /webhooks/payments lo llama la pasarela, no el usuario: verifica la firma, guarda el evento y responde 2xx rápido; el trabajo pesado va después. Stripe documenta que reintenta los webhooks hasta 3 días con backoff exponencial y que no garantiza el orden (documentación de Stripe, 2026): llegarán duplicados y desordenados.',
       ],
+      why: 'RFC 9110 (2022) define como idempotentes PUT, DELETE y los métodos seguros como GET, pero no POST: repetirlo puede crear dos recursos, y un cliente que pierde la respuesta no sabe si su primer intento funcionó. Por eso las API de pago añadieron una clave de idempotencia. Y por eso el mapa es solo una pista: toda caché llega tarde, así que la decisión se toma donde está el estado real.',
       callout: {
         kind: 'idea',
         title: 'Códigos para Idempotency-Key',
@@ -261,6 +263,7 @@ const lesson: Lesson = {
         'Índices: la clave primaria cubre el UPDATE por asiento; un índice parcial sobre hold_expires_at WHERE state = \'HELD\' permite encontrar los holds vencidos sin recorrer la tabla; y (event_id, section, state) sirve para reconstruir el mapa de una sección cuando la caché falla.',
         '¿Por qué PostgreSQL? Necesitamos transacciones ACID, actualizaciones condicionales atómicas y restricciones UNIQUE, y los datos caben en un nodo (paso 2). Redis guarda solo copias desechables: el mapa cacheado y los turnos de la sala de espera. Si Redis lo pierde todo, nadie pierde su asiento; si lo pierde PostgreSQL, sí.',
       ],
+      why: 'Validar la unicidad en el código parece suficiente hasta que llegan peticiones a la vez. Bailis y coautores (SIGMOD 2015) estudiaron 67 aplicaciones de Ruby on Rails y mostraron que sus validaciones de unicidad, que consultan antes de insertar, dejaban pasar duplicados cuando dos peticiones concurrentes pasaban la consulta. Por eso la invariante del asiento vive en el esquema, donde la propia BD la hace cumplir.',
       commonMistake:
         'Guardar el estado del asiento solo en Redis «porque es más rápido». Un failover de Redis o un TTL mal puesto puede devolver a AVAILABLE un asiento ya vendido. Redis acelera las lecturas; la verdad vive en la BD durable con sus restricciones.',
       whenNotToUse:
@@ -386,6 +389,7 @@ const lesson: Lesson = {
         'Pago tardío: la persona paga en el minuto 11, el hold venció y el asiento ya es de otra. El webhook ejecuta UPDATE seats SET state = \'SOLD\' … WHERE hold_id = :h AND state = \'HELD\'. Si devuelve cero filas, NO sobrescribe nada: marca el pedido como PAGO_SIN_ASIENTO y escribe «reembolsar» en outbox_events, en la misma transacción.',
         'Conciliación: un worker toma ese evento y pide el reembolso con una clave de idempotencia estable (el id del pedido), así un reintento no reembolsa dos veces. Además, un job diario compara los cobros de la pasarela con tus pedidos: todo cobro sin pedido CONFIRMED o REFUNDED dispara una alerta. Ningún error queda en silencio.',
       ],
+      why: 'H. T. Kung y John T. Robinson propusieron en 1981 (ACM TODS) el control de concurrencia optimista: en vez de bloquear antes de leer, se trabaja sin bloqueos y se valida al escribir, porque cuando los conflictos son raros esperar un bloqueo es puro desperdicio. El UPDATE condicional lleva la idea al extremo: valida y escribe en una sola operación atómica, así que ni con mucha contención se vende dos veces.',
       callout: {
         kind: 'idea',
         title: 'Matiz: hold vencido, pero nadie tomó el asiento',

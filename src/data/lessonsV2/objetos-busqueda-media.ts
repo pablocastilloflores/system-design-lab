@@ -181,6 +181,7 @@ const lesson: Lesson = {
         'Para que la caché funcione bien, trata los objetos como inmutables: si el usuario cambia su foto, súbela con una clave nueva (v4.webp) en vez de sobrescribir v3.webp. Así la CDN puede guardarla con un TTL largo sin riesgo de servir la versión vieja.',
         'Para contenido privado (tareas, boletas), no hagas público el bucket: entrega URLs de lectura firmadas y de corta duración, igual que para subir. Para video, lo habitual es convertirlo en segundo plano a varias calidades y trozos pequeños, para que el reproductor cambie de calidad según la red.',
       ],
+      why: 'Enviar cada video desde un origen lejano sale caro y lento cuando la audiencia crece. Netflix anunció en junio de 2012 Open Connect, su propia CDN, porque a su tamaño ya tenía sentido económico tener una, como YouTube; su meta declarada era una Internet «más rápida y menos costosa» para todos (Netflix, «Announcing the Netflix Open Connect Network», 2012).',
       whenNotToUse:
         'Si los archivos casi nunca se repiten (cada usuario descarga su propio PDF una sola vez), la CDN aporta poco: casi todo serán fallos de caché. Mide la tasa de aciertos antes de pagar por ella.',
       hudPills: [
@@ -231,6 +232,7 @@ const lesson: Lesson = {
         'Antes de indexar, el texto pasa por la tokenización: se corta en palabras (tokens), se pasa a minúsculas, se quitan palabras vacías como «el» o «de» y cada palabra se reduce a su raíz, así «latencia» y «latencias» quedan iguales. La consulta pasa por el mismo proceso; por eso coinciden.',
         'PostgreSQL ya trae esto: FTS (Full-Text Search, búsqueda de texto completo). Una columna tsvector guarda las raíces de cada documento, un índice GIN es el índice invertido y to_tsquery(\'spanish\', \'latencia & redis\') hace la búsqueda. Sin servidores extra ni nada que sincronizar.',
       ],
+      why: 'La idea es antigua: el índice alfabético de un libro ya invierte «página → palabras» en «palabra → páginas». En software, Doug Cutting publicó Lucene como software libre en 2000, su quinto motor de búsqueda, y su índice invertido sigue debajo de Elasticsearch, OpenSearch y Solr. PostgreSQL trae la misma estructura con GIN, así que muchas apps no necesitan instalar nada extra para empezar.',
       commonMistake:
         'Usar la configuración de idioma equivocada (english para textos en español): las raíces y las palabras vacías no coinciden y la búsqueda «no encuentra» lo que sí está. O crear la columna tsvector y olvidar el índice GIN: sin él, la búsqueda vuelve a leer toda la tabla.',
       infoCard: {
@@ -346,6 +348,7 @@ const lesson: Lesson = {
         'Separa un motor dedicado (Elasticsearch, OpenSearch) cuando lo pida una medición o una necesidad concreta: relevancia ajustable con BM25 y sinónimos, tolerancia a errores de tipeo, facetas (filtros con conteos: «Redes (12) · Bases de datos (8)»), autocompletado, o tantas búsquedas que compiten con las transacciones por la CPU de la BD.',
         'El precio: ahora hay dos copias de los datos. La BD sigue siendo la fuente de verdad y el motor se actualiza de forma asíncrona, con consistencia eventual: un curso recién creado puede tardar unos segundos en aparecer. Copiar cada cambio sin perder ninguno no es trivial; en el módulo 07 verás un patrón confiable para hacerlo.',
       ],
+      why: 'Shay Banon publicó Compass en 2004 para facilitar integrar Lucene en aplicaciones Java, y en febrero de 2010 lanzó Elasticsearch 0.1.0 como motor de búsqueda «distribuido y RESTful» (Elastic, «Happy birthday, Lucene»). Ese camino refleja la decisión de este paso: mientras una biblioteca dentro de tu sistema basta, no hace falta otro servicio; cuando la búsqueda crece, se separa y se reparte.',
       whenNotToUse:
         'No montes un clúster de búsqueda para 5,000 filas y un filtro: es otro sistema que monitorear, actualizar, respaldar y mantener sincronizado. Y nunca lo uses como fuente de verdad: si se corrompe, debes poder reconstruirlo desde la BD.',
       commonMistake:

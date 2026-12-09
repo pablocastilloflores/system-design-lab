@@ -150,6 +150,7 @@ const lesson: Lesson = {
         'Los que más usarás: 200 OK; 201 Created (creaste algo y su URL va en la cabecera Location); 204 No Content (éxito sin cuerpo); 400 Bad Request (petición mal formada); 404 Not Found; 409 Conflict (choca con el estado actual, como reservar un asiento ya tomado) y 422 Unprocessable Content (bien escrita, pero los datos no tienen sentido).',
         'Dos que se confunden: 401 significa «no sé quién eres» (falta la credencial o no es válida) y 403, «sé quién eres, pero no tienes permiso». Del lado del servidor, 500 es un error inesperado de tu código y 503, que está sobrecargado o en mantenimiento por un rato. Y 429 Too Many Requests (RFC 6585) avisa que el cliente envió demasiadas peticiones.',
       ],
+      why: 'Los códigos de tres dígitos son anteriores a la web: aparecen en protocolos de ARPANET desde 1972 (RFC 354), pasaron a FTP y al correo electrónico (RFC 821, 1982), y Tim Berners-Lee los adoptó para HTTP (RFC 1945, 1996). La ventaja del esquema es que un programa, sin leer el mensaje, sabe con el primer dígito si debe seguir, corregir o reintentar.',
       commonMistake:
         'Responder 200 OK con { "error": "pedido no encontrado" } en el cuerpo. Los navegadores, los reintentos automáticos y las gráficas de monitoreo solo miran el código: contarán ese fallo como un éxito. Si falló, usa un 4xx o un 5xx y explica el detalle en el cuerpo.',
       infoCard: {
@@ -443,6 +444,7 @@ const lesson: Lesson = {
         'Inconsistencia: /pedidos por un lado y /Clientes_lista por otro, fechas en tres formatos, errores con forma distinta en cada endpoint. Elige convenciones (plural, minúsculas, fechas ISO 8601, un único formato de error) y cúmplelas en toda la API.',
         'Listas sin límite: GET /pedidos hoy devuelve 30 filas y en un año, 300 000. Entrega las listas por páginas desde el primer día. Cómo paginar bien, y cómo cambiar una API sin romper las apps que ya la usan, lo verás más adelante en este módulo.',
       ],
+      why: 'En 2005, Google lanzó Web Accelerator, un programa que precargaba los enlaces de cada página para ahorrar tiempo. En apps de 37signals como Backpack, los enlaces para borrar eran GET, así que el acelerador los visitaba y las páginas desaparecían sin que nadie hiciera clic, ignorando incluso el «¿Estás seguro?» (Signal v. Noise, 6 de mayo de 2005).',
       commonMistake:
         'Un enlace «Borrar» hecho con GET /borrarPedido?id=42. Un precargador de enlaces o un rastreador que recorra la página lo «visita» y borra el pedido sin que nadie haga clic. Las acciones que cambian datos van con POST, PUT, PATCH o DELETE.',
       whenNotToUse:

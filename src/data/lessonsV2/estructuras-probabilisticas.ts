@@ -221,6 +221,7 @@ const lesson: Lesson = {
         'La documentación de Cassandra lo describe con los mismos dos estados: «definitivamente no está» o «probablemente está». Su parámetro bloom_filter_fp_chance va típicamente de 0.01 a 0.1 (por defecto 0.01); más bajo significa menos lecturas inútiles pero más RAM: uno de 0.01 ocupa unas tres veces lo que uno de 0.1. RocksDB usa unos 10 bits por clave, cerca de 1 %.',
         '¿Y borrar? No puedes apagar un bit: quizá también lo encendió otra clave, y el filtro diría «no» sobre algo que sí existe, el único error que nunca debe cometer. Las SSTables lo esquivan porque son inmutables: al fusionar archivos se construye un filtro nuevo. Si necesitas borrar en línea, existen variantes como el filtro cuckoo (Fan y otros, CoNEXT 2014).',
       ],
+      why: 'Patrick O’Neil y su equipo propusieron el árbol LSM (Acta Informatica, 1996) para abaratar las escrituras, pero dejaron una deuda: una lectura puede tener que revisar varios archivos. Bigtable (OSDI 2006) la saldó permitiendo pedir filtros de Bloom para sus SSTables, de modo que buscar filas inexistentes casi no toque el disco, y Cassandra y RocksDB adoptaron la misma idea.',
       callout: {
         kind: 'warning',
         title: 'El filtro no sabe crecer solo',
@@ -284,6 +285,7 @@ const lesson: Lesson = {
         'Una sola racha es muy ruidosa, así que HyperLogLog reparte los hashes en m registros según sus primeros bits, guarda en cada uno la racha más larga y los combina con una media armónica. El error estándar es de aproximadamente 1.04/√m: para reducirlo a la mitad, necesitas cuatro veces más registros.',
         'Redis lo trae listo: PFADD pagina:42:2026-12-07 <id> agrega y PFCOUNT devuelve la estimación. Su documentación indica hasta 12 KB por clave y error estándar de 0.81 %: son 16,384 registros de 6 bits, y 1.04/√16,384 ≈ 0.81 %. PFMERGE une varios, por ejemplo los 7 días de la semana, sin volver a leer las visitas.',
       ],
+      why: 'Contar distintos fue un problema de las bases de datos antes que de la analítica web. Flajolet y Martin (Journal of Computer and System Sciences, 1985) querían estimar en una sola pasada y con poca memoria cuántos valores distintos tiene un conjunto, porque el optimizador de consultas lo necesita para elegir estrategia y contarlos exacto podía costar más de lo que ahorraba. HyperLogLog refinó esa idea en 2007.',
       callout: {
         kind: 'idea',
         title: 'Uniones sí, listas no',
@@ -349,6 +351,7 @@ const lesson: Lesson = {
         'Ojo: el margen depende del TOTAL. Con N = 1,000 millones de vistas, puede inflar hasta 1 millón. A un producto con 30 millones no le importa; a uno con 200 vistas lo vuelve ruido. Por eso brilla con los más frecuentes (heavy hitters): un top-K se arma con el sketch y un pequeño montículo con los K mejores candidatos.',
         'Usos típicos: detectar la clave popular antes de que convierta su partición en un shard caliente (y llevarla a la caché), o contar peticiones por IP para frenar a un cliente abusivo sin guardar un contador exacto por cada IP. En el módulo 05 verás cómo limitar el tráfico con reglas exactas.',
       ],
+      why: 'Cormode y Muthukrishnan lo presentaron en LATIN 2004 pensando en monitorear tráfico de Internet: los paquetes pasan una sola vez y hay que responder al instante. Los resúmenes previos necesitaban memoria proporcional a 1/ε², actualizaciones lentas y hashes difíciles de calcular en hardware; Count-Min bajó la memoria al orden de 1/ε con unas pocas sumas por evento.',
       callout: {
         kind: 'idea',
         title: 'Listas para usar',

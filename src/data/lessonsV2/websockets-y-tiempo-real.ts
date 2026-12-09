@@ -127,6 +127,7 @@ const lesson: Lesson = {
         'RFC 6202 (2011) documenta sus límites. Cada mensaje sigue pagando una petición y una respuesta HTTP completas, con todas sus cabeceras. Si llega un mensaje justo después de responder, espera a la siguiente pregunta: en el peor caso, tres tránsitos por la red. Y cada cliente en espera ocupa una conexión y una petición abierta en servidores y proxies.',
         '¿Cuánto esperar antes de responder «nada»? Si esperas demasiado, algún proxy intermedio corta la petición por inactividad y el cliente ve un error 504. RFC 6202 cuenta experimentos que funcionaron hasta con 120 segundos, pero recomienda 30 segundos como valor más seguro.',
       ],
+      why: 'Antes de WebSockets el navegador solo sabía hacer peticiones HTTP, así que la industria convirtió la espera en técnica: Alex Russell llamó Comet (2006) a la familia de trucos que dejaban la respuesta abierta. Facebook Chat se lanzó en 2008 sobre esa idea: un servidor escrito en Erlang retenía en memoria las peticiones de long polling de sus usuarios conectados (blog de ingeniería de Facebook).',
       commonMistake:
         'Poner un tiempo límite muy largo (5 minutos) «para ahorrar peticiones». Los proxies y demás intermediarios suelen cortar antes, el cliente recibe errores y reintenta. Responde vacío antes de que corten: unos 30 segundos, como sugiere RFC 6202.',
       hudPills: [
@@ -174,6 +175,7 @@ const lesson: Lesson = {
         'En el navegador basta un objeto EventSource y la especificación (WHATWG HTML) hace el resto: si la conexión se corta, espera unos segundos (el servidor puede fijarlos con el campo retry) y se reconecta solo, enviando en la cabecera Last-Event-ID el id del último evento que recibió para que el servidor continúe desde ahí.',
         'Límites: es de una sola vía; si el cliente quiere decir algo, usa una petición normal aparte. Y sin HTTP/2 hay un tope de 6 conexiones abiertas por navegador y dominio, sumando todas las pestañas (MDN); con HTTP/2, cliente y servidor negocian cuántos flujos simultáneos admiten (100 por defecto).',
       ],
+      why: 'Hacia 2006 cada sitio armaba su propio truco para empujar datos (long polling, respuestas que nunca terminaban) y cada uno reinventaba la reconexión. La propuesta Web Applications 1.0 del WHATWG estandarizó la idea y Opera la implementó en septiembre de 2006 con el nombre Server-Sent Events: un flujo sobre HTTP normal, que los proxies ya entendían, con la reconexión incluida en el navegador.',
       whenNotToUse:
         'Si el cliente también envía mensajes muy seguidos (un juego, un editor colaborativo donde cada tecla cuenta), SSE más una petición POST por cada envío suma cabeceras y viajes. Ahí conviene un canal abierto en ambos sentidos, el siguiente paso.',
       whatChanged: [
@@ -220,6 +222,7 @@ const lesson: Lesson = {
         'Por ese canal viajan tramas (frames) con cabeceras mínimas: 2 bytes para un mensaje corto del servidor, 6 si va del cliente, porque el cliente agrega 4 bytes de máscara (RFC 6455). Compáralo con long polling, donde cada mensaje paga una petición y una respuesta HTTP completas con todas sus cabeceras.',
         'Ninguno de los dos lados espera turno: el servidor envía cuando llega un mensaje y el cliente, cuando el usuario escribe. Prueba en el simulador: cambia de REST a WebSocket y mira caer la latencia p95 (es un modelo didáctico, no una medición).',
       ],
+      why: '¿Por qué el cliente enmascara sus tramas? Un equipo de investigadores (Huang, Barth, Jackson y otros, W2SP 2011) mostró que, con el borrador de entonces, una página maliciosa podía engañar a un proxy transparente para que guardara en su caché contenido falso. Firefox 4 y Opera desactivaron WebSockets en diciembre de 2010, y RFC 6455 volvió obligatoria la máscara aleatoria para que los bytes del cliente no parezcan HTTP.',
       commonMistake:
         'Creer que un WebSocket guarda los mensajes. Si la conexión se corta, lo que viajaba en ese momento se pierde. Guarda cada mensaje en la base de datos, confirma al emisor después de guardarlo y deja que el receptor recupere lo que se perdió al reconectar.',
       callout: {
@@ -337,6 +340,7 @@ const lesson: Lesson = {
         'WebSockets trae una herramienta propia: tramas de control Ping y Pong. Según RFC 6455, un Ping sirve para mantener viva la conexión o para comprobar que el otro lado sigue respondiendo, y quien lo recibe contesta con un Pong que repite sus datos. Si el Pong no llega a tiempo, das la conexión por muerta, la cierras y liberas su memoria.',
         'Al reconectar, dos cuidados. Primero, retomar donde quedaste: el cliente envía el id del último mensaje que recibió (SSE lo hace solo con Last-Event-ID) y el servidor le manda lo que se perdió. Segundo, no volver todos a la vez: cada cliente espera un tiempo al azar que crece tras cada intento fallido.',
       ],
+      why: 'TCP ya traía su propia pregunta «¿sigues ahí?», pero RFC 1122 (1989) exige que por defecto no se haga hasta que pasen dos horas sin tráfico: demasiado tarde para un chat. Mientras tanto, los proxies y los routers domésticos cortan sin avisar las conexiones quietas mucho antes. Por eso RFC 6455 metió Ping y Pong dentro del propio protocolo, para que la aplicación decida cada cuánto preguntar.',
       commonMistake:
         'Reconectar de inmediato y en bucle. Si reinicias un servidor con 50,000 conexiones, 50,000 clientes intentan volver en el mismo segundo y lo tumban otra vez. Una espera aleatoria, que crece tras cada fallo, reparte esa avalancha en el tiempo.',
       hudPills: [

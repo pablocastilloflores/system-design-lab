@@ -60,6 +60,7 @@ const lesson: Lesson = {
         'En sistemas, el throughput se suele medir en QPS (queries per second, peticiones por segundo). Si tu servidor atiende 400 peticiones cada segundo, trabaja a 400 QPS.',
         'Las dos métricas son distintas: un sistema puede responder rapidísimo a 1 usuario (baja latencia) y aun así colapsar cuando entran 2,000 a la vez (throughput insuficiente). Hay que mirar ambas.',
       ],
+      why: 'Stuart Cheshire lo explicó en 1996 en su ensayo «It\'s the Latency, Stupid»: si un módem es lento, puedes juntar varias líneas y sumar capacidad, pero ninguna cantidad de dinero baja el retraso de cada viaje. Con 80 líneas telefónicas en paralelo, los ~100 ms de demora seguían ahí. Por eso latencia y throughput se miden por separado: se arreglan con herramientas distintas.',
       callout: {
         kind: 'idea',
         title: 'Idea clave',
@@ -100,6 +101,7 @@ const lesson: Lesson = {
         'Un percentil se calcula ordenando los tiempos de menor a mayor. La mediana (p50) es el del medio: 30 ms. El p95 es el valor bajo el cual queda el 95% de las peticiones: aquí, 200 ms. Dice «1 de cada 20 usuarios espera esto o más».',
         'El p99 mira aún más lejos en la cola lenta: el valor bajo el cual queda el 99%. Aquí son 3,000 ms. Por eso los equipos reportan p50, p95 y p99 juntos: el primero describe al usuario típico; los otros, a los que sufren.',
       ],
+      why: 'Amazon lo dejó por escrito en el artículo de Dynamo (DeCandia et al., SOSP 2007): describir el rendimiento con promedio y mediana no basta si quieres que todos los clientes tengan una buena experiencia, no solo la mayoría. Por eso sus metas internas de tiempo de respuesta se fijaban y medían en el percentil 99.9, no en el promedio.',
       commonMistake:
         'Promediar percentiles: sacar el p95 de cada servidor y promediarlos NO da el p95 del sistema. Hay que juntar todas las mediciones (o histogramas) y calcular el percentil sobre el total.',
       hudPills: [
@@ -215,6 +217,7 @@ const lesson: Lesson = {
         'Ejemplo: llegan 1,000 peticiones por segundo y cada una tarda 50 ms (0.05 s). Entonces L = 1,000 × 0.05 = 50 peticiones en curso al mismo tiempo. Eso te dice cuántas conexiones a la base de datos o hilos de trabajo necesitas, como mínimo.',
         'Ahora la parte peligrosa: si la base de datos se pone lenta y W sube a 500 ms con el mismo tráfico, L salta a 500. Diez veces más conexiones ocupadas y más memoria. Así una pieza lenta satura a las que tiene delante.',
       ],
+      why: 'Philip Morse ya usaba L = λ × W en su libro sobre filas de 1958 y notaba que parecía muy general; Little dio en 1961 la demostración que lo confirmó. Su valor práctico es que funciona sin saber cómo se reparten las llegadas ni los tiempos de servicio: basta medir dos de las tres cantidades para deducir la tercera. Por eso sirve para estimar conexiones antes de que falten.',
       whenNotToUse:
         'La ley habla de promedios en un sistema estable (lo que entra termina saliendo). Durante una avalancha en la que la fila crece sin parar, o para predecir el p99, no basta: ahí necesitas medir.',
       hudPills: [
@@ -259,6 +262,7 @@ const lesson: Lesson = {
         'Escalado horizontal (scale-out) es poner varias copias iguales del servidor y repartir el tráfico entre ellas. Cada copia es una réplica. Con 3 réplicas atendiendo los mismos 1,150 QPS, cada una recibe ~383 y vuelve a la zona cómoda de la curva.',
         'Para repartir hace falta una pieza delante que envíe cada petición a una réplica sana (la verás a fondo en el módulo 03). Y las réplicas deben poder atender a cualquiera: si un servidor guarda tu sesión solo en su memoria, la siguiente petición a otra réplica no te reconoce.',
       ],
+      why: 'Google armó su buscador con miles de PC comunes en vez de pocos servidores de gama alta, y dejó al software la tarea de tolerar fallos. Barroso, Dean y Hölzle lo explicaron en «Web Search for a Planet» (IEEE Micro, 2003): más de 15,000 PC daban mucho mejor rendimiento por dólar que las máquinas caras. Ese giro ayudó a volver estándar el escalado horizontal.',
       whenNotToUse:
         'Más réplicas de la API no ayudan si el cuello de botella es la base de datos o una consulta lenta: solo mandan más trabajo al mismo lugar (lo viste en la lección anterior). Y para un sistema pequeño, una máquina algo más grande suele ser más barata y simple que coordinar varias.',
       commonMistake:

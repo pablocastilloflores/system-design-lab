@@ -173,7 +173,9 @@ describe('Profundidad pedagógica del currículo', () => {
       expect(['CONTEXTO', 'PROBLEMA'], `${lesson.id} debe abrir con el problema o el contexto`).toContain(lesson.steps[0].tag)
       expect(lesson.steps.some((s) => s.tag === 'PROBLEMA'), `${lesson.id} necesita un paso PROBLEMA`).toBe(true)
       expect(lesson.steps.at(-1)!.tag, `${lesson.id} debe cerrar con RESUMEN`).toBe('RESUMEN')
-      expect(lesson.steps.filter((s) => s.why).length, `${lesson.id} necesita explicar el porqué (why)`).toBeGreaterThanOrEqual(1)
+      for (const step of lesson.steps.filter((s) => s.tag !== 'RESUMEN')) {
+        expect(step.why, `${lesson.id}/${step.id} necesita explicar el porqué (why)`).toBeTruthy()
+      }
       expect(lesson.steps.filter((s) => s.whenNotToUse).length, `${lesson.id} necesita whenNotToUse`).toBeGreaterThanOrEqual(1)
       expect(lesson.steps.filter((s) => s.commonMistake).length, `${lesson.id} necesita commonMistake`).toBeGreaterThanOrEqual(1)
       expect(lesson.introducesTerms?.length ?? 0, `${lesson.id} debe declarar introducesTerms`).toBeGreaterThanOrEqual(1)

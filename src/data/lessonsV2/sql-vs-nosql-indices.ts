@@ -150,6 +150,7 @@ const lesson: Lesson = {
         'La cuenta de por qué es tan rápido: si en una página de 8 KB del índice caben unas 300 claves cortas (supuesto), 2 niveles cubren 300 × 300 = 90,000 filas y 3 niveles, 300³ = 27 millones. Para encontrar a Ana entre 1 millón bastan 3 o 4 lecturas de página en vez de ~10,000. Crece como log(N): duplicar la tabla casi no agrega saltos.',
         'No adivines: mide. EXPLAIN muestra el plan que eligió la base de datos; EXPLAIN (ANALYZE, BUFFERS) además lo ejecuta y cuenta tiempos y páginas leídas. Si ves «Seq Scan» en una tabla grande, falta un índice útil; si ves «Index Scan», lo está usando. Pruébalo con datos de tamaño realista, no con 50 filas.',
       ],
+      why: 'Los índices en disco nacieron de un problema físico: con los datos en discos o tambores, leer una página costaba muchísimo más que comparar claves en memoria. Rudolf Bayer y Edward McCreight propusieron el B-Tree para buscar, insertar y borrar en tiempo logarítmico con pocas lecturas de página, y lo probaron con índices de hasta 100,000 claves («Organization and Maintenance of Large Ordered Indices», Acta Informatica, 1972).',
       whenNotToUse:
         'Cada índice es una copia ordenada extra que hay que mantener: cada INSERT, UPDATE o DELETE también actualiza todos los índices de la tabla, y ocupan disco y RAM. En tablas pequeñas, o en columnas donde casi todas las filas tienen el mismo valor (activo = true), la base de datos prefiere leer todo de corrido y el índice solo cuesta.',
       commonMistake:
@@ -267,6 +268,7 @@ const lesson: Lesson = {
         'Las anomalías típicas, según la documentación de PostgreSQL: lectura sucia (lees un cambio que otro aún no confirma), lectura no repetible (relees una fila y cambió porque otro confirmó), lectura fantasma (repites una consulta y aparecen o desaparecen filas) y anomalía de serialización (el resultado no coincide con ningún orden «uno detrás de otro»).',
         'PostgreSQL usa Read Committed por defecto: cada sentencia ve solo datos confirmados, pero dos lecturas de la misma transacción pueden diferir. Repeatable Read ve una sola foto de los datos durante toda la transacción. Serializable evita las cuatro anomalías: el resultado equivale a correrlas una tras otra, y su precio lo verás en el siguiente paso.',
       ],
+      why: 'Bloquear todo lo que una transacción toca da resultados correctos, pero obliga a esperar, así que los motores ofrecieron grados más débiles a cambio de velocidad. ANSI SQL-92 los definió por anomalías, y en 1995 Berenson, Bernstein, Gray y otros mostraron que esas definiciones eran ambiguas y no describían niveles populares como el aislamiento por instantáneas («A Critique of ANSI SQL Isolation Levels», SIGMOD 1995).',
       commonMistake:
         'Creer que «estoy dentro de una transacción» significa «nadie puede cambiar lo que leí». En Read Committed, otro puede confirmar un cambio entre tu SELECT y tu UPDATE, y tu código decide con un dato que ya no es cierto.',
       infoCard: {

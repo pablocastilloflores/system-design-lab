@@ -151,6 +151,7 @@ const lesson: Lesson = {
         'El SMS es el canal caro: Twilio cobra por segmento, y un segmento lleva 160 caracteres GSM-7, o solo 70 si el texto trae un emoji o cualquier carácter fuera de ese alfabeto (documentación de Twilio, 2026). Con un precio supuesto de 0.01 USD por segmento, 1 millón de códigos al día son ~10,000 USD diarios; un emoji en la plantilla puede duplicar la cuenta.',
         'El tamaño importa poco en volumen, pero pone un techo al contenido: APNs rechaza payloads de más de 4 KB (4,096 bytes) y FCM también da error por encima de 4,096 bytes (Apple y Firebase, 2026). Un aviso lleva el título, el texto y un id; el detalle (la foto del producto, el pedido completo) lo trae la app después.',
       ],
+      why: 'Los avisos programados crean picos que el promedio diario esconde: Firebase documenta que FCM recibe más del doble de tráfico en los primeros 30 segundos a 2 minutos de cada hora, porque muchos sistemas envían en punto, y recomienda evitar esos minutos y subir el ritmo de forma gradual (Firebase, «Best practices when sending FCM messages at scale», 2026). Estimar la campaña aparte evita que tape a lo urgente.',
       commonMistake:
         'Dimensionar con el promedio diario de avisos. El tráfico de notificaciones llega a ráfagas: una campaña programada a las 10:00, el resumen diario que sale a todos a la misma hora, un partido que termina. Dimensiona las colas de marketing para drenar la campaña en el plazo prometido y las transaccionales para su pico, por separado.',
       infoCard: {
@@ -200,6 +201,7 @@ const lesson: Lesson = {
         'GET y PUT /v1/users/{id}/preferences: qué categorías quiere por qué canal (pedidos por push y correo, ofertas solo por correo) y su franja de silencio con zona horaria: {"start": "22:00", "end": "08:00", "tz": "America/Bogota"}. GET /v1/notifications/{id} devuelve el estado por canal: QUEUED, SENT, FAILED, SUPPRESSED (bloqueado por preferencia) o EXPIRED.',
         'Los proveedores responden por webhook: el de SMS avisa si el mensaje se entregó o falló, y el de correo informa rebotes y quejas de spam. Como todo webhook, llegan duplicados y desordenados: se guardan por id del evento y se procesan de forma idempotente.',
       ],
+      why: 'RFC 9110 (2022) define el 202 Accepted como una respuesta intencionalmente evasiva: dice que la petición se aceptó para procesarla, no que terminó, y HTTP no ofrece forma de reenviar después el resultado final. Es exactamente lo que puede prometer un sistema cuyos proveedores entregan con mejor esfuerzo. Y la clave estable, derivada del hecho de negocio, existe porque los productores reintentan tras cada timeout.',
       whenNotToUse:
         'No expongas POST /v1/notifications a las apps ni al navegador: cualquiera podría mandarle avisos a cualquiera. Solo lo llaman servicios internos autenticados. Y no prometas «entregado» en la respuesta: Apple describe APNs como un servicio de mejor esfuerzo que puede guardar, agrupar, retrasar o incluso no entregar un aviso (Apple, 2026).',
       commonMistake:
@@ -264,6 +266,7 @@ const lesson: Lesson = {
         'notifications(notification_id, producer, idempotency_key, user_id, type, priority, template_version, rendered, expires_at) con UNIQUE (producer, idempotency_key). deliveries(notification_id, channel, target, provider, provider_message_id, status, attempts, last_error) con PK (notification_id, channel, target): una fila por cada destino.',
         '¿Dónde vive cada cosa? Preferencias, tokens y plantillas son pocos y relacionales: PostgreSQL. El registro de entregas crece ~15 GB por día (paso 2) y casi nunca se actualiza: una tabla particionada por día, o un almacén de columnas anchas como Cassandra con clave de partición user_id para responder «¿qué le mandamos a esta persona?».',
       ],
+      why: 'Apple advierte que el token de dispositivo no es permanente: APNs emite uno nuevo cuando la persona restaura el teléfono desde una copia, instala la app en otro equipo o reinstala el sistema; por eso pide no guardarlo en el teléfono, pedirlo en cada arranque y preparar el servidor para varios tokens por persona (Apple, «Registering your app with APNs», 2026). De ahí la tabla 1:N con marca de tiempo.',
       commonMistake:
         'Una sola columna push_token en users. El segundo teléfono pisa al primero, la tablet deja de recibir avisos y, cuando un token muere, no sabes cuál borrar. Los tokens son una relación 1:N con su propia marca de tiempo.',
       infoCard: {
@@ -393,6 +396,7 @@ const lesson: Lesson = {
         'Agregación: los avisos de baja prioridad («a Ana le gustó tu foto») no salen uno por uno. Se acumulan por usuario durante un lapso, por ejemplo 15 minutos (supuesto), y sale uno solo: «Ana y 12 personas más reaccionaron». El correo semanal es lo mismo a escala de días. Menos interrupciones, menos costo y menos gente que desactiva tus avisos.',
         'Franja de silencio: el enrutador convierte la hora actual a la zona de la persona; si cae dentro y el aviso no es crítico, no lo descarta: lo reprograma con deliver_at = fin de la franja. Para que no salgan millones a las 08:00 en punto, suma un jitter de unos minutos. Una oferta que vence antes de esa hora se marca EXPIRED.',
       ],
+      why: 'El exceso de avisos se volvió tan visible que los sistemas operativos intervinieron: iOS 15 (2021) agregó un resumen que junta los avisos no urgentes y los entrega a horas programadas, como por la mañana y por la tarde, mientras lo urgente llega al instante (MacRumors, 2021, sobre la WWDC). Si tu servicio no agrupa, no limita ni respeta la noche, el teléfono o la persona lo harán por ti, con menos cuidado.',
       callout: {
         kind: 'idea',
         title: 'Nada sensible en el payload',

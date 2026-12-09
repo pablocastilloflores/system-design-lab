@@ -128,6 +128,7 @@ const lesson: Lesson = {
         'La siguiente petición por curso:42 es un hit: Redis responde sin despertar a la base de datos. Mientras el TTL no venza, todas las lecturas de esa clave siguen ese camino corto.',
         'Una ventaja clave: si Redis se cae, la app sigue funcionando (más lenta), porque siempre sabe ir a la base de datos. La caché acelera, pero no es la fuente de verdad.',
       ],
+      why: 'Brad Fitzpatrick creó memcached en 2003 porque las bases de datos de LiveJournal no daban abasto con las mismas lecturas repetidas. La caché no sabía nada de la base de datos: era la aplicación la que preguntaba primero y, ante un miss, consultaba y guardaba el resultado. Facebook llamó a este patrón «look-aside» en su paper de 2013 y lo operó sobre miles de servidores.',
       commonMistake: 'Guardar claves sin TTL «porque el dato casi no cambia». Esas claves viven para siempre: el día que el dato cambie y olvides borrarla, el error se vuelve permanente, y la RAM se llena de datos que nadie volverá a pedir.',
       whatChanged: [
         { type: '+', text: 'Redis responde las lecturas repetidas desde RAM' },
@@ -181,6 +182,7 @@ const lesson: Lesson = {
         'Hay tres salidas. El TTL hace vencer la copia sola: corto da datos frescos pero más visitas a la BD; largo da menos carga pero más tiempo mostrando un precio viejo. La invalidación de caché borra la clave apenas cambia el dato: al editar el curso 42, haces DEL curso:42 y la próxima lectura trae la versión nueva.',
         'La tercera es la evicción: cuando la RAM se llena, Redis expulsa claves según una política. LRU saca la usada hace más tiempo; LFU, la usada con menos frecuencia (desde Redis 4.0). La documentación de Redis propone allkeys-lru como buena opción por defecto y aclara que su LRU es aproximado: elige dentro de una muestra de claves.',
       ],
+      why: 'El TTL viene de los años 80: el DNS (RFC 1034, 1987) no podía avisar a todas las cachés repartidas por internet cada vez que cambiaba una dirección, así que cada respuesta trae un tiempo de vida y la copia vence sola. La evicción es aún más vieja: Belady (IBM, 1966) mostró que el reemplazo perfecto exige conocer el futuro, y LRU apuesta a que lo usado hace poco se volverá a usar.',
       commonMistake: 'Al editar un dato, reescribir la caché con el valor nuevo en lugar de borrarla. Si dos ediciones llegan casi juntas, la más vieja puede quedar como la última escrita en la caché y quedarse ahí hasta que venza. Borrar es más seguro: la siguiente lectura trae lo que diga la base de datos.',
       whenNotToUse: 'Si un valor viejo causa daño real, como el stock al confirmar una compra o el saldo de una cuenta, no decidas con la caché: lee la base de datos en el momento de decidir y usa la caché solo para mostrar.',
       infoCard: {
@@ -238,6 +240,7 @@ const lesson: Lesson = {
         'Con Write-Back (también llamado write-behind), la escritura se acepta en la caché y se pasa a la base de datos después, en lotes. Escribir es rapidísimo y la base de datos recibe menos golpes, pero si la caché se cae antes de guardar, esas escrituras se pierden.',
         'Ejemplo: un contador de reproducciones de video tolera perder unos segundos de conteo, así que Write-Back encaja. Un pago o una inscripción no lo toleran: deben quedar en la base de datos antes de responder «listo».',
       ],
+      why: 'El dilema viene del hardware: procesadores y controladoras de disco usan write-back desde hace décadas, y las controladoras llevan batería precisamente porque un corte de luz borraría lo aceptado y aún no guardado. Redis enfrenta lo mismo: su documentación advierte que, guardando en disco cada segundo (appendfsync everysec), una caída puede perder ese último segundo de escrituras.',
       commonMistake: 'Usar Write-Back para dinero, inscripciones o stock «porque Redis es muy rápido». La velocidad no sirve si, al reiniciarse Redis, desaparecen pagos que ya le confirmaste al usuario.',
       infoCard: {
         title: 'Escribir con caché',
@@ -344,6 +347,7 @@ const lesson: Lesson = {
         'Para páginas públicas que cambian seguido existe stale-while-revalidate (RFC 5861, 2010). Con Cache-Control: max-age=600, stale-while-revalidate=30, la copia vale 10 minutos y, ya vencida, puede servirse 30 s más mientras la caché pide la nueva en segundo plano. Es la idea del paso anterior: el usuario recibe la copia anterior unos instantes y no espera al origen.',
         'Qué NO cachear con una clave compartida: datos de un usuario (su perfil, su carrito) ni decisiones de permiso. Si la CDN guarda /mi-perfil usando solo la URL como clave, el segundo visitante recibe el perfil del primero. Marca esas respuestas con Cache-Control: private (RFC 9111, 2022) y, en Redis, incluye el id del usuario en la clave.',
       ],
+      why: 'En la Navidad de 2015, Steam sufrió un ataque de tráfico y, al cambiar a toda prisa la configuración de caché de su proveedor, empezó a guardar páginas con datos personales y a servirlas a otros usuarios. Valve calculó unas 34,000 cuentas expuestas. La regla de este paso nace de errores así: lo que depende del usuario no se comparte en caché, y cada cambio de configuración de la CDN se prueba antes.',
       whenNotToUse: 'No pongas caché delante de datos que cambian en cada lectura o que casi nunca se repiten (búsquedas únicas, saldos en tiempo real): la tasa de aciertos será baja y solo agregarás un salto más y otra copia que puede mentir.',
       commonMistake: 'Cachear la respuesta a «¿este usuario puede ver este documento?» con una clave que no incluye al usuario, o con un TTL largo. Cuando le quitas el permiso a alguien, la caché sigue diciendo que sí hasta que vence.',
       callout: {

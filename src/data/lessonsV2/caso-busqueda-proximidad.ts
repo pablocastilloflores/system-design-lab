@@ -141,6 +141,7 @@ const lesson: Lesson = {
         'Repartidores (B): 500,000 conectados en el pico, cada uno envía su posición cada 4 s → 500,000 ÷ 4 = 125,000 escrituras/s. Las lecturas son menos: 3,000 pedidos/s en el pico × 3 búsquedas para asignar ≈ 9,000/s. Aquí manda la escritura, al revés que en (A).',
         'Memoria de (B): 500,000 × ~100 bytes (id, coordenadas, hora) ≈ 50 MB más la sobrecarga de la estructura: cabe holgado en RAM. Pero escribir 125,000 filas/s en disco, con índices y réplicas, sería caro e inútil, porque cada dato vence en segundos. Conclusión: dos almacenes distintos para dos patrones de acceso opuestos.',
       ],
+      why: 'Los supuestos de este paso tienen base real: en su charla de QCon London 2015, Matt Ranney (Uber) explicó que los conductores enviaban su posición cada 4 segundos mientras se movían, y que esas actualizaciones marcaban el ritmo de escritura del sistema de despacho (High Scalability, 2015). Un dato que cambia tan rápido y vence tan pronto pide un almacén distinto del de los lugares, que casi no cambian.',
       commonMistake:
         'Guardar cada posición de repartidor como una fila nueva en la base de datos principal «por si acaso». Son 125,000 inserciones por segundo de datos que valen 30 s: llenas disco, índices y réplicas de basura. La posición actual va en memoria; si necesitas el historial (auditar rutas, entrenar modelos), envíalo aparte a Kafka y procésalo fuera del camino crítico.',
       infoCard: {
@@ -188,6 +189,7 @@ const lesson: Lesson = {
         'POST /v1/couriers/{id}/location con {lat, lng, accuracy_m, recorded_at} responde 204. Es idempotente: guarda «la última posición», no suma nada. Si llega una posición con recorded_at más viejo que la guardada (la red reordenó los paquetes), se descarta. En producción la app suele mandarla por la conexión de WebSockets que ya tiene abierta, con el mismo contrato.',
         'GET /internal/couriers/nearby?lat=…&lng=…&radius=3000&limit=10 lo usa solo el servicio de asignación. Devuelve los K repartidores más cercanos, cada uno con age_s (segundos desde su última posición). No lleva cursor, por la razón que explica el recuadro «Cuándo no usarlo».',
       ],
+      why: 'El orden de las coordenadas es una fuente clásica de errores: las personas dicen «latitud, longitud», pero la geometría usa (x, y). RFC 7946 (2016), el estándar de GeoJSON, fijó que los dos primeros valores son longitud y latitud, «precisamente en ese orden», igual que Redis y PostGIS. Y pedir los K más cercanos sin cursor sigue la misma honestidad: no prometas un orden estable sobre algo que se mueve.',
       callout: {
         kind: 'warning',
         title: '¿lat, lng o lng, lat?',
@@ -395,6 +397,7 @@ const lesson: Lesson = {
         'Uber lo usa para analizar la ciudad por celdas y fijar precios dinámicos. Límites: una celda hija solo está contenida aproximadamente en su padre, y cada resolución tiene 12 pentágonos inevitables (h3geo.org). Brilla al agregar y comparar zonas (pedidos por celda); igual que con geohash, el resultado final se filtra con la distancia real.',
         'Sin inventar nada: PostGIS. Columna geog geography(Point, 4326), CREATE INDEX … USING GIST (geog) y WHERE ST_DWithin(geog, :punto, 2000); con geography el radio va en metros. GiST implementa un R-Tree sobre las cajas que envuelven cada geometría: ST_DWithin usa el índice como prefiltro y luego hace la prueba exacta (documentación de PostGIS). Sin USING GIST obtienes un B-Tree inútil.',
       ],
+      why: 'El geohash nació en 2008, cuando Gustavo Niemeyer lanzó geohash.org, un servicio que convertía coordenadas en URLs cortas, pariente del acortador del primer caso. Después se supo que la idea central, intercalar los bits de las dos coordenadas, ya estaba en un informe de G. M. Morton de 1966, la base de la llamada curva Z. Lo nuevo de Niemeyer fue escribir el resultado en base 32 para que una persona pudiera leerlo y copiarlo.',
       callout: {
         kind: 'idea',
         title: 'Cuál elegir',

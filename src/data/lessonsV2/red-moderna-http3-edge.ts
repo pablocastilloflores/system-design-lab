@@ -125,6 +125,7 @@ const lesson: Lesson = {
         'El RFC 9114 (2022) lo dice sin rodeos: con HTTP/2 sobre TCP, un paquete perdido o desordenado hace que todas las transacciones activas sufran una pausa, incluso las que ese paquete no tocaba. En una red móvil con pérdidas, esa pausa se nota.',
         'Hay un segundo dolor: una conexión TCP se identifica por la IP y el puerto de ambos extremos. Si pasas del Wi-Fi de tu casa a 4G, tu IP cambia, la conexión muere y hay que repetir los saludos desde cero.',
       ],
+      why: 'TCP se diseñó (RFC 793, 1981) para una sola conversación: un flujo de bytes en orden entre dos direcciones fijas. Nadie imaginaba entonces decenas de descargas independientes compartiendo una conexión, ni computadoras que cambian de red mientras caminas. HTTP/2 heredó esas dos suposiciones, y por eso el problema no se puede arreglar desde HTTP: está en el transporte que va debajo.',
       commonMistake: 'Creer que HTTP/2 eliminó el bloqueo por completo. Lo quitó de la capa HTTP, pero mientras viaje sobre TCP un solo paquete perdido sigue frenando todos los flujos de esa conexión. Con mucha pérdida de paquetes, la ventaja de multiplexar se reduce.',
       callout: {
         kind: 'warning',
@@ -174,6 +175,7 @@ const lesson: Lesson = {
         'QUIC además une el saludo de transporte y el de cifrado (TLS 1.3 va incluido y es obligatorio). Con TCP + TLS 1.3 necesitas 2 viajes de ida y vuelta (RTT) antes de enviar la primera petición: 1 para TCP y 1 para TLS. Con QUIC basta 1. Si el RTT es de 100 ms (ejemplo didáctico), pasas de ~200 ms a ~100 ms de espera.',
         'Si el usuario ya se conectó antes, QUIC permite enviar datos en el primer paquete, sin esperar ningún viaje: eso es 0-RTT. Es la vía más rápida para quien vuelve a la app, pero tiene letra chica.',
       ],
+      why: '¿Por qué no arreglar TCP? Vive dentro del sistema operativo de miles de millones de equipos, y muchos aparatos intermedios de la red descartan lo que no reconocen, así que cualquier cambio tarda años en llegar. Google empezó QUIC en 2012 (diseño de Jim Roskind) sobre UDP, que esos aparatos ya dejaban pasar, y lo probó en Chrome y en sus servidores antes de llevarlo al IETF (Langley y otros, SIGCOMM 2017).',
       commonMistake: 'Aceptar cualquier petición en 0-RTT. Un atacante puede capturar esos primeros datos y reenviarlos (repetición). El RFC 9001 (2021) recuerda que desactivar 0-RTT es la defensa más efectiva; si lo usas, acepta por esa vía solo peticiones que puedan repetirse sin daño, como un GET, nunca un POST /pagos.',
       infoCard: {
         title: 'Viajes antes de la primera petición',
@@ -226,6 +228,7 @@ const lesson: Lesson = {
         '¿Cuánto ayuda en la práctica? Cloudflare midió en 2024 el tiempo de conexión de sitios con y sin HTTP/3: la mediana bajó de 174 a 130 ms y el p95, de 695 a 579 ms. Acelera la conexión y la recuperación ante pérdidas; no acelera una consulta lenta a la base de datos.',
         'Adopción: según Cloudflare Radar (resumen 2025), el 21 % de las peticiones a su red usó HTTP/3, el 50 % HTTP/2 y el 29 % HTTP/1.x. W3Techs (diciembre de 2026) reporta HTTP/3 en el 41.3 % de los sitios web. Que un sitio lo soporte no significa que todo su tráfico viaje por él.',
       ],
+      why: 'El dolor de cambiar de red es viejo: Apple activó Multipath TCP en iOS 7 (2013) para Siri, justamente para que una consulta de voz no se cortara al pasar del Wi-Fi a la red celular. Pero esa extensión de TCP exige soporte en el sistema operativo de ambos extremos y algunos aparatos intermedios la bloquean. QUIC resolvió lo mismo con un identificador que viaja en sus propios paquetes, sin depender de la IP.',
       whenNotToUse: 'Entre servicios de tu propio centro de datos, con una red estable y casi sin pérdidas, la ganancia de HTTP/3 es pequeña y gRPC sobre HTTP/2 sigue siendo lo normal. Además, algunas redes corporativas bloquean UDP: el navegador conecta primero por HTTP/2 y solo cambia a HTTP/3 si el servidor lo anuncia (cabecera Alt-Svc) y la red lo deja pasar. Ese plan B es obligatorio.',
       infoCard: {
         title: 'Cloudflare 2024 · tiempo de conexión',
@@ -336,6 +339,7 @@ const lesson: Lesson = {
         'La trampa: una función en el borde que hace 3 consultas seguidas a una base de datos en Virginia. Haz la cuenta con un RTT de 120 ms (ejemplo didáctico): 15 ms hasta el borde + 3 × 120 ms = 375 ms. Si ese código corriera junto a la base de datos, pagarías un solo viaje largo (~120 ms) más 3 consultas locales de pocos milisegundos.',
         'Cloudflare documenta el mismo caso (usuario en Sídney, base de datos en Fráncfort): los viajes repetidos se suman, y por eso su plataforma permite ubicar la función cerca de la base de datos en vez de cerca del usuario (documentación de Placement, 2026).',
       ],
+      why: 'Cuando Cloudflare y AWS empezaron a ofrecer, hacia 2017, la ejecución de código propio en sus nodos del borde, mover funciones allí se volvió fácil y pronto asomó la trampa de este paso: funciones cerca del usuario, pero lejos de sus datos. Cloudflare reconoció el problema en mayo de 2023 al lanzar Smart Placement, que mueve la función junto al servidor que más consulta cuando eso reduce el tiempo total de respuesta.',
       whenNotToUse: 'No lleves al borde la lógica que escribe varias veces en la base de datos o que necesita leer el dato más reciente: ahí el borde solo agrega viajes largos. Tampoco ganas mucho si tus usuarios y tu base de datos ya están en la misma región.',
       commonMistake: 'Medir solo el tramo usuario → borde (15 ms) y olvidar los viajes borde → base de datos. La latencia que siente el usuario es la suma de TODOS los viajes que ocurren uno detrás de otro.',
       callout: {

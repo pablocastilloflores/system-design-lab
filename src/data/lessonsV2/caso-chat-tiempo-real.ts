@@ -145,6 +145,7 @@ const lesson: Lesson = {
         'Conexiones: si en el pico el 20% de los DAU está conectado (supuesto), son 2 millones de WebSockets abiertos. Si una pasarela sostiene 50,000 (supuesto que debes validar con una prueba de carga), necesitas unas 40, más margen. Salida: 75,000 entregas/s × 300 B ≈ 22 MB/s.',
         'El dato sorpresa: si cada conexión envía una señal de «sigo vivo» cada 30 s (supuesto), son 2×10⁶ ÷ 30 ≈ 67,000 señales por segundo. ¡Más que los mensajes! La presencia tiene que ser baratísima de mantener; lo verás en el LLD.',
       ],
+      why: 'Sostener muchas conexiones abiertas fue un problema con nombre propio: en 1999 Dan Kegel lo llamó «el problema C10K», atender 10,000 clientes a la vez en un solo servidor. En enero de 2012, WhatsApp contó en su blog que ya sostenía más de 2 millones de conexiones TCP en una máquina con Erlang y FreeBSD, tras mucho ajuste. Por eso las conexiones y sus latidos se estiman aparte: no se deducen de los mensajes.',
       infoCard: {
         title: 'Napkin math (todo son supuestos)',
         rows: [
@@ -300,6 +301,7 @@ const lesson: Lesson = {
         '(5) La pasarela de Beto le empuja el mensaje; (6) el dispositivo responde «delivered» y Ana ve ✓✓. Si Beto no tiene sesión, el relay del Outbox entrega el evento al worker de notificaciones, que avisa por APNs o FCM (los servicios de push de Apple y Google).',
         'Separar pasarelas y servicio de mensajes es clave: las pasarelas guardan conexiones (estado difícil de mover) y escalan por número de conexiones; el servicio escala por mensajes por segundo y puede reiniciarse sin cortar a nadie.',
       ],
+      why: 'Slack describió en 2023 esta misma división (Slack Engineering, «Real-time Messaging»): Gateway Servers que guardan los WebSockets y suscripciones de cada usuario, desplegados en varias regiones para quedar cerca de él, y Channel Servers que reparten los mensajes de cada canal, asignados con hash consistente. Separarlos permite escalar cada capa por su propio límite: conexiones en una, mensajes por segundo en la otra.',
       whenNotToUse:
         'Para una app pequeña, un único servidor WebSocket que guarda en PostgreSQL y reparte en memoria a las conexiones locales es suficiente. El canal de distribución entre pasarelas solo hace falta cuando los dos usuarios pueden estar conectados a máquinas distintas.',
       hudPills: [

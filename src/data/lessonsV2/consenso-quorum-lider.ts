@@ -150,6 +150,7 @@ const lesson: Lesson = {
         'Segunda dificultad, el tiempo: los relojes de cada máquina se desvían y la sincronización por red puede hacerlos saltar hacia atrás. Además, un proceso puede congelarse varios segundos (una pausa del recolector de basura, una VM migrando) y despertar creyendo que nada pasó (Kleppmann, DDIA cap. 8, 2017; cap. 9 en la 2.ª ed., 2026).',
         'Fischer, Lynch y Paterson demostraron en 1985 que, en una red totalmente asíncrona, ningún algoritmo determinista garantiza llegar a un acuerdo si un solo proceso puede caer. Por eso los algoritmos reales usan timeouts para avanzar, pero nunca dependen de ellos para la seguridad: si dudan, esperan en vez de equivocarse.',
       ],
+      why: 'Muchos sistemas se diseñaron como si la red no fallara. Peter Bailis y Kyle Kingsbury reunieron en «The Network is Reliable» (ACM Queue, 2014) incidentes reales de particiones de red, enlaces caídos y pausas largas en centros de datos y nubes públicas, algunos con datos perdidos o inconsistentes. Esos casos muestran que la duda entre «lento» y «muerto» no es teórica: ocurre en producción.',
       commonMistake:
         'Decidir quién manda o qué escritura «ganó» comparando la hora del reloj de cada servidor. Un reloj adelantado o una pausa larga basta para que el servidor equivocado crea tener la razón.',
       hudPills: [
@@ -198,6 +199,7 @@ const lesson: Lesson = {
         'El caso más usado es el quórum de mayoría: más de la mitad de N. Dos mayorías del mismo grupo SIEMPRE se tocan, así que es imposible que dos lados de una red partida obtengan mayoría a la vez. Solo un lado puede elegir líder y confirmar escrituras; el otro se queda esperando.',
         'Por eso se usan números impares. Según la documentación de etcd, 3 nodos toleran 1 caída y 5 toleran 2, pero 4 nodos toleran solo 1, igual que 3: el cuarto nodo suma costo sin sumar tolerancia. Y con 2 nodos, perder uno deja 1 de 2, que no es mayoría.',
       ],
+      why: 'David Gifford lo propuso en Xerox PARC («Weighted Voting for Replicated Data», SOSP 1979). Con copias en varias máquinas, exigir que respondan todas hace que una sola caída bloquee el sistema, y aceptar cualquier copia permite leer datos viejos; los grupos de lectura y escritura que se solapan resuelven ambas cosas. Werner Vogels, CTO de Amazon, lo destacó en 2012 como el primer artículo en describir ese enfoque.',
       commonMistake:
         'Poner 2 nodos (o 2 centros de datos con la mitad cada uno) y creer que tienes alta disponibilidad. Si se corta la red entre ambos, ningún lado tiene mayoría y el sistema se detiene; si los dejas escribir a ambos, tienes split-brain. Se necesita un tercer sitio, aunque sea un nodo pequeño que solo vota.',
       whenNotToUse:
@@ -370,6 +372,7 @@ const lesson: Lesson = {
         'ZooKeeper es el veterano: un servicio de coordinación (candados, elección de líder, configuración) que usa su propio protocolo de consenso, ZAB. Durante años, el broker de eventos que estudiarás en el módulo 07 dependió de él; desde su versión 4.0 (marzo de 2025) ya no lo necesita y usa KRaft, su propio quórum basado en Raft.',
         'Herramientas como Patroni hacen lo mismo con PostgreSQL: usan etcd, Consul o ZooKeeper para decidir quién es el primario, en vez de que cada servidor se autopromueva por su cuenta. Es exactamente la pieza que faltaba en el failover ingenuo del paso 1.',
       ],
+      why: 'Mike Burrows explicó en el paper de Chubby (OSDI 2006) por qué Google ofreció un servicio de candados en vez de una biblioteca de Paxos: sus desarrolladores a veces no planeaban la alta disponibilidad desde el inicio, un candado conserva la estructura del programa y es una interfaz que ya conocen. GFS y Bigtable lo usaban para elegir a su servidor maestro. etcd y ZooKeeper ofrecen hoy esa misma pieza.',
       whenNotToUse:
         'No implementes Raft ni Paxos para tu aplicación: los errores aparecen solo bajo fallas raras y cuestan datos. Si necesitas una base de datos con failover, usa un servicio gestionado con alta disponibilidad; si necesitas un candado, prueba primero un bloqueo de fila en tu base de datos. Y recuerda el costo: cada escritura espera a la mayoría y todas pasan por un solo líder.',
       infoCard: {

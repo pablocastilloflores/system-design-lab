@@ -133,6 +133,7 @@ const lesson: Lesson = {
         'Un balanceador L4 trabaja en la capa de transporte: mira solo IP y puerto y reenvía conexiones enteras sin abrir su contenido. Es muy rápido y sirve para cualquier protocolo. AWS, por ejemplo, ofrece uno así (NLB) que elige el destino con un hash de IP y puerto.',
         'Un balanceador L7 trabaja en la capa de aplicación: abre la petición HTTP, lee la ruta, las cabeceras y las cookies, y puede mandar /api a un grupo de servidores e /img a otro. A cambio gasta más CPU, porque debe descifrar TLS para poder leer.',
       ],
+      why: 'Antes de los balanceadores, muchos sitios repartían tráfico con DNS: el servidor de nombres devolvía varias IP por turnos (RFC 1794, 1995). Pero el DNS no sabe si una máquina murió y los clientes guardan la respuesta un buen rato, así que seguían llamando a un servidor caído. Un equipo delante de las réplicas, que ve cada conexión y sabe quién responde, resolvió ambas cosas.',
       commonMistake: 'Poner un balanceador L4 delante de gRPC o HTTP/2 y esperar un reparto parejo. L4 reparte CONEXIONES, no peticiones: si un cliente abre una sola conexión larga y multiplexa miles de peticiones por ella, todas caen en el mismo servidor. Para repartir petición por petición necesitas un L7 que entienda HTTP/2.',
       whatChanged: [
         { type: '+', text: 'Balanceador como única puerta de entrada' },
@@ -238,6 +239,7 @@ const lesson: Lesson = {
         'No es instantáneo. Con los valores por defecto del ALB de AWS (una pregunta cada 30 s y 2 fallos seguidos para salir), una réplica colgada puede seguir recibiendo tráfico cerca de 1 minuto: 2 × 30 s = 60 s. Con preguntas cada 10 s, unos 20 s. Más frecuencia detecta antes, pero genera más tráfico de control.',
         'Y si TODAS las réplicas fallan a la vez, el ALB no se queda sin destino: vuelve a repartir entre todas, porque asume que el problema podría estar en el chequeo mismo.',
       ],
+      why: 'Un servidor roto no siempre se calla: muchas veces responde errores rapidísimo. David Yanacek (Amazon Builders\' Library, 2019) describe cómo ese servidor se vuelve un «agujero negro»: un balanceador que manda trabajo al que termina antes, como least connections, le envía cada vez más tráfico. Por eso el balanceador no puede fiarse de que una réplica acepte conexiones; debe preguntarle activamente si puede atender.',
       commonMistake: 'Hacer que /health consulte la base de datos y otras dependencias. Si la base de datos se pone lenta, TODAS las réplicas fallan el chequeo al mismo tiempo y el balanceador las saca a todas: conviertes una lentitud en una caída total. El chequeo debe responder «¿este proceso puede atender?», no «¿funciona todo el sistema?».',
       whatChanged: [
         { type: '-', text: 'API #2 sale de la rotación tras 2 fallos' },
@@ -302,6 +304,7 @@ const lesson: Lesson = {
         'Un parche común es la sesión pegajosa: el balanceador manda a Ana siempre al mismo servidor, normalmente con una cookie. Funciona, pero reparte peor la carga y, si ese servidor cae, Ana pierde la sesión igual.',
         'La solución de fondo es sacar el estado de la réplica: la sesión va a un almacén compartido como Redis o viaja firmada en un token (como un JWT), y los archivos subidos van a un almacenamiento compartido, nunca al disco local de un servidor.',
       ],
+      why: 'Heroku alojaba apps de miles de clientes en procesos que la plataforma reinicia y mueve de máquina sin avisar. En 2011 Adam Wiggins resumió lo aprendido en The Twelve-Factor App: los procesos no guardan nada que deba sobrevivir, todo estado va a un servicio externo y las sesiones pegajosas son una violación explícita de la regla. Si el estado vive en la réplica, cada reinicio o despliegue lo borra.',
       whenNotToUse: 'La sesión pegajosa tiene sentido cuando el servidor guarda algo caro de reconstruir mientras la conexión vive, como una conexión WebSocket abierta o una partida en curso. Aun así, el cliente debe saber reconectarse a otro servidor si el suyo cae.',
       commonMistake: 'Guardar sesiones, carritos o archivos subidos en la memoria o el disco local de una réplica. Todo funciona en tu laptop con 1 servidor y falla «al azar» en producción con 3, porque cada clic puede caer en una réplica distinta.',
       hudPills: [
