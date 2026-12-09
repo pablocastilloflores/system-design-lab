@@ -176,18 +176,31 @@ function isMobileClient(node: DiagramNode): boolean {
   return /móvil|movil|celular|3g|4g|ios|android/i.test(`${node.label} ${node.sublabel ?? ''}`)
 }
 
-/** Resolve Estilo B 3D tabletop maquette sprite for core architecture nodes */
+function isBotClient(node: DiagramNode, isHot: boolean): boolean {
+  if (node.kind !== 'client') return false
+  return (
+    node.tone === 'coral' ||
+    isHot ||
+    /bot|abusiv|atac/i.test(`${node.label} ${node.sublabel ?? ''}`)
+  )
+}
+
+/** Resolve Estilo B 3D tabletop maquette sprite for 100% of architecture nodes */
 function getMaquetteSprite(
   node: DiagramNode,
   isHot: boolean,
   isDown: boolean,
 ): string | null {
   if (node.kind === 'client') {
-    if (isCrowdClient(node) || isMobileClient(node)) return null
+    if (isBotClient(node, isHot)) return '/assets/sprites/bot-normal.jpg'
+    if (isCrowdClient(node)) return '/assets/sprites/crowd-normal.jpg'
+    if (isMobileClient(node)) return '/assets/sprites/mobile-normal.jpg'
     return '/assets/sprites/client-normal.jpg'
   }
   if (node.kind === 'dns') return '/assets/sprites/dns-normal.jpg'
-  if (node.kind === 'lb' || node.kind === 'cdn') return '/assets/sprites/lb-normal.jpg'
+  if (node.kind === 'lb') return '/assets/sprites/lb-normal.jpg'
+  if (node.kind === 'cdn') return '/assets/sprites/cdn-normal.jpg'
+  if (node.kind === 'ws') return '/assets/sprites/ws-normal.jpg'
   if (node.kind === 'api' || node.kind === 'service') {
     if (isDown) return '/assets/sprites/api-down.jpg'
     if (isHot) return '/assets/sprites/api-hot.jpg'
@@ -195,6 +208,10 @@ function getMaquetteSprite(
   }
   if (node.kind === 'cache') return '/assets/sprites/cache-normal.jpg'
   if (node.kind === 'db') return '/assets/sprites/db-normal.jpg'
+  if (node.kind === 'queue') return '/assets/sprites/queue-normal.jpg'
+  if (node.kind === 'storage') return '/assets/sprites/storage-normal.jpg'
+  if (node.kind === 'otel') return '/assets/sprites/otel-normal.jpg'
+  if (node.kind === 'llm') return '/assets/sprites/llm-normal.jpg'
   return null
 }
 
@@ -451,18 +468,12 @@ function IsometricEntity({
       {(() => {
         const maquetteSprite = getMaquetteSprite(node, isHot, isDown)
         if (maquetteSprite) {
-          const isBotClient =
-            node.kind === 'client' &&
-            (node.tone === 'coral' || isHot || /bot|abusiv|atac/i.test(`${node.label} ${node.sublabel ?? ''}`))
+          const isBot = isBotClient(node, isHot)
           const isAltClient =
-            node.kind === 'client' && !isBotClient && (node.tone === 'blue' || node.tone === 'olive')
-          const spriteClass = isBotClient
-            ? 'iso-sprite-bot'
-            : isAltClient
-              ? 'iso-sprite-alt'
-              : 'iso-sprite-img'
+            node.kind === 'client' && !isBot && !crowd && !mobile && (node.tone === 'blue' || node.tone === 'olive')
+          const spriteClass = isAltClient ? 'iso-sprite-alt' : 'iso-sprite-img'
           const ledColor =
-            isDown || isBotClient
+            isDown || isBot
               ? '#e55a4f'
               : isHot
                 ? '#e88b3a'

@@ -164,20 +164,10 @@ export function quadBezierPoint(p0: Point, p1: Point, p2: Point, t: number): Poi
   }
 }
 
-export function isPrismInBlockNode(kind: DiagramNode['kind']): boolean {
-  return (
-    kind !== 'client' &&
-    kind !== 'dns' &&
-    kind !== 'lb' &&
-    kind !== 'cdn' &&
-    kind !== 'api' &&
-    kind !== 'service' &&
-    kind !== 'cache' &&
-    kind !== 'db' &&
-    kind !== 'pages' &&
-    kind !== 'btree' &&
-    kind !== 'ring'
-  )
+export function isPrismInBlockNode(_kind: DiagramNode['kind']): boolean {
+  // 100% of nodes now render either dedicated Estilo B 3D maquette sprites (text-free)
+  // or bespoke interactive diagrams (btree, pages, ring), all with crisp external captions.
+  return false
 }
 
 function getNodeRadius(kind: DiagramNode['kind']): { rx: number; ry: number } {
