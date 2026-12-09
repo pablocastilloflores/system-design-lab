@@ -1,4 +1,5 @@
 import type { SimParams, SimResult } from '../engine/simulator'
+import type { PracticeLever } from './challenges'
 
 export type DiagramNodeKind =
   | 'client'
@@ -89,6 +90,12 @@ export interface LessonStep {
     rows: string[][]
   }
   diagramNote?: string
+  /** Trasfondo: qué problema real (o histórico) obligó a inventar esta técnica. */
+  why?: string
+  /** Límite honesto: cuándo esta técnica sobra o empeora el sistema. */
+  whenNotToUse?: string
+  /** Error típico de estudiantes / equipos junior al aplicarla. */
+  commonMistake?: string
   infoCard?: StageInfoCard
   changedNodeIds?: string[]
   nodes: DiagramNode[]
@@ -111,7 +118,37 @@ export interface LessonMission {
     passed: boolean
     progressText: string
   }
+  /** Palancas extra del tema (Outbox, DLQ, Load Shedding...) que se muestran en el simulador What-If. */
+  levers?: PracticeLever[]
+  /** Un parche de controles reales que resuelve la misión (lo verifica integrity.test.ts). */
+  solutionHintPatch?: Partial<SimParams>
 }
+
+/** Nivel de confianza de una fuente (regla 2 de contexto.md: fuente, año y confianza). */
+export type ReferenceConfidence = 'alta' | 'media' | 'baja'
+
+/** Fuente citada por una lección; se muestra al alumno en la sección «Fuentes». */
+export interface LessonReference {
+  /** Título del documento, capítulo o página. */
+  title: string
+  /** Autor, organización o editorial (p. ej. «PostgreSQL Global Development Group», «O'Reilly»). */
+  publisher: string
+  /** Año de publicación o de la versión citada. */
+  year: number
+  /** Enlace https clicable y verificado. */
+  url: string
+  /**
+   * alta: documentación oficial, estándar, RFC o artículo revisado por pares.
+   * media: blog técnico de un proveedor, libro o informe de la industria.
+   * baja: dato anecdótico, encuesta pequeña o cifra difícil de reproducir.
+   */
+  confidence: ReferenceConfidence
+  /** Qué respalda la fuente en la lección (una frase corta). */
+  note?: string
+}
+
+/** Plantilla pedagógica: 'v2' activa las reglas estrictas de profundidad en integrity.test.ts. */
+export type LessonTemplate = 'v1' | 'v2'
 
 export interface Lesson {
   id: string
@@ -125,9 +162,20 @@ export interface Lesson {
   available: boolean
   releaseTag?: string
   youWillLearn: string[]
+  /** Posición dentro del módulo (menor = antes). Sin valor se respeta el orden del archivo. */
+  orderInModule?: number
+  template?: LessonTemplate
+  /** Lecciones que conviene haber visto antes (ids). Deben aparecer antes en el recorrido. */
+  prerequisites?: string[]
+  /** Claves de GLOSSARY que esta lección enseña por primera vez. */
+  introducesTerms?: string[]
+  /** Retos de Práctica o Auditorías IA donde se aplica lo aprendido. */
+  relatedChallengeIds?: string[]
   defaultSim: Partial<SimParams>
   mission?: LessonMission
   steps: LessonStep[]
+  /** Fuentes verificadas de la lección (≥ 2 enlaces https; lo exige curriculumDepth.test.ts). */
+  references?: LessonReference[]
 }
 
 export interface CourseModule {

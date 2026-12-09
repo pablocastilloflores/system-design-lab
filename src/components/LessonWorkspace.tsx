@@ -2,9 +2,16 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Ban,
+  BookOpen,
+  Bug,
   CheckCircle2,
+  CircleHelp,
+  Dumbbell,
   Clock,
+  ExternalLink,
   Layers,
+  Library,
   PanelLeftClose,
   PanelLeftOpen,
   Sliders,
@@ -12,13 +19,14 @@ import {
   Target,
   Trophy,
 } from 'lucide-react'
-import { useEffect, useMemo } from 'react'
+import { type ReactNode, useEffect, useMemo } from 'react'
+import { AI_AUDIT_CASES, PRACTICE_CHALLENGES } from '../data/challenges'
 import {
   getAvailableLessons,
   getLessonById,
   getModuleById,
 } from '../data/curriculum'
-import type { StepTag } from '../data/types'
+import type { ReferenceConfidence, StepTag } from '../data/types'
 import { DEFAULT_SIM_PARAMS, runSimulation } from '../engine/simulator'
 import { useAppStore } from '../store/useAppStore'
 import { shouldIgnoreLessonShortcut } from '../utils/keyboard'
@@ -48,6 +56,7 @@ export function LessonWorkspace() {
 
   const setStepIndex = useAppStore((s) => s.setStepIndex)
   const openLesson = useAppStore((s) => s.openLesson)
+  const openPractice = useAppStore((s) => s.openPractice)
   const togglePlay = useAppStore((s) => s.togglePlay)
   const triggerReplay = useAppStore((s) => s.triggerReplay)
   const toggleWhatIf = useAppStore((s) => s.toggleWhatIf)
@@ -66,6 +75,19 @@ export function LessonWorkspace() {
     currentLessonIdx >= 0 && currentLessonIdx < availableLessons.length - 1
       ? availableLessons[currentLessonIdx + 1]
       : null
+
+  const prerequisiteLessons = (lesson.prerequisites ?? [])
+    .map((id) => availableLessons.find((l) => l.id === id))
+    .filter((l): l is NonNullable<typeof l> => !!l)
+  const relatedPractice = (lesson.relatedChallengeIds ?? [])
+    .map((id) => {
+      const sim = PRACTICE_CHALLENGES.find((c) => c.id === id)
+      if (sim) return { id, title: sim.title, kind: 'sim' as const }
+      const audit = AI_AUDIT_CASES.find((a) => a.id === id)
+      if (audit) return { id, title: audit.title, kind: 'audit' as const }
+      return null
+    })
+    .filter((x): x is NonNullable<typeof x> => !!x)
 
   const simResult = useMemo(() => runSimulation(simParams), [simParams])
 
@@ -240,6 +262,7 @@ export function LessonWorkspace() {
             result={simResult}
             onChange={updateSimParams}
             onReset={() => resetSimParams({ ...DEFAULT_SIM_PARAMS, ...lesson.defaultSim })}
+            extraLevers={lesson.mission?.levers}
           />
         )}
 
@@ -316,6 +339,26 @@ export function LessonWorkspace() {
             {step.title}
           </h2>
 
+          {/* Requisitos previos (solo en el primer paso) */}
+          {safeIndex === 0 && prerequisiteLessons.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span className="inline-flex items-center gap-1 font-mono-tech uppercase text-[var(--text-muted)]">
+                <BookOpen className="h-3 w-3" />
+                Antes conviene ver:
+              </span>
+              {prerequisiteLessons.map((pre) => (
+                <button
+                  key={pre.id}
+                  type="button"
+                  onClick={() => openLesson(pre.id, 0, pre.defaultSim)}
+                  className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[var(--text-primary)] hover:border-[var(--amber)] cursor-pointer"
+                >
+                  {pre.title}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Plain-language paragraphs with inline Glossary tooltips */}
           <div className="space-y-3 text-sm leading-relaxed text-[var(--text-secondary)]">
             {step.paragraphs.map((p, idx) => (
@@ -349,6 +392,21 @@ export function LessonWorkspace() {
               <p className="text-[var(--text-primary)] leading-relaxed">
                 <RichText text={step.callout.text} />
               </p>
+            </div>
+          )}
+
+          {/* Trasfondo pedagógico: por qué existe, cuándo NO usarlo y el error típico */}
+          {(step.why || step.whenNotToUse || step.commonMistake) && (
+            <div className="space-y-2">
+              {step.why && (
+                <DepthNote icon={<CircleHelp className="h-3.5 w-3.5" />} title="¿Por qué existe?" tone="blue" text={step.why} />
+              )}
+              {step.whenNotToUse && (
+                <DepthNote icon={<Ban className="h-3.5 w-3.5" />} title="Cuándo NO usarlo" tone="amber" text={step.whenNotToUse} />
+              )}
+              {step.commonMistake && (
+                <DepthNote icon={<Bug className="h-3.5 w-3.5" />} title="Error común" tone="coral" text={step.commonMistake} />
+              )}
             </div>
           )}
 
@@ -453,7 +511,34 @@ export function LessonWorkspace() {
           )}
 
           {/* Recap Comparison Table */}
-          {step.recapTable && (
+          {/* Tablas de 4+ columnas: en el panel lateral (~350 px) se apilan como tarjetas para no desplazarse en horizontal */}
+          {step.recapTable && step.recapTable.headers.length > 3 && (
+            <div className="space-y-2" role="list" aria-label="Tabla resumen">
+              {step.recapTable.rows.map((row, rIdx) => (
+                <div
+                  key={rIdx}
+                  role="listitem"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 text-xs"
+                >
+                  <div className="font-mono-tech font-semibold text-[var(--text-primary)] break-words">
+                    {row[0]}
+                  </div>
+                  <dl className="mt-1.5 space-y-1">
+                    {row.slice(1).map((cell, cIdx) => (
+                      <div key={cIdx}>
+                        <dt className="font-mono-tech text-[10px] uppercase text-[var(--lavender)]">
+                          {step.recapTable!.headers[cIdx + 1]}
+                        </dt>
+                        <dd className="text-[var(--text-secondary)] leading-snug break-words">{cell}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {step.recapTable && step.recapTable.headers.length <= 3 && (
             <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
               <table className="w-full text-left text-xs">
                 <thead className="bg-[var(--bg-stage)] font-mono-tech text-[10px] uppercase text-[var(--lavender)]">
@@ -613,6 +698,74 @@ export function LessonWorkspace() {
             </div>
           )}
 
+          {/* Puente lección → práctica: aplicar lo aprendido en un reto o auditoría real */}
+          {isFinalStep && relatedPractice.length > 0 && (
+            <div className="rounded-xl border border-[var(--blue-border)] bg-[var(--blue-soft)] p-3.5 text-xs space-y-2">
+              <div className="flex items-center gap-1.5 font-mono-tech uppercase font-bold text-[var(--blue)]">
+                <Dumbbell className="h-3.5 w-3.5" />
+                Practica esto
+              </div>
+              <div className="flex flex-col gap-1.5">
+                {relatedPractice.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => openPractice(item.id)}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-left text-[var(--text-primary)] hover:border-[var(--blue)] cursor-pointer"
+                  >
+                    <span>
+                      <span className="font-mono-tech text-[10px] uppercase text-[var(--text-muted)] mr-1.5">
+                        {item.kind === 'audit' ? 'Auditoría IA' : 'Reto'}
+                      </span>
+                      {item.title}
+                    </span>
+                    <ArrowRight className="h-3 w-3 shrink-0 text-[var(--blue)]" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Fuentes verificadas de la lección (regla 2: fuente, año y confianza), plegadas para no distraer */}
+          {lesson.references && lesson.references.length > 0 && (
+            <details
+              open={isFinalStep}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs"
+            >
+              <summary className="flex cursor-pointer items-center gap-1.5 font-mono-tech uppercase tracking-wider font-semibold text-[var(--text-secondary)]">
+                <Library className="h-3.5 w-3.5" aria-hidden="true" />
+                Fuentes de esta lección ({lesson.references.length})
+              </summary>
+              <ol className="mt-2.5 space-y-2 list-decimal pl-4">
+                {lesson.references.map((ref) => (
+                  <li key={ref.url} className="text-[var(--text-secondary)] leading-relaxed">
+                    <a
+                      href={ref.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[var(--blue)] underline decoration-dotted underline-offset-2 hover:decoration-solid"
+                    >
+                      {ref.title}
+                      <ExternalLink className="ml-1 inline h-3 w-3 align-[-2px]" aria-hidden="true" />
+                      <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                    </a>
+                    <span className="text-[var(--text-muted)]">
+                      {' '}
+                      · {ref.publisher}, {ref.year} ·{' '}
+                    </span>
+                    <span
+                      className={`font-mono-tech text-[10px] uppercase ${CONFIDENCE_STYLE[ref.confidence]}`}
+                      title="Confianza de la fuente"
+                    >
+                      confianza {ref.confidence}
+                    </span>
+                    {ref.note && <div className="text-[var(--text-muted)]">{ref.note}</div>}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+
           {/* Next Lesson CTA on final step */}
           {isFinalStep && nextLesson && (
             <button
@@ -697,6 +850,43 @@ export function LessonWorkspace() {
           </div>
         </div>
       </aside>
+    </div>
+  )
+}
+
+const CONFIDENCE_STYLE: Record<ReferenceConfidence, string> = {
+  alta: 'text-[var(--olive)]',
+  media: 'text-[var(--amber)]',
+  baja: 'text-[var(--coral)]',
+}
+
+const DEPTH_TONE: Record<'blue' | 'amber' | 'coral', { box: string; title: string }> = {
+  blue: { box: 'border-[var(--blue-border)] bg-[var(--blue-soft)]', title: 'text-[var(--blue)]' },
+  amber: { box: 'border-[var(--amber-border)] bg-[var(--amber-soft)]', title: 'text-[var(--amber)]' },
+  coral: { box: 'border-[var(--coral-border)] bg-[var(--coral-soft)]', title: 'text-[var(--coral)]' },
+}
+
+function DepthNote({
+  icon,
+  title,
+  tone,
+  text,
+}: {
+  icon: ReactNode
+  title: string
+  tone: 'blue' | 'amber' | 'coral'
+  text: string
+}) {
+  const style = DEPTH_TONE[tone]
+  return (
+    <div className={`rounded-xl border p-3 text-xs space-y-1 ${style.box}`}>
+      <div className={`flex items-center gap-1.5 font-mono-tech uppercase tracking-wider font-semibold ${style.title}`}>
+        {icon}
+        {title}
+      </div>
+      <p className="text-[var(--text-primary)] leading-relaxed">
+        <RichText text={text} />
+      </p>
     </div>
   )
 }

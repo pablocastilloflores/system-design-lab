@@ -9,3 +9,4 @@ Reglas de juicio que no pueden validarse solo con linters o tests (el resto se v
    - Nunca inventar benchmarks ni cifras de latencia sin fuente real, año y nivel de confianza.
 3. **Estética editorial:** Tema claro cálido (pergamino) por defecto + modo oscuro carbón cálido; evitar colores oscuros duros fijos en SVG sobre fondo claro.
 4. **Límite de entorno:** No modificar `D:\Escritorio\cowork-brain`.
+5. **Plantilla pedagógica v2 (`template: 'v2'`):** toda lección nueva o reescrita sigue *problema → porqué → mecanismo → límites → error típico → resumen*. Usa `why`, `whenNotToUse` y `commonMistake` en los pasos; declara `prerequisites`, `introducesTerms` (claves del glosario) y `relatedChallengeIds`. Máximo 3 conceptos nuevos por paso: si un paso necesita más, se divide. Los casos HLD/LLD (módulo 09) usan 7 pasos: requisitos, estimación, API, modelo de datos, HLD, LLD a fondo, fallos y trade-offs. `src/engine/curriculumDepth.test.ts` hace cumplir estas reglas.

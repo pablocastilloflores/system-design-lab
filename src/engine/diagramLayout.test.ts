@@ -23,9 +23,9 @@ describe('Isometric Diagram AABB Anti-Collision Layout Engine', () => {
     expect(rectsOverlap(reqEdge!.labelBox!, resEdge!.labelBox!, 2)).toBe(false)
   })
 
-  it('guarantees ZERO overlapping edge labels, node badges, captions, or node bodies across ALL 23 lesson steps', () => {
+  it('guarantees ZERO overlapping edge labels, node badges, captions, or node bodies across ALL lesson steps', () => {
     const lessons = getAvailableLessons()
-    expect(lessons.length).toBeGreaterThanOrEqual(23)
+    expect(lessons.length).toBeGreaterThanOrEqual(28)
 
     let checkedSteps = 0
     for (const lesson of lessons) {

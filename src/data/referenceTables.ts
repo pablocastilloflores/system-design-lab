@@ -1,3 +1,14 @@
+import refSeguridad from './referenciaTemas/seguridad'
+import refKubernetes from './referenciaTemas/kubernetes'
+import refIacGitops from './referenciaTemas/iac-gitops'
+import refAgentesIa from './referenciaTemas/agentes-ia'
+import refStreaming from './referenciaTemas/streaming'
+import refConsenso from './referenciaTemas/consenso'
+import refRecuperacion from './referenciaTemas/recuperacion-desastres'
+import refSlo from './referenciaTemas/slo'
+import refEstructuras from './referenciaTemas/estructuras-probabilisticas'
+import refCasos from './referenciaTemas/casos'
+
 export interface ReferenceRow {
   term: string
   brief?: string
@@ -14,11 +25,13 @@ export interface ReferenceSection {
   rows: ReferenceRow[]
 }
 
-export const REFERENCE_SECTIONS: ReferenceSection[] = [
+const BASE_SECTIONS: ReferenceSection[] = [
   {
     id: 'protocolos',
     category: 'Comunicación y Red Moderna',
     title: '1. Protocolos: REST vs. GraphQL vs. gRPC vs. SSE vs. WebSockets vs. HTTP/3',
+    subtitle:
+      'Fuentes: RFC 9110 (2022), especificación de GraphQL (sept. 2025), documentación de gRPC (2026), RFC 6455 (2011), estándar HTML de WHATWG para SSE (2026) y RFC 9114 (2022).',
     headers: ['Protocolo', 'Formato / Transporte', 'Ideal para', 'Trade-off real'],
     rows: [
       {
@@ -81,6 +94,8 @@ export const REFERENCE_SECTIONS: ReferenceSection[] = [
     id: 'almacenamiento',
     category: 'Datos y Concurrencia',
     title: '2. SQL por defecto y las 4 Familias NoSQL + Concurrencia',
+    subtitle:
+      'Fuentes: documentación de PostgreSQL 19 (2026) y Kleppmann y Riccomini, Designing Data-Intensive Applications, 2.ª ed. (2026).',
     headers: ['Motor / Familia', 'Explicación sencilla', 'Caso ideal'],
     rows: [
       {
@@ -88,7 +103,7 @@ export const REFERENCE_SECTIONS: ReferenceSection[] = [
         brief: 'Base de datos relacional en tablas con filas, columnas y relaciones estrictas.',
         cells: [
           'Tablas con esquema, JOINs, ACID y MVCC',
-          '85% de productos: pedidos, pagos, reservas, inventario',
+          'Opción por defecto para la mayoría de productos: pedidos, pagos, reservas, inventario',
         ],
       },
       {
@@ -137,6 +152,8 @@ export const REFERENCE_SECTIONS: ReferenceSection[] = [
     id: 'cache-cdn-objetos',
     category: 'Escalado, Caché y Media',
     title: '3. Caché, CDN, Object Storage y Búsqueda Textual',
+    subtitle:
+      'Fuentes: documentación de Redis (evicción), Cloudflare (purga), Amazon S3 (URL prefirmadas) y PostgreSQL 19 (búsqueda de texto), consultadas en 2026, y RFC 9111 (2022).',
     headers: ['Patrón / Capa', 'Cómo funciona en simple', 'Riesgo que debes controlar'],
     rows: [
       {
@@ -193,6 +210,8 @@ export const REFERENCE_SECTIONS: ReferenceSection[] = [
     id: 'fiabilidad-observabilidad',
     category: 'Fiabilidad, Observabilidad y Seguridad 2026',
     title: '4. Producción: Fiabilidad, OpenTelemetry y Seguridad Moderna',
+    subtitle:
+      'Fuentes: microservices.io y Debezium sobre outbox (2026), Amazon Builders’ Library (2019), Google SRE Workbook (2018), OWASP Password Storage Cheat Sheet (2026) y RFC 9700 (2025).',
     headers: ['Mecanismo', 'Qué resuelve', 'Regla práctica verificada'],
     rows: [
       {
@@ -249,6 +268,8 @@ export const REFERENCE_SECTIONS: ReferenceSection[] = [
     id: 'ai-finops',
     category: 'AI System Design y FinOps',
     title: '5. RAG en Producción y Economía Cloud (FinOps)',
+    subtitle:
+      'Fuentes: Lewis y otros, RAG (NeurIPS, 2020), OWASP Top 10 para aplicaciones LLM (2026), documentación de prompt caching de Anthropic (2026) y FinOps Foundation (2026).',
     headers: ['Bloque', 'Regla clave', 'Trampa costosa o insegura'],
     rows: [
       {
@@ -280,7 +301,7 @@ export const REFERENCE_SECTIONS: ReferenceSection[] = [
         brief: 'Límites de texto procesado por el LLM + envío progresivo de la respuesta por streaming.',
         cells: [
           'Presupuestar tokens + cancelar si desconecta cliente',
-          'Limitar solo QPS (1 prompt de 20k tokens cuesta 100× más)',
+          'Limitar solo QPS: a igual precio por token, 1 prompt de 20,000 tokens cuesta 100× uno de 200 (20,000 / 200)',
         ],
       },
       {
@@ -370,6 +391,8 @@ export const REFERENCE_SECTIONS: ReferenceSection[] = [
     id: 'seis-mitos',
     category: 'Criterio Experto',
     title: '7. Seis Mitos Frecuentes de System Design vs. Realidad',
+    subtitle:
+      'Fuentes: M. Fowler, «Monolith First» (2015); Gilbert y Lynch (2002) y Brewer (IEEE Computer, 2012) sobre CAP; Google SRE (2016) y Confluent (2017) sobre exactly-once.',
     useRichTextInFirstCol: true,
     headers: ['Mito popular', 'Realidad en producción'],
     rows: [
@@ -388,7 +411,7 @@ export const REFERENCE_SECTIONS: ReferenceSection[] = [
       {
         term: '«100% de disponibilidad es alcanzable»',
         cells: [
-          'Falso: un SLA contractual no elimina fallos físicos. Usa SLO realistas (99.9%) y Error Budget.',
+          'Falso: un SLA contractual no elimina fallos físicos. Usa SLO realistas (p. ej. 99.9 %) y Error Budget.',
         ],
       },
       {
@@ -414,9 +437,9 @@ export const REFERENCE_SECTIONS: ReferenceSection[] = [
   {
     id: 'rubrica-100',
     category: 'Evaluación y Revisión IA',
-    title: '8. Rúbrica de Diseño (100 pts) — Qué evalúa un arquitecto real',
+    title: '8. Rúbrica de Diseño (100 pts): qué evalúa un arquitecto real',
     subtitle:
-      'Un diseño simple que cumple sus invariantes siempre supera a uno lleno de cajas "modernas" que pierde datos o dinero.',
+      'Rúbrica propia del curso (2026), no un estándar de la industria: un diseño simple que cumple sus invariantes supera a uno lleno de cajas «modernas» que pierde datos o dinero.',
     headers: ['Dimensión', 'Peso', 'Evidencia concreta exigida'],
     rows: [
       {
@@ -451,4 +474,19 @@ export const REFERENCE_SECTIONS: ReferenceSection[] = [
       },
     ],
   },
+]
+
+/** Tablas base + las de temas 2025–2026, cada una en su archivo de referenciaTemas/. */
+export const REFERENCE_SECTIONS: ReferenceSection[] = [
+  ...BASE_SECTIONS,
+  refSeguridad,
+  refKubernetes,
+  refIacGitops,
+  refAgentesIa,
+  refStreaming,
+  refConsenso,
+  refRecuperacion,
+  refSlo,
+  refEstructuras,
+  refCasos,
 ]

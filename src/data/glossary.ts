@@ -3,7 +3,98 @@ export interface GlossaryEntry {
   simple: string
 }
 
-export const GLOSSARY: Record<string, GlossaryEntry> = {
+const BASE_GLOSSARY: Record<string, GlossaryEntry> = {
+  // ---------------------------------------------------------------------------
+  // Términos base (Nivel 1-2) que el curso usaba sin definir
+  // ---------------------------------------------------------------------------
+  Latencia: {
+    term: 'Latencia',
+    simple: 'Cuánto tarda UNA petición desde que sale hasta que vuelve la respuesta. Se mide en milisegundos (ms) y se reporta con percentiles (p95), no con promedio.',
+  },
+  Balanceador: {
+    term: 'Balanceador de carga (Load Balancer)',
+    simple: 'Recepcionista que reparte cada petición entre varios servidores iguales y deja de enviar tráfico a los que no responden a su Health Check.',
+  },
+  'Réplica': {
+    term: 'Réplica',
+    simple: 'Copia idéntica de un servidor o de una base de datos. Sirve para repartir carga (más lecturas) o para seguir funcionando si la original cae.',
+  },
+  'Escalado horizontal': {
+    term: 'Escalado horizontal (scale-out)',
+    simple: 'Agregar más máquinas iguales detrás de un balanceador. Casi sin techo, pero exige servicios sin estado (Stateless).',
+  },
+  'Escalado vertical': {
+    term: 'Escalado vertical (scale-up)',
+    simple: 'Comprar una máquina más grande (más CPU/RAM). Es lo más simple al inicio, pero tiene techo físico y sigue siendo un único punto de falla.',
+  },
+  SPOF: {
+    term: 'SPOF (Punto Único de Falla)',
+    simple: 'Componente del que depende todo: si cae, cae el sistema entero. Se elimina con redundancia (réplicas, Multi-AZ).',
+  },
+  Failover: {
+    term: 'Failover (Conmutación por error)',
+    simple: 'Cambio automático del tráfico hacia una copia sana cuando la principal falla, idealmente sin que el usuario lo note.',
+  },
+  Monolito: {
+    term: 'Monolito (Modular)',
+    simple: 'Una sola aplicación desplegada como una unidad. Bien organizada en módulos internos es la opción recomendada para equipos pequeños.',
+  },
+  Microservicios: {
+    term: 'Microservicios',
+    simple: 'Dividir el sistema en servicios pequeños que se despliegan por separado y se hablan por red. Dan autonomía a equipos grandes a cambio de mucha complejidad operativa.',
+  },
+  NoSQL: {
+    term: 'NoSQL',
+    simple: 'Familia de bases de datos que no usan tablas relacionales: clave–valor, documentos, columnas anchas y grafos. Cada una gana en un patrón de acceso concreto.',
+  },
+  PostgreSQL: {
+    term: 'PostgreSQL',
+    simple: 'Base de datos relacional (SQL) de código abierto, con transacciones ACID y muchos tipos de índice. Es la opción por defecto razonable para casi cualquier proyecto nuevo.',
+  },
+  'Cola de mensajes': {
+    term: 'Cola de mensajes (Message Queue)',
+    simple: 'Buzón intermedio donde un servicio deja tareas y otro (Worker) las procesa a su ritmo. Desacopla, absorbe picos y permite reintentar.',
+  },
+  Worker: {
+    term: 'Worker (Trabajador en segundo plano)',
+    simple: 'Proceso que toma tareas de una cola y las ejecuta fuera del ciclo petición–respuesta (enviar correos, generar PDFs, redimensionar imágenes).',
+  },
+  'Pub/Sub': {
+    term: 'Pub/Sub (Publicar/Suscribir)',
+    simple: 'Un productor publica un evento una vez y TODOS los suscriptores interesados reciben su propia copia. A diferencia de una cola, no se reparten el trabajo.',
+  },
+  Kafka: {
+    term: 'Apache Kafka',
+    simple: 'Registro (log) de eventos distribuido y persistente: guarda los mensajes ordenados por partición durante días y cada consumidor lee a su propio ritmo.',
+  },
+  Webhook: {
+    term: 'Webhook',
+    simple: 'Llamada HTTP que un sistema externo (ej. pasarela de pagos) hace a TU API cuando ocurre algo. Puede llegar tarde, duplicada o desordenada: trátala con idempotencia.',
+  },
+  'API Gateway': {
+    term: 'API Gateway',
+    simple: 'Puerta de entrada única delante de tus servicios: enruta, autentica, aplica rate limiting y traduce protocolos en un solo lugar.',
+  },
+  'CI/CD': {
+    term: 'CI/CD (Integración y Entrega Continuas)',
+    simple: 'Tubería automática que, en cada cambio, compila, prueba y (si todo pasa) despliega. Convierte el despliegue en algo aburrido y repetible.',
+  },
+  'Blue/Green': {
+    term: 'Despliegue Blue/Green',
+    simple: 'Mantener dos entornos idénticos: el nuevo (green) se prueba aparte y luego el tráfico se cambia de golpe; volver atrás es cambiar el interruptor.',
+  },
+  Canary: {
+    term: 'Despliegue Canary',
+    simple: 'Enviar la versión nueva primero a un porcentaje pequeño de usuarios (1%, 5%, 25%...) y ampliar solo si las métricas siguen sanas.',
+  },
+  'Feature Flag': {
+    term: 'Feature Flag (Interruptor de funcionalidad)',
+    simple: 'Condición configurable que enciende o apaga una funcionalidad sin redesplegar. Separa "desplegar código" de "liberarlo a usuarios".',
+  },
+  Rollback: {
+    term: 'Rollback (Reversión)',
+    simple: 'Volver a la versión anterior que funcionaba. Un buen despliegue se diseña para que esto tarde segundos, no horas.',
+  },
   DNS: {
     term: 'DNS (Domain Name System)',
     simple: 'La agenda telefónica de internet: convierte un nombre fácil (google.com) en su dirección IP numérica.',
@@ -300,9 +391,10 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     term: 'Codificación Base62',
     simple: 'Representa números usando 0-9, a-z y A-Z para crear códigos cortos y legibles en URLs (como aB9x2K).',
   },
-  Liveness: {
-    term: 'Liveness (Vivacidad)',
-    simple: 'Garantía de que "algo bueno eventualmente ocurrirá": el sistema progresa y termina respondiendo en vez de quedar colgado para siempre.',
+  // Propiedad teórica de los algoritmos distribuidos. «Liveness» a secas es alias de Probe (Kubernetes).
+  Vivacidad: {
+    term: 'Vivacidad (liveness, propiedad de progreso)',
+    simple: 'Garantía de que "algo bueno eventualmente ocurrirá": el sistema progresa y termina respondiendo en vez de quedar colgado para siempre. No confundir con la liveness probe de Kubernetes.',
   },
   'Deadlock freedom': {
     term: 'Deadlock freedom (Libre de interbloqueo)',
@@ -378,4 +470,75 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
   },
 }
 
-export const GLOSSARY_KEYS = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length)
+/**
+ * Variantes de escritura (minúsculas, plurales) que deben mostrar la misma definición.
+ * RichText distingue mayúsculas y usa límites de palabra ASCII, por eso se listan explícitas.
+ */
+const BASE_ALIASES: Record<string, string> = {
+  latencia: 'Latencia',
+  balanceador: 'Balanceador',
+  'Load Balancer': 'Balanceador',
+  'réplica': 'Réplica',
+  'réplicas': 'Réplica',
+  'Réplicas': 'Réplica',
+  'escalado horizontal': 'Escalado horizontal',
+  'escalado vertical': 'Escalado vertical',
+  'Punto Único de Falla': 'SPOF',
+  failover: 'Failover',
+  monolito: 'Monolito',
+  microservicios: 'Microservicios',
+  'cola de mensajes': 'Cola de mensajes',
+  'colas de mensajes': 'Cola de mensajes',
+  'Colas de mensajes': 'Cola de mensajes',
+  worker: 'Worker',
+  Workers: 'Worker',
+  workers: 'Worker',
+  webhook: 'Webhook',
+  webhooks: 'Webhook',
+  rollback: 'Rollback',
+  'feature flag': 'Feature Flag',
+  'feature flags': 'Feature Flag',
+  'Feature Flags': 'Feature Flag',
+  canary: 'Canary',
+}
+
+/** Extensión del glosario que aporta cada lección v2 (ver src/data/glossaryV2/README.md). */
+export interface GlossaryExtension {
+  entries: Record<string, GlossaryEntry>
+  aliases?: Record<string, string>
+}
+
+const extensions = Object.entries(
+  import.meta.glob<{ default: GlossaryExtension }>('./glossaryV2/*.ts', { eager: true }),
+)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([source, mod]) => ({ source, ext: mod.default }))
+
+/** Claves definidas más de una vez entre la base y las extensiones (debe quedar vacío; lo verifica un test). */
+export const GLOSSARY_DUPLICATES: string[] = []
+
+export const GLOSSARY: Record<string, GlossaryEntry> = { ...BASE_GLOSSARY }
+export const GLOSSARY_ALIASES: Record<string, string> = { ...BASE_ALIASES }
+for (const { source, ext } of extensions) {
+  for (const [key, entry] of Object.entries(ext.entries)) {
+    if (key in GLOSSARY || key in GLOSSARY_ALIASES) GLOSSARY_DUPLICATES.push(`${key} (${source})`)
+    GLOSSARY[key] = entry
+  }
+  for (const [alias, key] of Object.entries(ext.aliases ?? {})) {
+    if (alias in GLOSSARY || alias in GLOSSARY_ALIASES) GLOSSARY_DUPLICATES.push(`${alias} (${source})`)
+    GLOSSARY_ALIASES[alias] = key
+  }
+}
+
+/** Resuelve una clave o alias al registro del glosario (o undefined si no existe). */
+export function resolveGlossaryEntry(token: string): GlossaryEntry | undefined {
+  return GLOSSARY[token] ?? GLOSSARY[GLOSSARY_ALIASES[token] ?? '']
+}
+
+/** Claves canónicas del glosario (sin alias). */
+export const GLOSSARY_CANONICAL_KEYS = Object.keys(GLOSSARY)
+
+/** Todas las formas reconocibles en prosa, más largas primero para que el regex prefiera la coincidencia completa. */
+export const GLOSSARY_KEYS = [...Object.keys(GLOSSARY), ...Object.keys(GLOSSARY_ALIASES)].sort(
+  (a, b) => b.length - a.length,
+)

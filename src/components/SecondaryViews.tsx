@@ -29,7 +29,7 @@ export function ReferenceView() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <span className="font-mono-tech text-xs uppercase text-[var(--olive)]">
-              Referencia State of the Art 2025–2026 · 8 Guías Rápidas
+              Referencia State of the Art 2025–2026 · {REFERENCE_SECTIONS.length} Guías Rápidas
             </span>
             <h1 className="font-display text-2xl lg:text-3xl font-bold text-[var(--text-primary)]">
               Referencia Rápida, Benchmarks Verificados y Mitos

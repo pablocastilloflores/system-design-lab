@@ -1,5 +1,16 @@
 import type { ChoreographyHop, DiagramEdge, DiagramNode, SemanticTone } from './types'
 import { DEFAULT_SIM_PARAMS, type SimParams, type SimResult } from '../engine/simulator'
+import auditsSeguridad from './auditsTemas/seguridad'
+import auditsKubernetes from './auditsTemas/kubernetes'
+import auditsIacGitops from './auditsTemas/iac-gitops'
+import auditsAgentesIa from './auditsTemas/agentes-ia'
+import auditsStreaming from './auditsTemas/streaming'
+import auditsMultiRegion from './auditsTemas/multi-region'
+import auditsObservabilidad from './auditsTemas/observabilidad'
+import auditsEstructuras from './auditsTemas/estructuras-probabilisticas'
+import auditsEstimacion from './auditsTemas/estimacion'
+import auditsNewsql from './auditsTemas/newsql'
+import auditsPrivacidad from './auditsTemas/privacidad'
 
 export type PracticeLever =
   | 'qps'
@@ -16,6 +27,58 @@ export type PracticeLever =
   | 'dlqEnabled'
   | 'indexOptimized'
   | 'tokenBudgetEnabled'
+
+/** Etiquetas compartidas de las palancas del simulador (Práctica y misiones de lección). */
+export const LEVER_META: Record<
+  Exclude<PracticeLever, 'qps' | 'replicas' | 'protocol'>,
+  { label: string; desc: string; danger?: boolean }
+> = {
+  cacheEnabled: {
+    label: 'Caché Redis',
+    desc: 'Guarda lecturas/sesiones en RAM (~2 ms)',
+  },
+  nodeFailure: {
+    label: 'Fallo / Caída inyectada',
+    desc: 'Simula nodo o zona caída en vivo',
+    danger: true,
+  },
+  multiAz: {
+    label: 'Arquitectura Multi-AZ',
+    desc: 'Reparte réplicas y BD en varias zonas aisladas',
+  },
+  stampedeProtection: {
+    label: 'Protección Stampede',
+    desc: 'Agrupa misses por clave (coalescing) + TTL escalonado',
+  },
+  readYourWrites: {
+    label: 'Read-Your-Writes',
+    desc: 'Enruta lecturas tras escritura al líder / LSN confirmado',
+  },
+  outboxEnabled: {
+    label: 'Transactional Outbox',
+    desc: 'Guarda pedido + evento en la misma TX SQL + relay CDC',
+  },
+  loadShedding: {
+    label: 'Load Shedding',
+    desc: 'Rechaza tráfico secundario temprano para salvar Pagos',
+  },
+  presignedUploads: {
+    label: 'URL Prefirmada S3/R2',
+    desc: 'Subida directa a Object Storage sin pasar bytes por la API',
+  },
+  dlqEnabled: {
+    label: 'DLQ + Política inteligente',
+    desc: 'Aísla fallos deterministas y no reintenta HTTP 400',
+  },
+  indexOptimized: {
+    label: 'Índice Compuesto B-Tree',
+    desc: '(tenant_id, status) + transacciones cortas MVCC',
+  },
+  tokenBudgetEnabled: {
+    label: 'Cuota Tokens + Caché ACL',
+    desc: 'Presupuesto por organización y caché aislada por tenant',
+  },
+}
 
 export interface PracticeTopology {
   nodes: DiagramNode[]
@@ -1099,7 +1162,7 @@ export const PRACTICE_CHALLENGES: PracticeChallenge[] = [
   },
 ]
 
-export const AI_AUDIT_CASES: AiAuditCase[] = [
+const BASE_AUDIT_CASES: AiAuditCase[] = [
   {
     id: 'audit-asiento-carrera',
     number: 1,
@@ -1267,4 +1330,20 @@ const hash = crypto.createHash('sha256').update(password).digest('hex');
     verificationProof:
       'Romper intencionalmente el filtro del evento para que devuelva `[]` y confirmar que el test ahora FALLA (rojo) en vez de pasar en verde silenciosamente.',
   },
+]
+
+/** Auditorías base + las de temas 2025–2026 (seguridad, Kubernetes, IaC/GitOps, agentes IA), cada tema en su archivo. */
+export const AI_AUDIT_CASES: AiAuditCase[] = [
+  ...BASE_AUDIT_CASES,
+  ...auditsSeguridad,
+  ...auditsKubernetes,
+  ...auditsIacGitops,
+  ...auditsAgentesIa,
+  ...auditsStreaming,
+  ...auditsMultiRegion,
+  ...auditsObservabilidad,
+  ...auditsEstructuras,
+  ...auditsEstimacion,
+  ...auditsNewsql,
+  ...auditsPrivacidad,
 ]

@@ -17,8 +17,12 @@ interface AppState {
   focusMode: boolean
   semesterFocusOnly: boolean
   simParams: SimParams
+  /** Reto o auditoría a abrir al entrar a Práctica desde una lección. */
+  practiceFocusId: string | null
 
   setView: (view: AppView) => void
+  openPractice: (challengeOrAuditId: string) => void
+  clearPracticeFocus: () => void
   openLesson: (lessonId: string, stepIndex?: number, defaultSim?: Partial<SimParams>) => void
   setStepIndex: (stepIndex: number, totalSteps: number) => void
   togglePlay: () => void
@@ -45,8 +49,11 @@ export const useAppStore = create<AppState>()(
       focusMode: false,
       semesterFocusOnly: false,
       simParams: { ...DEFAULT_SIM_PARAMS },
+      practiceFocusId: null,
 
       setView: (view) => set({ activeView: view }),
+      openPractice: (id) => set({ activeView: 'practice', practiceFocusId: id }),
+      clearPracticeFocus: () => set({ practiceFocusId: null }),
 
       openLesson: (lessonId, stepIndex = 0, defaultSim) => {
         const state = get()
