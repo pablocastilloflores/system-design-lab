@@ -187,7 +187,7 @@ function getMaquetteSprite(
     return '/assets/sprites/client-normal.jpg'
   }
   if (node.kind === 'dns') return '/assets/sprites/dns-normal.jpg'
-  if (node.kind === 'lb') return '/assets/sprites/lb-normal.jpg'
+  if (node.kind === 'lb' || node.kind === 'cdn') return '/assets/sprites/lb-normal.jpg'
   if (node.kind === 'api' || node.kind === 'service') {
     if (isDown) return '/assets/sprites/api-down.jpg'
     if (isHot) return '/assets/sprites/api-hot.jpg'
@@ -451,20 +451,44 @@ function IsometricEntity({
       {(() => {
         const maquetteSprite = getMaquetteSprite(node, isHot, isDown)
         if (maquetteSprite) {
+          const ledColor = isDown
+            ? '#e55a4f'
+            : isHot
+              ? '#e88b3a'
+              : isProcessing
+                ? '#79b859'
+                : '#5a9be8'
           return (
-            <g>
-              {/* Warm studio medallion pad shown only in Dark Mode so Estilo B maquettes glow cleanly */}
+            <g className={isProcessing && !isDown ? 'anim-maquette-active' : undefined}>
+              {/* Warm studio medallion pad shown ONLY in Dark Mode (opacity: 0 in Light Mode!) */}
               <rect
                 x="-46"
                 y="-48"
                 width="92"
                 height="90"
-                rx="18"
+                rx="22"
                 fill="#faf6ee"
                 stroke="var(--border-strong)"
                 strokeWidth="1.2"
-                opacity="var(--iso-sprite-pad-opacity)"
+                className="iso-sprite-dark-pad"
               />
+
+              {/* Subtle glowing floor energy ring while actively processing a packet */}
+              {isProcessing && !isDown && (
+                <ellipse
+                  cx="0"
+                  cy="24"
+                  rx="44"
+                  ry="20"
+                  fill="none"
+                  stroke={isHot ? 'var(--amber)' : 'var(--olive)'}
+                  strokeWidth="2"
+                  strokeDasharray="8 5"
+                  opacity="0.82"
+                  className="anim-orbit-ring"
+                />
+              )}
+
               <image
                 href={maquetteSprite}
                 x="-52"
@@ -472,9 +496,64 @@ function IsometricEntity({
                 width="104"
                 height="100"
                 preserveAspectRatio="xMidYMid meet"
-                clipPath="url(#iso-sprite-clip)"
+                mask="url(#iso-sprite-feather)"
                 className="iso-sprite-img"
               />
+
+              {/* Living blinking telemetry LEDs overlaid cleanly on the 3D chassis */}
+              <g transform="translate(22, -32)">
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="5.5"
+                  fill={ledColor}
+                  opacity="0.28"
+                  filter="url(#blur-sm)"
+                  className="anim-led"
+                />
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="2.4"
+                  fill={ledColor}
+                  stroke="#fcf9f2"
+                  strokeWidth="0.7"
+                  className="anim-led"
+                />
+                <circle
+                  cx="7"
+                  cy="2.5"
+                  r="1.9"
+                  fill={isDown ? '#555' : '#79b859'}
+                  opacity={isProcessing ? 1 : 0.65}
+                  className={isProcessing ? 'anim-led' : undefined}
+                />
+              </g>
+
+              {/* Animated rising heat/steam wisps when node is overloaded (hot) */}
+              {isHot && !isDown && (
+                <g pointerEvents="none">
+                  <path
+                    d="M -8 -36 Q -12 -44 -6 -50 Q -2 -55 -7 -62"
+                    fill="none"
+                    stroke="var(--amber)"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    opacity="0.75"
+                    className="anim-steam-1"
+                  />
+                  <path
+                    d="M 5 -34 Q 10 -43 4 -50 Q 0 -56 6 -63"
+                    fill="none"
+                    stroke="var(--coral)"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    opacity="0.7"
+                    className="anim-steam-2"
+                  />
+                </g>
+              )}
+
               {/* Subtle live CPU bar at base of maquette when What-If metrics are active */}
               {liveCpuPct !== undefined && !isDown && (
                 <g transform="translate(-26, 36)">
@@ -1986,9 +2065,14 @@ export function IsometricCanvas({
               <feGaussianBlur stdDeviation="6" />
             </filter>
 
-            <clipPath id="iso-sprite-clip">
-              <rect x="-46" y="-48" width="92" height="90" rx="18" />
-            </clipPath>
+            <radialGradient id="iso-feather-grad" cx="50%" cy="50%" r="50%">
+              <stop offset="68%" stopColor="#ffffff" stopOpacity="1" />
+              <stop offset="90%" stopColor="#ffffff" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+            </radialGradient>
+            <mask id="iso-sprite-feather" maskContentUnits="objectBoundingBox">
+              <rect x="0" y="0" width="1" height="1" fill="url(#iso-feather-grad)" />
+            </mask>
 
             <pattern id="iso-grid" width="28" height="14" patternUnits="userSpaceOnUse">
               <path
@@ -2074,7 +2158,7 @@ export function IsometricCanvas({
             })}
           </g>
 
-          {/* Crisp Dark-Ink 2:1 Rounded-Elbow Connectors (Color Lives in Packets & Active Highlight!) */}
+          {/* 3D Translucent Pneumatic Glass Conduits with Specular Glare & Luminous Energy Flow */}
           <g className="layer-links">
             {layout.edges.map((re) => {
               const isActive = visibleActiveEdgeIds.includes(re.edge.id)
@@ -2084,14 +2168,38 @@ export function IsometricCanvas({
 
               return (
                 <g key={re.edge.id}>
+                  {/* Outer 3D glass tube casing (skipped on dashed fallback/miss links so hierarchy stays clear) */}
+                  {!re.edge.dashed && (
+                    <>
+                      <path
+                        d={re.pathD}
+                        fill="none"
+                        stroke={isErr ? 'var(--coral)' : 'var(--border-strong)'}
+                        strokeWidth={isActive ? 8.2 : 6.4}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        opacity={isActive ? 0.34 : 0.22}
+                      />
+                      <path
+                        d={re.pathD}
+                        fill="none"
+                        stroke="#ffffff"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        opacity={isActive ? 0.72 : 0.45}
+                        transform="translate(0, -1.6)"
+                      />
+                    </>
+                  )}
                   {isActive && (
                     <>
                       <path
                         d={re.pathD}
                         fill="none"
                         stroke={accent}
-                        strokeWidth="6.5"
-                        opacity="0.16"
+                        strokeWidth="7.5"
+                        opacity="0.22"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
@@ -2099,9 +2207,10 @@ export function IsometricCanvas({
                         d={re.pathD}
                         fill="none"
                         stroke={accent}
-                        strokeWidth="2"
-                        strokeDasharray="6 8"
-                        opacity="0.72"
+                        strokeWidth="2.6"
+                        strokeDasharray="7 9"
+                        strokeLinecap="round"
+                        opacity="0.86"
                         strokeLinejoin="round"
                         className="anim-energy-march"
                       />
@@ -2111,10 +2220,10 @@ export function IsometricCanvas({
                     d={re.pathD}
                     fill="none"
                     stroke={baseStroke}
-                    strokeWidth={isActive ? 2 : 1.55}
+                    strokeWidth={isActive ? 1.9 : 1.45}
                     strokeDasharray={re.edge.dashed ? '5 4.5' : undefined}
                     strokeLinejoin="round"
-                    opacity={isActive ? 0.96 : 0.72}
+                    opacity={isActive ? 0.92 : 0.65}
                     markerEnd={isErr ? 'url(#arrow-error)' : 'url(#arrow-ink)'}
                     style={{ transition: 'opacity 220ms ease, stroke-width 220ms ease' }}
                   />
@@ -2166,43 +2275,49 @@ export function IsometricCanvas({
             })}
           </g>
 
-          {/* 60fps Choreographed Packets along Rounded Isometric Doglegs */}
+          {/* 60fps Volumetric Glowing Energy Orbs along 3D Glass Conduits */}
           <g className="layer-packets" pointerEvents="none">
             {visiblePackets.map((pkt) => {
               const st = PACKET_STYLE[pkt.type]
               return (
                 <g key={pkt.id}>
-                  <circle cx={pkt.x} cy={pkt.y} r="9.5" fill={st.glow} filter="url(#blur-sm)" />
+                  <circle cx={pkt.x} cy={pkt.y} r="11.5" fill={st.glow} filter="url(#blur-sm)" />
                   {pkt.trail.map((pt, i) => (
                     <circle
                       key={i}
                       cx={pt.x}
                       cy={pt.y}
-                      r={Math.max(1.2, 3.2 - i * 0.6)}
+                      r={Math.max(1.4, 3.6 - i * 0.6)}
                       fill={st.fill}
-                      opacity={Math.max(0.1, 0.48 - i * 0.11)}
+                      opacity={Math.max(0.14, 0.56 - i * 0.11)}
                     />
                   ))}
                   {st.shape === 'square' ? (
-                    <rect
-                      x={pkt.x - 4.8}
-                      y={pkt.y - 4.8}
-                      width="9.6"
-                      height="9.6"
-                      rx="2.3"
-                      fill={st.fill}
-                      stroke={st.stroke}
-                      strokeWidth="1.5"
-                    />
+                    <g>
+                      <rect
+                        x={pkt.x - 5.2}
+                        y={pkt.y - 5.2}
+                        width="10.4"
+                        height="10.4"
+                        rx="2.6"
+                        fill={st.fill}
+                        stroke={st.stroke}
+                        strokeWidth="1.4"
+                      />
+                      <circle cx={pkt.x - 1.6} cy={pkt.y - 1.6} r="1.4" fill="#ffffff" opacity="0.85" />
+                    </g>
                   ) : (
-                    <circle
-                      cx={pkt.x}
-                      cy={pkt.y}
-                      r="4.8"
-                      fill={st.fill}
-                      stroke={st.stroke}
-                      strokeWidth="1.5"
-                    />
+                    <g>
+                      <circle
+                        cx={pkt.x}
+                        cy={pkt.y}
+                        r="5.4"
+                        fill={st.fill}
+                        stroke={st.stroke}
+                        strokeWidth="1.4"
+                      />
+                      <circle cx={pkt.x - 1.7} cy={pkt.y - 1.7} r="1.7" fill="#ffffff" opacity="0.9" />
+                    </g>
                   )}
                 </g>
               )

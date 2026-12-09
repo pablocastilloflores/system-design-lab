@@ -225,11 +225,11 @@ export function LessonWorkspace() {
           onReplay={triggerReplay}
           simResult={simResult}
           showLiveMetrics={showWhatIf}
-          className={showWhatIf ? 'shrink-0' : 'flex-1 min-h-[420px]'}
+          className={showWhatIf ? 'shrink-0' : 'flex-1 min-h-[360px]'}
           stageHeightClass={
             showWhatIf
-              ? 'h-[350px] sm:h-[395px] lg:h-[420px]'
-              : 'flex-1 min-h-[340px] sm:min-h-[400px] lg:min-h-[430px]'
+              ? 'h-[330px] sm:h-[375px] lg:h-[400px]'
+              : 'flex-1 min-h-[270px] sm:min-h-[300px]'
           }
         />
 

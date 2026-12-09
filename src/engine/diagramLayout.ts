@@ -169,6 +169,7 @@ export function isPrismInBlockNode(kind: DiagramNode['kind']): boolean {
     kind !== 'client' &&
     kind !== 'dns' &&
     kind !== 'lb' &&
+    kind !== 'cdn' &&
     kind !== 'api' &&
     kind !== 'service' &&
     kind !== 'cache' &&
