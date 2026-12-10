@@ -217,7 +217,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Imagina un cajero de banco que recuerda de memoria lo que le dijiste ayer. Si mañana te atiende otro cajero, tienes que empezar de cero. Un servidor que guarda tu sesión solo en su propia memoria RAM tiene el mismo problema: únicamente él te «conoce».',
         'En una API Stateless (sin estado), cada petición trae todo lo que el servidor necesita para atenderla, incluida tu credencial. Lo típico es un token firmado en la cabecera Authorization, por ejemplo un JWT: un texto con tus datos (quién eres, cuándo vence) más una firma que el servidor comprueba sin consultar a nadie.',
-        'La ventaja: el repartidor de tráfico que está delante de tus servidores (lo verás en el módulo 03) puede mandar tu clic 1 al servidor A y tu clic 2 al servidor B, y ambos responden igual. Si A se cae, nadie pierde su sesión, y para atender más tráfico basta con agregar copias idénticas del servidor.',
+        'La ventaja: el repartidor de tráfico que está delante de tus servidores (lo verás en la lección de balanceo de carga) puede mandar tu clic 1 al servidor A y tu clic 2 al servidor B, y ambos responden igual. Si A se cae, nadie pierde su sesión, y para atender más tráfico basta con agregar copias idénticas del servidor.',
       ],
       why: 'Fielding incluyó «sin estado» entre las restricciones de REST (tesis, 2000, sección 5.1.3) porque cada petición se entiende sola (visibilidad), es más fácil recuperarse de fallos parciales (fiabilidad) y el servidor libera recursos rápido (escalabilidad). El precio, que él mismo señala: cada petición repite datos, como el token, y ocupa algo más de red.',
       commonMistake:
@@ -295,7 +295,7 @@ const lesson: Lesson = {
       callout: {
         kind: 'warning',
         title: 'Guarda la clave y el cobro juntos',
-        text: 'Registra la clave y el resultado del cobro en la misma transacción de la base de datos. Si los guardas en pasos separados, una caída entre ambos vuelve a abrir la puerta al doble cobro (lo verás a fondo en el módulo 07).',
+        text: 'Registra la clave y el resultado del cobro en la misma transacción de la base de datos. Si los guardas en pasos separados, una caída entre ambos vuelve a abrir la puerta al doble cobro (lo verás a fondo en el Nivel 3, cuando el cobro tenga que avisar a otros servicios).',
       },
       hudPills: [
         { label: 'Reintento', value: 'Misma clave → mismo recibo', tone: 'olive' },

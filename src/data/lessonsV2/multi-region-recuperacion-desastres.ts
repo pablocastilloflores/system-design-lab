@@ -12,7 +12,7 @@ const lesson: Lesson = {
   levelId: 3,
   orderInModule: 15,
   template: 'v2',
-  title: 'Multi-región y Recuperación ante Desastres (RPO/RTO)',
+  title: 'Multi-región y recuperación ante desastres (RPO/RTO)',
   summary:
     'Cae una región entera o alguien borra la base de datos: Multi-AZ no te salva. Qué son RPO y RTO, las cuatro estrategias de DR de menor a mayor costo (backup & restore, pilot light, warm standby, activo-activo), por qué un respaldo sin simulacro no vale y cuándo NO ir a multi-región.',
   durationMin: 14,
@@ -51,10 +51,10 @@ const lesson: Lesson = {
     multiAz: true,
   },
   mission: {
-    title: 'Mini-misión: Cae el sitio principal en plena hora pico',
+    title: 'Mini-misión: Cae la región principal en plena hora pico',
     goalText:
-      'Con 700 QPS cae el sitio donde vive tu sistema. Mantén la caída activa y logra 0% de errores, 0% de datos en riesgo y un costo didáctico menor a 450 USD/mes.',
-    hint: 'Con 2 réplicas en un solo sitio, la caída se lleva una y la otra se ahoga. Activa Multi-AZ (una copia caliente fuera del sitio caído) y sube a 3 réplicas; sobredimensionar a 5 rompe el presupuesto.',
+      'Con 700 QPS cae la región donde vive tu sistema. Mantén la caída activa y logra 0% de errores, 0% de datos en riesgo y un costo didáctico menor a 450 USD/mes.',
+    hint: 'Con 2 réplicas en una sola región, la caída se lleva una y la otra se ahoga. Enciende la región de respaldo (una copia caliente en otra región, lista para recibir el tráfico) y sube a 3 réplicas; sobredimensionar a 5 rompe el presupuesto.',
     initialSim: {
       scenarioKind: 'general',
       qps: 700,
@@ -66,6 +66,12 @@ const lesson: Lesson = {
       multiAz: false,
     },
     levers: ['multiAz'],
+    leverLabels: {
+      multiAz: {
+        label: 'Región de respaldo (warm standby)',
+        desc: 'Copia caliente en otra región que recibe el tráfico si cae la principal',
+      },
+    },
     solutionHintPatch: { replicas: 3, multiAz: true },
     evaluate: (p, res) => ({
       passed:
@@ -74,7 +80,7 @@ const lesson: Lesson = {
         res.errorRatePct === 0 &&
         res.consistencyRiskPct === 0 &&
         res.monthlyCostUsd < 450,
-      progressText: `Caída: ${p.nodeFailure ? 'activa' : 'apagada (debe seguir activa)'} · Multi-AZ: ${p.multiAz ? 'ON' : 'OFF'} · Datos en riesgo: ${res.consistencyRiskPct}% · Errores: ${res.errorRatePct}% · Costo: ${res.monthlyCostUsd} USD/mes`,
+      progressText: `Caída: ${p.nodeFailure ? 'activa' : 'apagada (debe seguir activa)'} · Región de respaldo: ${p.multiAz ? 'ON' : 'OFF'} · Datos en riesgo: ${res.consistencyRiskPct}% · Errores: ${res.errorRatePct}% · Costo: ${res.monthlyCostUsd} USD/mes`,
     }),
   },
   steps: [
@@ -96,7 +102,7 @@ const lesson: Lesson = {
         { label: 'Multi-AZ', value: 'Protege de 1 zona caída', tone: 'olive' },
         { label: 'Borrado', value: 'Se replica a todas', tone: 'coral' },
       ],
-      diagramNote: 'Abre el Simulador What-If: con la caída activa y sin copia fuera del sitio caído, aparecen errores y datos en riesgo',
+      diagramNote: 'Abre el Simulador What-If: con la caída activa y sin copia en otra región, aparecen errores y datos en riesgo',
       changedNodeIds: ['db', 'replica'],
       simPreset: { scenarioKind: 'general', nodeFailure: true, multiAz: false, replicas: 2 },
       nodes: [
@@ -263,7 +269,7 @@ const lesson: Lesson = {
       callout: {
         kind: 'idea',
         title: 'En el simulador',
-        text: 'La palanca Multi-AZ representa tener una copia caliente fuera del sitio que cae. Con otra región la lógica es la misma, con más distancia, más latencia y más costo. Prueba la caída con y sin ella y mira los errores y la factura.',
+        text: 'La palanca «Región de respaldo» representa una copia caliente en otra región: la misma idea que Multi-AZ, con más distancia, más latencia y más costo. Prueba la caída con y sin ella y mira los errores y la factura.',
       },
       infoCard: {
         title: 'Cuatro estrategias (AWS, 2021)',

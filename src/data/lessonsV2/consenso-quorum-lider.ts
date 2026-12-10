@@ -11,7 +11,7 @@ const lesson: Lesson = {
   levelId: 2,
   orderInModule: 25,
   template: 'v2',
-  title: 'Consenso, Quórum y Elección de Líder (Raft)',
+  title: 'Consenso, quórum y elección de líder (Raft)',
   summary:
     'Dos servidores creen ser el líder y ambos aceptan escrituras: el split-brain. Por qué ponerse de acuerdo por red es difícil, cómo el quórum (W + R > N) y Raft lo resuelven con mayorías, términos y un log replicado, cómo leases y fencing tokens frenan al líder «zombi», y cómo ordenar eventos sin confiar en la hora de cada máquina (relojes de Lamport, vectoriales, HLC y TrueTime).',
   durationMin: 18,
@@ -45,7 +45,7 @@ const lesson: Lesson = {
     title: 'Mini-misión: El líder cae y el clúster sigue sin mentir',
     goalText:
       'Un nodo de la base de datos cae (mantén la caída activa). Logra que sobreviva una MAYORÍA de nodos sanos, 0% de errores y 0% de lecturas obsoletas.',
-    hint: 'Con 2 nodos, perder 1 deja 1 de 2: no es mayoría. Sube a 3 nodos repartidos en zonas distintas (Multi-AZ) y lee siempre del líder confirmado (Read-Your-Writes).',
+    hint: 'Con 2 nodos, perder 1 deja 1 de 2: no es mayoría. Sube a 3 nodos repartidos en zonas distintas (Multi-AZ) y lee siempre del líder confirmado por la mayoría (lectura linealizable).',
     initialSim: {
       scenarioKind: 'lag',
       qps: 900,
@@ -58,6 +58,12 @@ const lesson: Lesson = {
       readYourWrites: false,
     },
     levers: ['multiAz', 'readYourWrites'],
+    leverLabels: {
+      readYourWrites: {
+        label: 'Leer del líder confirmado',
+        desc: 'Lectura linealizable: el líder confirma con la mayoría antes de responder',
+      },
+    },
     solutionHintPatch: { replicas: 3, multiAz: true, readYourWrites: true },
     evaluate: (p, res) => {
       const majority = res.healthyReplicas > p.replicas / 2
@@ -267,7 +273,7 @@ const lesson: Lesson = {
       callout: {
         kind: 'idea',
         title: 'Lecturas que no mienten',
-        text: 'Un líder aislado podría responder lecturas viejas. Por eso los sistemas basados en Raft confirman con la mayoría que siguen siendo líderes antes de responder una lectura consistente. Es la misma idea que Read-Your-Writes: lee de quien tiene la versión confirmada.',
+        text: 'Un líder aislado podría responder lecturas viejas. Por eso los sistemas basados en Raft confirman con la mayoría que siguen siendo líderes antes de responder una lectura consistente. Es una lectura linealizable, el escalón más alto de la escalera de modelos de consistencia que viste en la lección de replicación: todos (no solo el autor, como en Read-Your-Writes) ven la última versión confirmada.',
       },
       hudPills: [
         { label: 'Término', value: '7 → 8 (nueva elección)', tone: 'blue' },

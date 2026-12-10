@@ -160,7 +160,7 @@ const lesson: Lesson = {
       paragraphs: [
         'La forma más barata de proteger un dato es no tenerlo. El RGPD llama dato personal a cualquier información sobre una persona identificada o identificable (art. 4.1): el correo, la IP, la ubicación o un id que se puede cruzar con otra tabla. Su principio de minimización de datos (art. 5.1.c) pide guardar solo lo adecuado, pertinente y limitado a lo necesario.',
         'Cada dato se recoge para un propósito explícito (limitación de la finalidad, art. 5.1.b) y con una base legal: el RGPD admite seis (art. 6), entre ellas el consentimiento, ejecutar un contrato y cumplir una obligación legal. En diseño se vuelve una pregunta por columna: ¿para qué la guardo y con qué base? Si no hay respuesta, la columna sobra.',
-        'Si necesitas unir registros sin ver quién es cada persona, aplica seudonimización: reemplazas el correo por un código y guardas aparte, protegida, la forma de volver a ella (art. 4.5). Un hash sin clave del correo no sirve: quien tenga una lista de correos calcula sus hashes y compara, el mismo ataque de diccionario de la lección anterior. Usa un HMAC con una clave secreta guardada fuera de la base.',
+        'Si necesitas unir registros sin ver quién es cada persona, aplica seudonimización: reemplazas el correo por un código y guardas aparte, protegida, la forma de volver a ella (art. 4.5). Un hash sin clave del correo no sirve: quien tenga una lista de correos calcula sus hashes y compara, el mismo ataque de diccionario de la lección de autenticación. Usa un HMAC con una clave secreta guardada fuera de la base.',
       ],
       why: 'El considerando 26 del RGPD aclara que los datos seudonimizados siguen siendo datos personales; solo los anónimos, con los que ya no se puede identificar a nadie por medios razonables, quedan fuera. La EDPB lo reiteró en sus directrices 01/2025 sobre seudonimización (enero 2025), y el art. 25 pide protección de datos desde el diseño y por defecto.',
       commonMistake:
@@ -298,7 +298,7 @@ const lesson: Lesson = {
       ],
       why: 'El informe coordinado de la EDPB (febrero 2026) sobre 764 organizaciones encontró justamente estos huecos: procedimientos internos débiles, dificultad para borrar en los respaldos y «anonimizaciones» que no lo eran, usadas como sustituto del borrado.',
       commonMistake:
-        'Dar por cumplida la solicitud cuando terminó el DELETE de la tabla principal: mientras el perfil siga en la caché, el nombre en el buscador y el correo en la analítica, la persona sigue en tu sistema. Otro clásico es «anonimizar» con un hash del correo en vez de borrar; revísalo en la auditoría 21 de Práctica.',
+        'Dar por cumplida la solicitud cuando terminó el DELETE de la tabla principal: mientras el perfil siga en la caché, el nombre en el buscador y el correo en la analítica, la persona sigue en tu sistema. Otro clásico es «anonimizar» con un hash del correo en vez de borrar; revísalo en la auditoría de privacidad de Práctica.',
       infoCard: {
         title: 'Cada copia, su forma de borrar',
         rows: [

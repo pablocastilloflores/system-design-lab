@@ -263,6 +263,7 @@ export function LessonWorkspace() {
             onChange={updateSimParams}
             onReset={() => resetSimParams({ ...DEFAULT_SIM_PARAMS, ...lesson.defaultSim })}
             extraLevers={lesson.mission?.levers}
+            leverLabels={lesson.mission?.leverLabels}
           />
         )}
 

@@ -357,8 +357,8 @@ const lesson: Lesson = {
       why: 'El argumento viene de Saltzer, Reed y Clark («End-to-End Arguments in System Design», ACM TOCS, 1984). Con el ejemplo de copiar un archivo entre dos máquinas mostraron que, aunque cada capa de la red verifique y reintente, solo una comprobación en los extremos garantiza el resultado. Por eso «exactamente una vez» no lo puede prometer el transporte: lo completa la aplicación con su id de operación.',
       callout: {
         kind: 'idea',
-        title: 'Puente al módulo 09',
-        text: 'En los casos de Reservas, Chat y News Feed verás «BD + Outbox» como pieza estándar. Ya sabes qué hay dentro: una transacción local, un relay por sondeo o CDC, y consumidores idempotentes.',
+        title: 'Puente a lo que sigue',
+        text: 'En la próxima lección, cuando un proceso cruce varios servicios, cada paso publicará su evento con este mismo Outbox. Y en los casos de Reservas, Chat y News Feed verás «BD + Outbox» como pieza estándar. Ya sabes qué hay dentro: una transacción local, un relay por sondeo o CDC, y consumidores idempotentes.',
       },
       whenNotToUse:
         'El Outbox sobra si el evento es descartable (una métrica de analítica que tolera perder algunos datos) o si el efecto cabe en la misma transacción del monolito. Y agrega trabajo: hay que limpiar o archivar outbox_events para que no crezca sin límite.',

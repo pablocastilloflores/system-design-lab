@@ -9,7 +9,7 @@ const lesson: Lesson = {
   levelId: 3,
   orderInModule: 10,
   template: 'v2',
-  title: 'Pruebas Automatizadas y CI/CD',
+  title: 'Pruebas automatizadas y CI/CD',
   summary:
     'Del despliegue manual al pipeline CI/CD: pruebas que dan confianza real, entrega continua, Blue/Green, Canary con rollback automático, Feature Flags y migraciones de esquema sin caída.',
   durationMin: 14,
