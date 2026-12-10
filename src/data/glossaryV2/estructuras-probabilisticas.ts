@@ -22,6 +22,21 @@ const ext: GlossaryExtension = {
       simple:
         'Tabla fija de contadores (d filas × w columnas, un hash por fila) que estima cuántas veces apareció cada elemento. Nunca cuenta de menos; puede contar de más, con un margen acotado proporcional al total de eventos. Útil para encontrar los más frecuentes.',
     },
+    'Árbol LSM': {
+      term: 'Árbol LSM (log-structured merge tree)',
+      simple:
+        'Forma de guardar datos que junta las escrituras en memoria y las vuelca a disco como archivos ordenados que no se modifican (SSTables); de fondo los fusiona (compactación). Escribe muy rápido; leer puede tocar varios archivos. Lo usan RocksDB, Cassandra y ScyllaDB.',
+    },
+    SSTable: {
+      term: 'SSTable (Sorted String Table)',
+      simple:
+        'Archivo en disco con pares clave-valor ordenados por clave que nunca se modifica después de escribirse. Un árbol LSM tiene muchas y las fusiona con el tiempo; cada una suele llevar su propio filtro de Bloom.',
+    },
+    'Amplificación de escritura': {
+      term: 'Amplificación de escritura (write amplification)',
+      simple:
+        'Cuántos bytes escribe el motor en disco por cada byte que escribe tu app. Sus pares: amplificación de lectura (lecturas de disco por consulta) y de espacio (tamaño en disco frente al de los datos). Bajar una suele subir otra.',
+    },
   },
   aliases: {
     'filtro de Bloom': 'Filtro de Bloom',
@@ -34,6 +49,12 @@ const ext: GlossaryExtension = {
     'Falsos positivos': 'Falso positivo',
     HLL: 'HyperLogLog',
     'count-min sketch': 'Count-Min Sketch',
+    LSM: 'Árbol LSM',
+    'árbol LSM': 'Árbol LSM',
+    'árboles LSM': 'Árbol LSM',
+    SSTables: 'SSTable',
+    'amplificación de escritura': 'Amplificación de escritura',
+    'write amplification': 'Amplificación de escritura',
   },
 }
 

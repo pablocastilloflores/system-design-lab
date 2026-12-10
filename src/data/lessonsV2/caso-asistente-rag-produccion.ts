@@ -10,7 +10,7 @@ const lesson: Lesson = {
   id: 'caso-asistente-rag-produccion',
   moduleId: '09-sistemas-completos',
   levelId: 4,
-  orderInModule: 50,
+  orderInModule: 80,
   template: 'v2',
   title: 'Caso completo: HLD/LLD · Asistente RAG en producción',
   summary:
@@ -82,7 +82,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Requisitos: qué debe hacer el asistente y qué NO vamos a construir',
       paragraphs: [
-        'Una empresa SaaS vende un asistente para que los empleados de sus clientes pregunten sobre sus propios documentos: reglamentos, contratos, manuales. Cada cliente es un tenant. Las piezas de RAG ya las conoces del módulo 07; aquí las ensamblamos como un documento de diseño real, y todo documento de diseño empieza acordando qué se construye y con qué metas.',
+        'Una empresa SaaS vende un asistente para que los empleados de sus clientes pregunten sobre sus propios documentos: reglamentos, contratos, manuales. Cada cliente es un tenant. Las piezas de RAG ya las conoces de la lección «Diseño de sistemas con IA: RAG en producción y FinOps»; aquí las ensamblamos como un documento de diseño real, y todo documento de diseño empieza acordando qué se construye y con qué metas.',
         'Requisitos funcionales: (1) subir o actualizar documentos y poder consultarlos en minutos; (2) preguntar en lenguaje natural y recibir una respuesta con citas al fragmento exacto; (3) que el asistente diga «no lo encuentro» si no hay evidencia; (4) poder detener una respuesta en curso; (5) que al revocar el acceso a un documento deje de citarse.',
         'Requisitos no funcionales (metas que fijamos nosotros, no mediciones de la industria). Calidad: ninguna versión sale a producción si empeora en el conjunto dorado. Aislamiento: cero fragmentos de otro tenant, o sin permiso, en el prompt, la caché o los logs; es un invariante, no un porcentaje. Latencia percibida: TTFT p95 ≤ 2 s; la respuesta completa puede tardar más porque llega por streaming.',
         'Costo: tope de tokens por tenant y una meta de costo por respuesta útil que revisamos cada mes. Fuera de alcance, y por escrito: agentes que ejecutan acciones (enviar correos, editar tickets), entrenar o afinar modelos propios, conectores en vivo a bases de datos operativas y búsqueda sobre imágenes o audio. Escribir lo que NO haces evita que el diseño crezca sin control.',

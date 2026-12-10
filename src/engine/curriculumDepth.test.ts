@@ -125,7 +125,32 @@ describe('Profundidad pedagógica del currículo', () => {
       const actual = ids(mod).filter((id) => expected.includes(id))
       expect(actual, `${mod} debe respetar el orden ${expected.join(' → ')}`).toEqual(expected)
     }
-    inOrder('05-fiabilidad', ['rate-limiting-retries', 'multi-region-recuperacion-desastres', 'observabilidad-opentelemetry'])
+    inOrder('05-fiabilidad', [
+      'rate-limiting-retries',
+      'observabilidad-opentelemetry',
+      'multi-region-recuperacion-desastres',
+      'chaos-engineering-resiliencia',
+    ])
+    // Primero cómo guarda y encuentra datos UNA máquina; después, cuando una no alcanza.
+    inOrder('04-almacenamiento', [
+      'sql-vs-nosql-indices',
+      'objetos-busqueda-media',
+      'estructuras-probabilisticas',
+      'replicacion-sharding-cap',
+      'consenso-quorum-lider',
+      'newsql-sql-distribuido',
+    ])
+    // Casos: leer mucho → entregar → no equivocarse → el que más integra (RAG) cierra el curso.
+    inOrder('09-sistemas-completos', [
+      'diseno-acortador-urls',
+      'caso-news-feed-timeline',
+      'caso-busqueda-proximidad',
+      'caso-chat-tiempo-real',
+      'caso-reservas-asiento',
+      'caso-notificaciones',
+      'caso-pagos-ledger',
+      'caso-asistente-rag-produccion',
+    ])
     inOrder('06-arquitectura', [
       'monolito-microservicios-colas',
       'outbox-cdc-idempotencia',

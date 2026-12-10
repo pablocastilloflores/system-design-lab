@@ -1,8 +1,9 @@
 import type { Lesson } from '../types'
 
 /**
- * Módulo 04 · Almacenamiento — reescritura v2 de `replicacion-sharding-cap` (orden 20).
- * Va justo antes de `consenso-quorum-lider` (orden 25): aquí NO se nombran los conceptos de esa lección;
+ * Módulo 04 · Almacenamiento — reescritura v2 de `replicacion-sharding-cap`.
+ * Abre la parte «cuando una máquina no alcanza» del módulo (después de `estructuras-probabilisticas`).
+ * Va justo antes de `consenso-quorum-lider`: aquí NO se nombran los conceptos de esa lección;
  * solo se anuncia como «la siguiente lección».
  * Fuentes: ver `references` (visibles para el alumno).
  * El 80 % / 20 % de claves movidas al pasar de 4 a 5 shards es aritmética exacta (hash % N), explicada en la prosa.
@@ -87,7 +88,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Una sola base de datos ya no da abasto',
       paragraphs: [
-        'Tu plataforma de cursos creció: la gran mayoría de las peticiones son lecturas (ver cursos, perfiles, notas) y pocas son escrituras. Ya pusiste índices y una caché Redis, pero la base de datos sigue al límite de CPU en horas pico. Y si esa única máquina cae, la app entera cae con ella: es un SPOF.',
+        'Hasta aquí, todo ocurrió dentro de una sola máquina: el B-Tree, el índice invertido y los filtros de Bloom hacen que esa máquina trabaje menos. ¿Qué pasa cuando, aun así, ya no alcanza? Tu plataforma de cursos creció: la gran mayoría de las peticiones son lecturas (ver cursos, perfiles, notas) y pocas son escrituras. Ya pusiste índices y una caché Redis, pero la base de datos sigue al límite de CPU en horas pico. Y si esa única máquina cae, la app entera cae con ella: es un SPOF.',
         'Hay dos problemas distintos y cada uno tiene su herramienta. Demasiadas LECTURAS: copiar el mismo dato en varias máquinas (replicación). Demasiados DATOS o ESCRITURAS para una máquina: repartir filas distintas entre varias máquinas (sharding). Confundirlos es uno de los errores más caros de este módulo.',
         'Orden recomendado para escalar datos: primero índices y consultas eficientes, luego caché, luego réplicas de lectura y, solo si nada de eso basta, sharding. Cada escalón suma complejidad que tendrás que operar para siempre.',
       ],
@@ -308,7 +309,7 @@ const lesson: Lesson = {
       ],
       why: 'Karger, Leighton, Lewin y otros lo inventaron en el MIT para aliviar los «puntos calientes» de la web: un sitio popular recibe tantas peticiones que queda inutilizable. Repartir el contenido entre cachés con un hash común fallaba porque las máquinas caen y vuelven, y cada cliente ve una lista distinta de cachés activas (STOC 1997). Leighton y Lewin fundaron Akamai en 1998 sobre esas ideas.',
       commonMistake:
-        'Creer que los nodos virtuales dividen una clave viral. Una misma clave siempre cae en el mismo punto del anillo, o sea, en un solo servidor. Para una clave caliente necesitas caché delante o partirla a propósito (likes:42:0 … likes:42:9, y sumar al leer).',
+        'Creer que los nodos virtuales dividen una clave viral. Una misma clave siempre cae en el mismo punto del anillo, o sea, en un solo servidor. Para una clave caliente necesitas caché delante (un Count-Min Sketch te ayuda a detectarla a tiempo) o partirla a propósito (likes:42:0 … likes:42:9, y sumar al leer).',
       infoCard: {
         title: 'Claves movidas al pasar de 4 a 5 shards',
         rows: [

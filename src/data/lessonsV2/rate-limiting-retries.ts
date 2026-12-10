@@ -20,7 +20,7 @@ const lesson: Lesson = {
   difficulty: 'Intermedio',
   recommended4thSem: false,
   available: true,
-  prerequisites: ['rest-y-http', 'latencia-y-rendimiento', 'balanceo-de-carga'],
+  prerequisites: ['rest-y-http', 'latencia-y-rendimiento', 'balanceo-de-carga', 'estructuras-probabilisticas'],
   introducesTerms: [
     'Rate Limiter',
     'Retry-After',
@@ -122,6 +122,7 @@ const lesson: Lesson = {
       tag: 'SOLUCIÓN',
       title: 'Rate limiting: el portero que responde 429',
       paragraphs: [
+        'En la lección de estructuras probabilísticas viste que un Count-Min Sketch puede estimar cuántas peticiones hace cada IP con memoria fija, y quedó pendiente limitar el tráfico con reglas exactas. Aquí la cuenta tiene que ser exacta, porque decide a quién se le cierra la puerta.',
         'Un Rate Limiter cuenta cuántas peticiones hace cada cliente (por API key, usuario o IP) en una ventana de tiempo. Si se pasa del límite, lo rechaza en la puerta con HTTP 429 Too Many Requests, definido en el RFC 6585 (2012), antes de gastar CPU o consultas a la base de datos.',
         'La respuesta 429 puede incluir la cabecera Retry-After (RFC 9110, 2022) con los segundos que el cliente debe esperar. Así un cliente bien hecho sabe cuándo volver, en lugar de adivinar e insistir.',
         '¿Dónde se aplica? Lo más común es en el borde (balanceador, gateway o CDN) para frenar el exceso antes de que entre. Un segundo límite dentro del servicio protege operaciones caras, como exportar un reporte. Con varias réplicas, el contador debe ser compartido, típicamente en Redis con operaciones atómicas.',
@@ -401,6 +402,7 @@ const lesson: Lesson = {
       title: 'Defensa en capas: de afuera hacia adentro',
       paragraphs: [
         'Ninguna defensa basta sola. Se apilan: el límite frena al abusivo, la política de reintentos evita que los clientes empeoren la caída, el breaker aísla dependencias rotas, el shedding protege lo crítico cuando el pico es legítimo y los bulkheads impiden que un vecino ruidoso arrastre a los demás.',
+        'Ya sabes frenar el exceso y degradarte sin caer. Pero estas defensas actúan en silencio: ¿cómo te enteras de que algo va mal, y en qué pieza? Eso responde la siguiente lección, sobre observabilidad.',
       ],
       recapTable: {
         headers: ['Defensa', 'Qué evita', 'Regla práctica', 'Fuente'],
