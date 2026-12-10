@@ -499,6 +499,11 @@ const lesson: Lesson = {
       paragraphs: [
         'La resiliencia no se declara, se demuestra. Escribe una hipótesis sobre el SLI, inyecta un fallo real con el radio de impacto más pequeño posible, deja que una alarma frene el experimento, arregla lo que aparezca y repite. Cuando el experimento pase, automatízalo; cuando el equipo dude, organiza un game day.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto cierras Fiabilidad: tu tienda resiste picos, dependencias lentas y regiones caídas, y lo has demostrado. Pero hasta ahora te defendiste de fallos, que no tienen intención. En Seguridad te defiendes de alguien que quiere entrar: el primer problema es qué se lleva un atacante el día que copia la tabla de clientes de tu tienda, con sus contraseñas.',
+      },
       recapTable: {
         headers: ['Pieza', 'Qué aporta', 'Regla práctica', 'Fuente'],
         rows: [

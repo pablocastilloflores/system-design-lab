@@ -510,6 +510,11 @@ const lesson: Lesson = {
         'Las réplicas multiplican lecturas pero introducen Replication Lag: protege al autor con Read-Your-Writes. El sharding reparte datos y escrituras, y todo depende de la clave de partición. El consistent hashing con nodos virtuales mueve pocas claves al crecer, pero no divide una clave viral. CAP habla de particiones; PACELC, del precio diario en latencia.',
         'Y elige el modelo de consistencia operación por operación: linealizable cuando mentir cuesta dinero, garantías de sesión para que cada usuario vea un mundo coherente, eventual cuando un dato unos segundos atrasado no le importa a nadie.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes copiar los datos de la plataforma para leer más y repartirlos para escribir más, eligiendo qué garantiza cada operación. Lo que falta: si el líder cae o la red se corta, alguien tiene que decidir quién manda. Si cada lado elige el suyo, tendrás dos versiones distintas de las mismas matrículas. La siguiente lección muestra cómo varias máquinas se ponen de acuerdo sin equivocarse.',
+      },
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Límite o costo', 'Fuente'],
         rows: [

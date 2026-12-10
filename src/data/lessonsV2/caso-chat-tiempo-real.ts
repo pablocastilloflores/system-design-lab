@@ -89,11 +89,16 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Requisitos: qué promete un chat y qué queda fuera',
       paragraphs: [
-        'Te piden un chat estilo WhatsApp: conversaciones 1 a 1 y grupos de hasta 500 miembros (supuesto del enunciado). Lo resolverás con el mismo orden de 7 pasos de los casos anteriores, pero aquí lo difícil ya no es leer mucho: es entregar cada mensaje una vez, en orden y aunque el destinatario no esté conectado.',
+        'Los tres casos anteriores vivían de leer mucho. Aquí lo difícil es entregar: cada mensaje debe llegar una vez, en orden y aunque el destinatario no esté conectado. Y las conexiones no se cierran: en enero de 2012, WhatsApp contó en su blog que ya sostenía más de 2 millones de conexiones abiertas en una sola máquina. Diseñarás un chat de ese estilo (conversaciones 1 a 1 y grupos de hasta 500 miembros, supuesto del enunciado) con los mismos 7 pasos.',
         'Funcionales: (1) enviar y recibir texto en tiempo real; (2) estados del mensaje: enviado, entregado y leído; (3) historial sincronizado en varios dispositivos; (4) presencia: «en línea» o «visto por última vez»; (5) notificación al móvil si el destinatario no está conectado.',
         'No funcionales: entrega en vivo en menos de un segundo en condiciones normales; ningún mensaje se pierde después de confirmarlo al emisor; orden correcto dentro de cada conversación; y el servicio debe aguantar que una pasarela se caiga sin que la gente note más que una reconexión.',
         'Fuera de alcance: cifrado de punta a punta (merece su propio diseño), llamadas de voz y video, búsqueda en el historial y moderación de contenido. Los adjuntos sí existen, pero viajan por Object Storage + CDN, nunca por el canal de mensajes.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Ya lo sabes · Nuevo aquí',
+        text: 'Ya lo sabes: mantener una conexión abierta con WebSocket (Polling, SSE y WebSockets), dejar que un solo líder ordene las escrituras (Consenso, quórum y elección de líder), reintentar con backoff (Rate limiting, reintentos y circuit breakers), no perder ni duplicar eventos (Outbox, CDC e Idempotencia) y elegir entre empujar a todos o leer al abrir (News feed). Nuevo aquí: un único escritor por conversación que numera cada mensaje (seq), el cursor de sincronización para ponerse al día tras desconectarse y la presencia («en línea» gracias a latidos periódicos).',
+      },
       why: 'En un chat, los usuarios perdonan un mensaje que tarda un segundo, pero no uno que desaparece o aparece dos veces. Por eso «ningún mensaje se pierde tras el ACK» y «orden por conversación» son los requisitos que guían todo lo demás.',
       commonMistake:
         'Prometer «orden global» de todos los mensajes del sistema. Nadie lo necesita, y exigirlo obliga a pasar todo por un único punto. Lo que el usuario percibe es el orden dentro de cada conversación: ese es el que hay que garantizar.',
@@ -442,6 +447,11 @@ const lesson: Lesson = {
         'Grupo muy activo: todos sus mensajes caen en la misma partición y en el mismo escritor. Discord (2023) describe ese problema de particiones calientes y lo atacó con servicios intermedios que agrupan peticiones idénticas y enrutan por id de canal. Los grupos enormes (miles de miembros) piden el remedio de las celebridades del caso del news feed: que cada miembro lea el canal al abrirlo (fanout-on-read) en lugar de empujar a todos.',
         'A 10× (supuesto: 100 M DAU, ≈ 20 M conexiones): cientos de pasarelas, Redis con Sharded Pub/Sub (disponible desde Redis 7.0) o Kafka particionado por conversación, más nodos en la BD de mensajes y varias regiones, cada conversación con una región «hogar» que hace de único escritor.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes entregar mensajes una vez, en orden y sin perderlos aunque se caiga una pieza. Lo que falta abre el bloque de no equivocarse: cuando 100 personas pulsan a la vez por el mismo asiento de un concierto, entregar bien no basta; hay que garantizar que solo una se lo lleva, aunque un servidor muera a mitad de la compra o el pago llegue tarde.',
+      },
       whenNotToUse:
         'No empieces con multirregión ni con Kafka. Para miles de usuarios, una pasarela WebSocket, un PostgreSQL y un Redis bastan; agrega piezas cuando la estimación o las métricas (conexiones por pasarela, latencia de entrega, tamaño de partición) lo pidan.',
       recapTable: {

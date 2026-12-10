@@ -61,6 +61,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: '«¿Ya llegó? ¿Ya llegó? ¿Ya llegó?»: el short polling',
       paragraphs: [
+        'Ya sabes cómo pide datos cada pantalla, pero siempre preguntando tú. Ahora pediste tacos en la app de comida y quieres saber en cuanto estén listos. Esa noticia nace en la cocina, no en tu teléfono: ¿cómo llega hasta ti?',
         'En HTTP el cliente siempre habla primero: pregunta y el servidor responde. El servidor no puede llamarte cuando llega un mensaje nuevo. La salida más simple es el short polling: el navegador pregunta cada pocos segundos «¿hay algo nuevo?» con una petición normal, como un niño en el asiento trasero preguntando si ya llegamos.',
         'Hagamos la cuenta. 10,000 usuarios preguntan cada 2 segundos: 10,000 ÷ 2 = 5,000 peticiones por segundo. Si cada usuario recibe, en promedio, 1 mensaje por minuto, en ese minuto hizo 60 ÷ 2 = 30 preguntas y solo 1 trajo algo: 29 de 30 (≈ 97 %) fueron viajes en vacío.',
         'Y aun así el mensaje llega tarde: si aparece justo después de una pregunta, espera hasta la siguiente, hasta 2 segundos. Preguntar más seguido reduce la espera pero multiplica las peticiones vacías: cada 1 segundo serían 10,000 por segundo. Gastas CPU del servidor y batería del teléfono en respuestas que dicen «nada».',
@@ -398,6 +399,11 @@ const lesson: Lesson = {
       paragraphs: [
         'Empieza por la opción más simple que cumpla: short polling si los cambios son raros, SSE si solo habla el servidor y WebSockets si ambos lados conversan seguido. Con conexiones abiertas, mide la memoria por conexión, detecta las muertas y reconecta sin avalanchas.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes avisar al instante que el pedido está listo. Lo que falta es el paso del tiempo: la app de comida sigue cambiando, pero miles de teléfonos tienen instalada una versión vieja que nadie actualiza. ¿Cómo cambias tu API sin romperles la app?',
+      },
       recapTable: {
         headers: ['Técnica', 'Dirección', 'Costo principal', 'Cuándo usarla', 'Fuente'],
         rows: [

@@ -71,7 +71,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'El pedido se guardó, pero el evento se perdió',
       paragraphs: [
-        'Tu servicio de pedidos hace dos cosas: guarda el pedido en PostgreSQL (COMMIT) y luego publica «pedido_creado» en la cola para que un worker envíe el correo y el almacén prepare el paquete. Son dos sistemas distintos y dos escrituras separadas: eso se llama escritura dual (o doble escritura).',
+        'Ya sabes sacar el trabajo lento de la petición con una cola. Pero mira el servicio de pedidos de la tienda. Hace dos cosas: guarda el pedido en PostgreSQL (COMMIT) y luego publica «pedido_creado» en la cola para que un worker envíe el correo y el almacén prepare el paquete. Son dos sistemas distintos y dos escrituras separadas: eso se llama escritura dual (o doble escritura).',
         'Ahora el proceso muere justo después del COMMIT y antes de publicar: el sistema operativo lo mata por falta de memoria, un despliegue lo reinicia o se corta la luz. El pedido existe y el cliente pagó, pero el evento nunca salió. Nadie envía el correo ni el paquete, y ningún log muestra un error.',
         '¿Y si publicas primero y guardas después? Cambias un problema por otro: si la transacción falla tras publicar, el almacén prepara el envío de un pedido que no existe. Con dos escrituras independientes siempre hay un instante en que una ya ocurrió y la otra todavía no.',
       ],
@@ -395,6 +395,11 @@ const lesson: Lesson = {
       paragraphs: [
         'Nunca confíes en dos escrituras separadas. Guarda el evento junto al cambio de negocio, publícalo con un relay (sondeo o CDC) y asume que llegará repetido: el consumidor idempotente es quien garantiza el efecto único.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes publicar un evento sin perderlo y aplicar su efecto una sola vez. Lo que falta: un pedido que cruza pagos, inventario y envíos, cada uno con su propia base de datos. Si el tercer paso falla, ¿cómo deshaces los dos primeros, que ya se guardaron en otros servicios?',
+      },
       recapTable: {
         headers: ['Pieza', 'Qué garantiza', 'Qué NO garantiza', 'Fuente'],
         rows: [

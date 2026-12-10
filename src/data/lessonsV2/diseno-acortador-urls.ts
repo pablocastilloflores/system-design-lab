@@ -88,17 +88,18 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Requisitos: qué hace el acortador y qué queda fuera',
       paragraphs: [
-        'Te piden diseñar un acortador estilo bit.ly: recibe una URL larga y devuelve una corta, como go.ly/aB9x2K; quien hace clic llega al destino original. Lo resolverás como en una entrevista o un documento de diseño real, en 7 pasos: requisitos, estimación, API, datos, HLD, LLD y fallos.',
+        'Cerraste el Nivel 3 tratando el costo y la energía como requisitos de diseño. En este último nivel juntas todo: cada caso es un producto distinto y lo diseñas completo, de los requisitos a los fallos. Los tres primeros (este acortador, el feed de una red social y la búsqueda de lo que está cerca) comparten un rasgo: se lee muchísimo más de lo que se escribe.',
+        'Un enlace corto parece trivial hasta que lo imprimes en un cartel: si un día deja de redirigir, ese cartel queda roto y nadie puede corregirlo. Y si el enlace se vuelve viral, miles de clics por segundo piden la misma fila. Diseñarás un acortador estilo bit.ly: recibe una URL larga, devuelve una corta como go.ly/aB9x2K y redirige cada clic al destino. Lo harás como en un documento de diseño real, en 7 pasos: requisitos, estimación, API, datos, HLD, LLD y fallos.',
         'El HLD (diseño de alto nivel) es el mapa de cajas: balanceador, servicios, caché, base de datos y colas. El LLD (diseño de bajo nivel) abre UNA caja por dentro: tablas, índices, algoritmos y contratos exactos. Primero acuerdas el mapa; después haces zoom en la parte más difícil.',
         'Requisitos funcionales: (1) crear un enlace corto, con alias personalizado y fecha de caducidad opcionales; (2) redirigir al destino; (3) desactivar un enlace; (4) contar clics de forma aproximada.',
         'No funcionales: la redirección debe ser muy rápida y estar casi siempre disponible, porque hay enlaces impresos en carteles que nadie puede reemplazar; un enlace creado nunca se pierde; y los códigos no deben ser fáciles de adivinar. Fuera de alcance: analítica detallada por país o dispositivo, editar el destino, cuentas de pago y vista previa del enlace.',
       ],
       callout: {
         kind: 'idea',
-        title: 'Preguntas que debes hacer antes de dibujar',
-        text: '¿Cuántas lecturas por cada escritura? ¿El destino puede cambiar? ¿Los enlaces caducan? ¿Los códigos pueden ser predecibles? Cada respuesta cambia una decisión posterior.',
+        title: 'Ya lo sabes · Nuevo aquí',
+        text: 'Ya lo sabes: estimar con números redondos (Estimación rápida), diseñar endpoints y códigos HTTP (REST y HTTP), poner una caché delante de la BD (Estrategias de caché y CDN), elegir índices (SQL vs. NoSQL, índices y transacciones) y reintentar sin duplicar (Outbox, CDC e Idempotencia). Nuevo aquí: el método HLD/LLD para ordenar un diseño completo, cómo generar códigos cortos únicos y la caché negativa (recordar también los códigos que NO existen).',
       },
-      why: 'En una entrevista, y en un equipo real, el error más caro es resolver el problema equivocado. Escribir lo que queda FUERA de alcance evita que el diseño crezca sin control y te da permiso para decir «eso no lo cubro».',
+      why: 'En una entrevista, y en un equipo real, el error más caro es resolver el problema equivocado. Escribir lo que queda FUERA de alcance evita que el diseño crezca sin control y te da permiso para decir «eso no lo cubro». Por eso, antes de dibujar, pregunta: ¿cuántas lecturas hay por cada escritura? ¿El destino puede cambiar? ¿Los enlaces caducan? ¿Los códigos pueden ser predecibles? Cada respuesta cambia una decisión posterior.',
       commonMistake:
         'Empezar dibujando Redis, Kafka y microservicios antes de saber cuántas lecturas hay por escritura o si el destino puede cambiar. Sin requisitos no puedes justificar ninguna caja.',
       hudPills: [
@@ -437,6 +438,11 @@ const lesson: Lesson = {
         'Abuso: los acortadores son una herramienta favorita del phishing. Aplica Rate Limiter por usuario e IP en el POST, revisa los destinos de forma asíncrona contra listas de URLs maliciosas y, si hace falta, desactiva el enlace (is_active = false) y borra su clave de la caché.',
         'A 10× (supuesto: 10 millones de enlaces al día, ≈ 30,000 redirecciones/s en pico): más réplicas sin estado, Redis en clúster, respuestas 302 cacheadas unos segundos en el CDN (con un Cache-Control explícito) y la tabla links repartida por hash del código, o un almacén clave-valor distribuido. Los clics pasan a Kafka y a una base de datos analítica.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes diseñar un sistema completo en 7 pasos y proteger con caché una lectura que se repite miles de veces. Lo que falta es el caso en que cada escritura se multiplica: un post de una red social se escribe una vez, pero debe aparecer en el inicio de miles o millones de seguidores, rápido y sin mostrar nunca lo que se borró.',
+      },
       whenNotToUse:
         'No construyas la versión 10× el primer día. Con 1,000 QPS, un PostgreSQL con réplicas, un Redis y unas pocas réplicas de API sobran. Cada pieza extra (clúster, CDN, Kafka) suma costo y modos de fallo: agrégalas cuando tus métricas, no tu imaginación, lo pidan.',
       recapTable: {

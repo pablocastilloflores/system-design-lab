@@ -60,6 +60,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'El día que alguien copia tu tabla de usuarios',
       paragraphs: [
+        'Hasta ahora te defendiste de fallos: picos, dependencias lentas, regiones caídas. Ahora te defiendes de alguien que quiere entrar. Tu tienda guarda cuentas de clientes, direcciones y pedidos, y eso la vuelve un objetivo.',
         'Tarde o temprano, alguna copia de tu base de datos termina donde no debe: un respaldo mal protegido, una inyección SQL o un acceso indebido. La pregunta de diseño no es «¿y si pasa?», sino «cuando pase, ¿qué se llevan?».',
         'Si guardaste las contraseñas en texto plano, se llevan todas, listas para probarlas en el correo y el banco de tus usuarios (mucha gente repite contraseña). Si usaste un hash rápido como SHA-256 —una función que convierte un texto en una huella fija e irreversible—, tampoco basta.',
         'Un hash rápido está diseñado para calcularse en microsegundos, así que el atacante puede probar diccionarios enormes de contraseñas comunes a costo casi cero. Y si no hay nada aleatorio mezclado, dos usuarios con «123456» tienen exactamente la misma huella: descifras una y obtienes las dos.',
@@ -426,7 +427,12 @@ const lesson: Lesson = {
       shortTitle: 'Resumen',
       tag: 'RESUMEN',
       title: 'Checklist de autenticación y autorización',
-      paragraphs: ['Cada capa responde a un ataque real distinto, y ninguna sustituye a las demás:'],
+      paragraphs: ['Cada capa responde a un ataque real distinto, y ninguna sustituye a las demás.'],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes decidir quién entra a tu tienda y qué puede hacer cada quien. Lo que falta es el ataque que no pasa por la puerta: tu tienda ejecuta cientos de paquetes que no escribiste y herramientas que la compilan y la publican. Si alguien mete código malicioso ahí, entra con tus propios permisos, aunque tu código esté perfecto.',
+      },
       recapTable: {
         headers: ['Área', 'Qué hacer (fuente)', 'Qué evita'],
         rows: [

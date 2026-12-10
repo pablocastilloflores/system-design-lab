@@ -66,7 +66,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'La app vieja que no puedes apagar',
       paragraphs: [
-        'Tu web la actualizas cuando quieres: despliegas y, al recargar, todos usan el código nuevo. Una app móvil no. Cada persona actualiza cuando quiere (o nunca), así que meses después todavía hay teléfonos llamando a tu API con el código de hace varias versiones.',
+        'Ya sabes cómo se hablan la app de comida y su API, incluso en tiempo real. Pero esa conversación tiene que durar años. Tu web la actualizas cuando quieres: despliegas y, al recargar, todos usan el código nuevo. Una app móvil no. Cada persona actualiza cuando quiere (o nunca), así que meses después todavía hay teléfonos llamando a tu API con el código de hace varias versiones.',
         'Un día alguien renombra el campo «precio» a «precio_total» porque «suena mejor». La app nueva funciona, pero la vieja busca «precio», no lo encuentra y muestra $0 o se cierra. No puedes arreglarlo desde el servidor: el código roto está instalado en miles de teléfonos.',
         'Lo mismo pasa con otras empresas que integran tu API: escribieron su código una vez y no lo van a tocar por ti. Por eso una API publicada es un contrato: puedes agregarle cosas, pero romperlo te cuesta usuarios y confianza.',
       ],
@@ -299,7 +299,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Con varios servicios y varias versiones, cada cliente tendría que saber a qué dirección llamar, presentar su token ante cada servicio y respetar límites distintos. Un API Gateway es una puerta de entrada única: recibe todas las peticiones externas y aplica en un solo lugar lo que todos necesitan.',
         'Enrutamiento: /v1/pedidos va al servicio viejo, /v2/pedidos al nuevo y /perfil al de usuarios; el cliente no sabe cuántos servicios hay detrás. Autenticación: valida el JWT una vez y pasa la identidad verificada. Límites de uso: frena a un cliente que manda demasiadas peticiones por minuto (lo verás a fondo en la lección de rate limiting).',
-        'Agregación: la pantalla de inicio de la app necesita perfil, pedidos y recomendaciones. En vez de tres viajes por una red móvil lenta, la app hace una petición y el gateway llama a los tres servicios por la red interna y arma una sola respuesta. microservices.io destaca que ahorrar viajes importa sobre todo en móvil.',
+        'Agregación: la pantalla de inicio de la app necesita perfil, pedidos y recomendaciones. En vez de tres viajes por una red móvil lenta, la app hace una petición y el gateway llama a los tres servicios por la red interna y arma una sola respuesta. microservices.io destaca que ahorrar viajes importa sobre todo en móvil. Es el dolor de «Mi perfil» en «RPC, gRPC y GraphQL», resuelto en el servidor.',
         'Cuando web y móvil necesitan respuestas muy distintas, un único gateway se llena de casos especiales. El patrón BFF (Backend for Frontend) da a cada experiencia su propio gateway, mantenido por el equipo de esa interfaz. Sam Newman (2015) atribuye el nombre a Phil Calçado, de SoundCloud.',
       ],
       why: 'Al partir un sistema en microservicios, los clientes terminaban conociendo y llamando directamente a muchos servicios internos, y cualquier reorganización interna rompía las apps. El gateway esconde esa estructura detrás de un contrato estable.',
@@ -396,6 +396,11 @@ const lesson: Lesson = {
       paragraphs: [
         'Agrega en lugar de cambiar; versiona solo ante cambios incompatibles y retira con aviso (Deprecation y Sunset); pagina desde el primer día; y pon un gateway delgado y redundante cuando tengas varios servicios o varios tipos de cliente.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes cambiar tu API sin romper a nadie. Lo que falta es el camino mismo: abres la app de comida en el bus, la señal va y viene, un solo trozo perdido frena toda la pantalla y el servidor puede estar lejísimos. ¿Cómo hace la red moderna para que la app cargue rápido igual?',
+      },
       recapTable: {
         headers: ['Pieza', 'Para qué sirve', 'Riesgo o límite', 'Fuente'],
         rows: [

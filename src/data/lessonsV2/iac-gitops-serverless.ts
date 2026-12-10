@@ -72,7 +72,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Infraestructura hecha a clics: nadie sabe cómo se armó',
       paragraphs: [
-        'Así nace mucha infraestructura: alguien entra a la consola web del proveedor de nube, crea un servidor, abre un puerto en el firewall, ajusta la base de datos y guarda los pasos… en su memoria. Funciona, hasta que hay que repetirlo en otra región, en pre-producción o después de un desastre.',
+        'Ya empaquetaste los servicios de la tienda y el clúster los cuida solo. Pero ¿quién creó ese clúster, la red y la base de datos? Así nace mucha infraestructura: alguien entra a la consola web del proveedor de nube, crea un servidor, abre un puerto en el firewall, ajusta la base de datos y guarda los pasos… en su memoria. Funciona, hasta que hay que repetirlo en otra región, en pre-producción o después de un desastre.',
         'Con el tiempo, cada arreglo urgente se hace a mano y los entornos se separan: pre-producción ya no se parece a producción y nadie sabe por qué. A esa divergencia silenciosa entre lo que crees que hay y lo que realmente hay se le llama Configuration drift (deriva de configuración).',
         'Tampoco hay auditoría: ¿quién abrió el puerto 5432 a internet, cuándo y por qué? La consola rara vez lo responde con claridad, y volver al estado anterior significa adivinar qué clics deshacer.',
       ],
@@ -210,7 +210,7 @@ const lesson: Lesson = {
       title: 'GitOps: Git manda y un agente reconcilia',
       paragraphs: [
         'GitOps lleva la idea un paso más allá: el repositorio Git es la fuente de verdad del estado deseado de todo el sistema, infraestructura y aplicaciones. Nadie aplica cambios a mano en producción: se abre un pull request, se revisa y se fusiona.',
-        'Los principios de OpenGitOps (v1.0.0) son cuatro: el estado deseado es declarativo; está versionado y es inmutable, con historial completo; unos agentes de software lo obtienen automáticamente; y se reconcilia de forma continua: es el mismo bucle de reconciliación de Kubernetes, pero con Git como fuente del estado deseado.',
+        'Los principios de OpenGitOps (v1.0.0) son cuatro: el estado deseado es declarativo; está versionado y es inmutable, con historial completo; unos agentes de software (programas que vigilan el repositorio, nada que ver con los agentes de IA) lo obtienen automáticamente; y se reconcilia de forma continua: es el mismo bucle de reconciliación de Kubernetes, pero con Git como fuente del estado deseado.',
         'Es un modelo pull: un agente dentro del clúster de Kubernetes, como Argo CD o Flux (ambos proyectos graduados de la CNCF en 2022), lee Git y aplica. En el modelo push clásico, el pipeline de CI/CD empuja los cambios y necesita credenciales de producción; con pull, esas llaves no salen del clúster.',
         'La auditoría es el historial de Git (quién cambió qué, cuándo, por qué y quién lo aprobó) y el Rollback es revertir un commit. Si alguien cambia algo a mano, el agente detecta la deriva y la deshace.',
         'Es una práctica de equipos maduros: según la CNCF Annual Survey 2025, el 58 % de los «innovadores» usa principios GitOps de forma extensiva, frente al 23 % de los «adoptadores» (CNCF, enero de 2026).',
@@ -482,6 +482,11 @@ const lesson: Lesson = {
       tag: 'RESUMEN',
       title: 'Infraestructura que se revisa, se repite y se revierte',
       paragraphs: ['Cada pieza responde a un dolor distinto, y cada una tiene su precio:'],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes crear, cambiar y revertir toda la infraestructura de la tienda con commits revisados. Lo que falta: que no cueste ni consuma más de lo necesario. Los usuarios crecen poco y la factura de la nube crece mucho: ¿dónde se va el dinero y cuánta energía se gasta en máquinas que no hacen nada?',
+      },
       recapTable: {
         headers: ['Técnica', 'Qué resuelve', 'Límite o trade-off'],
         rows: [

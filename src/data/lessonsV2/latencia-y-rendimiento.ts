@@ -56,7 +56,7 @@ const lesson: Lesson = {
       tag: 'CONTEXTO',
       title: 'Latencia vs. Throughput: la caseta de peaje',
       paragraphs: [
-        'Piensa en una caseta de peaje. La latencia es cuánto tarda UN auto en pagar y cruzar, por ejemplo 45 ms. El Throughput (rendimiento o caudal) es cuántos autos cruzan por segundo: no mide velocidad, mide capacidad.',
+        'Ya sabes por dónde viaja una petición. Ahora llega la hora del almuerzo: 2,000 personas abren la app de comida a la vez. ¿«Rápida» para quién, y para cuántos? Piensa en una caseta de peaje. La latencia es cuánto tarda UN auto en pagar y cruzar, por ejemplo 45 ms. El Throughput (rendimiento o caudal) es cuántos autos cruzan por segundo: no mide velocidad, mide capacidad.',
         'En sistemas, el throughput se suele medir en QPS (queries per second, peticiones por segundo). Si tu servidor atiende 400 peticiones cada segundo, trabaja a 400 QPS.',
         'Las dos métricas son distintas: un sistema puede responder rapidísimo a 1 usuario (baja latencia) y aun así colapsar cuando entran 2,000 a la vez (throughput insuficiente). Hay que mirar ambas.',
       ],
@@ -260,7 +260,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Escalado vertical (scale-up) es comprar una máquina más grande: más CPU, más RAM. Es lo más simple, porque no cambias tu código. Pero tiene techo físico, cada salto de tamaño cuesta más, y si esa única máquina cae, cae todo.',
         'Escalado horizontal (scale-out) es poner varias copias iguales del servidor y repartir el tráfico entre ellas. Cada copia es una réplica. Con 3 réplicas atendiendo los mismos 1,150 QPS, cada una recibe ~383 y vuelve a la zona cómoda de la curva.',
-        'Para repartir hace falta una pieza delante que envíe cada petición a una réplica sana (la verás a fondo en la lección de balanceo de carga). Y las réplicas deben poder atender a cualquiera: si un servidor guarda tu sesión solo en su memoria, la siguiente petición a otra réplica no te reconoce.',
+        'Para repartir hace falta una pieza delante que envíe cada petición a una réplica sana (la verás a fondo en la lección «Balanceo de carga y servicios sin estado»). Y las réplicas deben poder atender a cualquiera: si un servidor guarda tu sesión solo en su memoria, la siguiente petición a otra réplica no te reconoce.',
       ],
       why: 'Google armó su buscador con miles de PC comunes en vez de pocos servidores de gama alta, y dejó al software la tarea de tolerar fallos. Barroso, Dean y Hölzle lo explicaron en «Web Search for a Planet» (IEEE Micro, 2003): más de 15,000 PC daban mucho mejor rendimiento por dólar que las máquinas caras. Ese giro ayudó a volver estándar el escalado horizontal.',
       whenNotToUse:
@@ -311,6 +311,11 @@ const lesson: Lesson = {
       paragraphs: [
         'Mide la latencia con percentiles, mide el throughput en QPS y vigila cuánto falta para saturarte. Cuando escales, escala el recurso que de verdad tiene la fila.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes medir si la app de comida va rápida y cuánto tráfico aguanta. Pero eso exige que el sistema exista. Lo que falta es adelantarte: antes de construir nada, ¿cómo sabes si te basta un servidor pequeño o necesitas cincuenta? Con unas pocas cuentas, en minutos.',
+      },
       recapTable: {
         headers: ['Pregunta', 'Métrica o herramienta', 'Regla práctica'],
         rows: [

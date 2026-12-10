@@ -65,7 +65,7 @@ const lesson: Lesson = {
       tag: 'CONTEXTO',
       title: 'Muchas peticiones por una sola conexión',
       paragraphs: [
-        'Abres la app de tu banco en el bus. En un segundo pide el saldo, tu foto de perfil, 20 íconos y los últimos movimientos. Cada pieza es una petición HTTP, y todas viajan dentro de una conexión TCP: el protocolo que garantiza que los bytes lleguen completos y en orden.',
+        'Tu API ya habla claro y evoluciona sin romper a nadie; falta el camino por donde viaja. Abres la app de comida en el bus. En un segundo pide el menú, tu foto de perfil, 20 íconos de platos y tus últimos pedidos. Cada pieza es una petición HTTP, y todas viajan dentro de una conexión TCP: el protocolo que garantiza que los bytes lleguen completos y en orden.',
         'Con HTTP/1.1, cada conexión atiende una petición a la vez: si la primera es lenta, las demás esperan detrás. Los navegadores lo disimulaban abriendo varias conexiones en paralelo, y cada una exigía su propio saludo inicial.',
         'HTTP/2 (RFC 7540 de 2015, hoy RFC 9113 de 2022) cambió el juego: corta cada respuesta en trozos marcados con el número de su flujo y los intercala en UNA sola conexión. A eso se le llama multiplexar, como varios carriles de autos que comparten un mismo túnel.',
       ],
@@ -78,8 +78,8 @@ const lesson: Lesson = {
       nodes: [
         {
           id: 'mobile',
-          label: 'App del banco',
-          sublabel: 'Saldo + foto + íconos',
+          label: 'App de comida',
+          sublabel: 'Menú + foto + íconos',
           kind: 'client',
           x: 150,
           y: 220,
@@ -87,7 +87,7 @@ const lesson: Lesson = {
           status: 'normal',
           inspector: {
             role: 'Pide varios recursos casi al mismo tiempo al abrir la pantalla.',
-            samplePayload: 'GET /saldo · GET /foto.webp · GET /iconos.svg',
+            samplePayload: 'GET /menu · GET /foto.webp · GET /iconos.svg',
           },
         },
         {
@@ -121,7 +121,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Un paquete perdido frena a todos los flujos',
       paragraphs: [
-        'HTTP/2 quitó la fila dentro de HTTP, pero la movió a TCP. TCP entrega los bytes estrictamente en orden: si se pierde un paquete de la foto, los trozos del saldo que ya llegaron esperan en memoria hasta que se retransmita. A esto se le llama head-of-line blocking: el primero de la fila bloquea a todos los de atrás.',
+        'HTTP/2 quitó la fila dentro de HTTP, pero la movió a TCP. TCP entrega los bytes estrictamente en orden: si se pierde un paquete de la foto, los trozos del menú que ya llegaron esperan en memoria hasta que se retransmita. A esto se le llama head-of-line blocking: el primero de la fila bloquea a todos los de atrás.',
         'El RFC 9114 (2022) lo dice sin rodeos: con HTTP/2 sobre TCP, un paquete perdido o desordenado hace que todas las transacciones activas sufran una pausa, incluso las que ese paquete no tocaba. En una red móvil con pérdidas, esa pausa se nota.',
         'Hay un segundo dolor: una conexión TCP se identifica por la IP y el puerto de ambos extremos. Si pasas del Wi-Fi de tu casa a 4G, tu IP cambia, la conexión muere y hay que repetir los saludos desde cero.',
       ],
@@ -157,7 +157,7 @@ const lesson: Lesson = {
         { id: 'server', label: 'Servidor HTTP/2', sublabel: 'Sobre TCP', kind: 'api', x: 640, y: 220, tone: 'blue', status: 'normal' },
       ],
       edges: [
-        { id: 'e1', from: 'server', to: 'net', type: 'response', label: 'Saldo + foto' },
+        { id: 'e1', from: 'server', to: 'net', type: 'response', label: 'Menú + foto' },
         { id: 'e2', from: 'net', to: 'mobile', type: 'error', label: 'Todo en pausa' },
       ],
       sequence: [
@@ -171,7 +171,7 @@ const lesson: Lesson = {
       tag: 'TÉCNICA',
       title: 'QUIC: carriles independientes y un saludo más corto',
       paragraphs: [
-        'QUIC (RFC 9000, 2021) es un transporte que corre sobre UDP, el protocolo más simple de internet, y trae dentro la confiabilidad que antes daba TCP, pero por flujo: si se pierde un paquete de la foto, solo la foto espera; el saldo sigue. HTTP/3 (RFC 9114, 2022) es HTTP montado sobre QUIC.',
+        'QUIC (RFC 9000, 2021) es un transporte que corre sobre UDP, el protocolo más simple de internet, y trae dentro la confiabilidad que antes daba TCP, pero por flujo: si se pierde un paquete de la foto, solo la foto espera; el menú sigue. HTTP/3 (RFC 9114, 2022) es HTTP montado sobre QUIC.',
         'QUIC además une el saludo de transporte y el de cifrado (TLS 1.3 va incluido y es obligatorio). Con TCP + TLS 1.3 necesitas 2 viajes de ida y vuelta (RTT) antes de enviar la primera petición: 1 para TCP y 1 para TLS. Con QUIC basta 1. Si el RTT es de 100 ms (ejemplo didáctico), pasas de ~200 ms a ~100 ms de espera.',
         'Si el usuario ya se conectó antes, QUIC permite enviar datos en el primer paquete, sin esperar ningún viaje: eso es 0-RTT. Es la vía más rápida para quien vuelve a la app, pero tiene letra chica.',
       ],
@@ -387,6 +387,11 @@ const lesson: Lesson = {
       paragraphs: [
         'Elige según el patrón real de tráfico, deja siempre un plan B y mide antes de asumir que algo es más rápido:',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Aquí termina el Nivel 1. Ya sabes cómo viaja una petición, cuánto tarda, cuánto tráfico esperar y cómo se hablan cliente y servidor: la app de comida funciona. En el Nivel 2 llega la pregunta siguiente: ¿qué pasa cuando miles de usuarios entran a la vez y un solo servidor ya no alcanza? Toca hacer crecer el sistema, y la historia sigue con una plataforma de cursos en línea.',
+      },
       recapTable: {
         headers: ['Opción', 'Cuándo brilla', 'Límite real', 'Fuente'],
         rows: [

@@ -83,11 +83,17 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Requisitos, invariante y alcance: 100 compradores quieren el asiento 14',
       paragraphs: [
+        'El chat entregaba cada mensaje sin perderlo. Ahora empieza el bloque de no equivocarse, donde un error cuesta dinero. En la preventa de The Eras Tour (15 de noviembre de 2022), Ticketmaster recibió 3,500 millones de solicitudes, 4 veces su pico previo (Ticketmaster, 2022). Con esa multitud pulsando a la vez, la pregunta es simple y dura: ¿cómo evitas vender el mismo asiento dos veces?',
         'Diseñamos la venta de entradas de un concierto con asientos numerados. Requisitos funcionales: (1) ver el mapa de asientos de un evento; (2) apartar uno o varios asientos durante unos minutos mientras pagas; (3) pagar y recibir la entrada; (4) liberar el asiento si no pagas a tiempo. Ese apartado se llama reserva temporal (hold).',
         'Requisitos no funcionales: el mapa debe cargar rápido aunque cientos de miles de personas lo miren (puede ir unos segundos atrasado); apartar un asiento debe responder en menos de un segundo; y el sistema debe sobrevivir a la caída de una zona de disponibilidad. Ante la duda, preferimos rechazar una compra antes que vender mal.',
         'La invariante de negocio, la regla que nunca se rompe: como máximo una venta válida por (event_id, seat_id). Ni con 100 compradores pulsando a la vez, ni con un servidor que muere a mitad de la compra, ni con un pago que llega tarde. Todo el diseño gira alrededor de proteger esa frase.',
         'Queda FUERA de alcance: la reventa entre fans, los precios dinámicos, procesar la tarjeta (lo hace una pasarela de pagos externa), las recomendaciones y el dibujo del mapa. Decirlo en voz alta evita que el diseño crezca sin control y te deja tiempo para lo difícil.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Ya lo sabes · Nuevo aquí',
+        text: 'Ya lo sabes: transacciones y bloqueos de fila (SQL vs. NoSQL, índices y transacciones), preferir consistencia antes que disponibilidad (Replicación, sharding y CAP), limitar el ritmo de entrada (Rate limiting, reintentos y circuit breakers), claves de idempotencia y Outbox (Outbox, CDC e Idempotencia) y la caché como pista que puede ir atrasada (Estrategias de caché y CDN). Nuevo aquí: una máquina de estados con vencimiento (el asiento apartado se libera solo), la sala de espera virtual para dosificar el pico y la conciliación con la pasarela de pagos.',
+      },
       why: 'Las ventas de entradas concentran a millones de personas en el mismo minuto y sobre el mismo inventario. En la preventa de The Eras Tour (15 de noviembre de 2022), Ticketmaster recibió 3,500 millones de solicitudes al sistema, 4 veces su pico previo, y cerca del 15% de las interacciones tuvo problemas (Ticketmaster, 2022).',
       infoCard: {
         title: 'Documento de diseño · Sección 1',
@@ -459,6 +465,11 @@ const lesson: Lesson = {
         'Si la pasarela se vuelve lenta, un circuit breaker deja de crear checkouts nuevos y los holds vencen solos, devolviendo los asientos. Si Redis cae, el mapa se reconstruye desde la BD; para no tumbarla, la sala de espera baja el ritmo de admisión (load shedding). Los bots se frenan con la sala de espera y rate limiting por cuenta.',
         'Evolución a 10× (supuesto: 10 eventos grandes abriendo a la vez): particiona por event_id, porque la invariante nunca cruza eventos y cada evento puede vivir en su propio shard. El límite: un solo evento enorme sigue siendo un shard caliente; ahí ayudan la sala de espera, el mapa cacheado por sección y, en el extremo, repartir el inventario de cada sección en filas o shards distintos.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes proteger una regla de negocio bajo mucha competencia: un solo ganador, apartados que vencen solos y pagos que se comparan con la pasarela. Lo que falta es avisarle a la persona («tu entrada está lista», un código para iniciar sesión, una alerta de fraude) cuando millones de avisos compiten: el urgente no puede esperar detrás del masivo, ni llegar dos veces, ni sonar de madrugada.',
+      },
       recapTable: {
         headers: ['Decisión', 'Alternativa descartada', 'Motivo', 'Fuente'],
         rows: [

@@ -82,7 +82,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: '«Borra mi cuenta»: ¿dónde vive realmente un dato?',
       paragraphs: [
-        'Una usuaria de tu app de pedidos escribe: «quiero que borren mi cuenta y todos mis datos». El endpoint ejecuta DELETE FROM usuarios WHERE id = 42 y responde 204. ¿Ya no queda nada de ella?',
+        'Ya cuidas quién entra a tu tienda y qué código corre en ella. Pero hay un riesgo que no viene de afuera: lo que tu propia tienda guarda. Una clienta escribe: «quiero que borren mi cuenta y todos mis datos». El endpoint ejecuta DELETE FROM usuarios WHERE id = 42 y responde 204. ¿Ya no queda nada de ella?',
         'Queda mucho. Su perfil sigue en la caché Redis hasta que venza el TTL; su nombre, en el índice de búsqueda; su correo, en los logs de la API y en la tabla de analítica; sus filas, en los respaldos de las últimas semanas, quizá en otra región. Las réplicas de lectura sí reciben el DELETE, pero solo porque la replicación lo copia.',
         'Un dato personal no vive en una tabla: vive en todas sus copias. Esta lección trata la privacidad como un requisito de diseño, igual que la latencia: qué datos guardar, cuánto tiempo y cómo borrarlos en todas partes, incluidos los respaldos.',
       ],
@@ -427,7 +427,10 @@ const lesson: Lesson = {
       shortTitle: 'Resumen',
       tag: 'RESUMEN',
       title: 'Checklist de privacidad para un sistema distribuido',
-      paragraphs: ['Seis decisiones para que la privacidad sea parte del diseño y no un parche de último minuto:'],
+      paragraphs: [
+        'Seis decisiones para que la privacidad sea parte del diseño y no un parche de último minuto.',
+        'Si tu sistema usa inteligencia artificial: la UE suma al RGPD una norma propia para la IA (Reglamento (UE) 2024/1689), con obligaciones como avisarle a la persona que está conversando con una máquina. No reemplaza a lo que viste aquí: aplican las dos. La verás en la lección de agentes, cuando ya sepas cómo funciona un modelo de lenguaje.',
+      ],
       recapTable: {
         headers: ['Decisión', 'Qué haces', 'Por qué (fuente)'],
         rows: [
@@ -441,8 +444,8 @@ const lesson: Lesson = {
       },
       callout: {
         kind: 'idea',
-        title: 'Si tu sistema usa inteligencia artificial',
-        text: 'La UE suma al RGPD una norma propia para la IA (Reglamento (UE) 2024/1689), con obligaciones como avisarle a la persona que está conversando con una máquina. No reemplaza a lo que viste aquí: aplican las dos. La verás en la lección de agentes, cuando ya sepas cómo funciona un modelo de lenguaje.',
+        title: 'Lo que sigue',
+        text: 'Con esto cierras Seguridad: tu tienda decide qué datos guarda, cuánto tiempo y cómo borrarlos en todas sus copias. Lo que falta es otro tipo de crecimiento. Pedidos, pagos, inventario y envíos viven hoy en un solo programa, y algunas tareas lentas, como generar la factura o enviar el correo, hacen esperar al cliente. El equipo quiere partir la tienda en piezas que trabajen por separado y se avisen entre sí cuando algo pasa, como «llegó un pedido» o «se aprobó un pago».',
       },
       hudPills: [
         { label: 'Regla', value: 'Un dato vive en todas sus copias', tone: 'coral' },

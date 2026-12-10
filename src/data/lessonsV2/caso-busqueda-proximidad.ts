@@ -82,11 +82,17 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Requisitos, invariante y SLO de frescura: lo que está quieto y lo que se mueve',
       paragraphs: [
+        'El feed copiaba cada post a muchas listas para que leer fuera barato. Ahora la pregunta cambia de forma: ya no es «qué publicaron los que sigo», sino «qué hay cerca de mí». Uber contó en 2015 que sus conductores enviaban su posición cada 4 segundos mientras se movían (High Scalability, 2015): un dato que se consulta sin parar y que además envejece en segundos.',
         'Diseñamos la búsqueda «qué hay cerca de mí» de una app de comida a domicilio. Tiene dos variantes que parecen iguales y no lo son. (A) Lugares: «restaurantes abiertos a menos de 2 km», ordenados por distancia. (B) Objetos en movimiento: «repartidores libres cerca de este restaurante», para asignarles un pedido.',
         'La diferencia está en cuánto cambian los datos. Un restaurante casi nunca se muda: su posición es casi estática y se lee millones de veces. Un repartidor envía su posición cada pocos segundos (supuesto: cada 4 s), y esa posición envejece enseguida: la de hace dos minutos puede estar a un kilómetro de la real. En (A) dominan las lecturas; en (B), las escrituras.',
         'Requisitos no funcionales (supuestos): buscar lugares con p95 < 200 ms; buscar repartidores con p95 < 100 ms, porque el servicio de asignación lo llama varias veces por pedido; aguantar ciudades muy densas y la caída de un nodo. Un restaurante recién dado de alta puede tardar unos minutos en aparecer: ahí la frescura no es crítica.',
         'La invariante y el SLO de frescura: (1) todo resultado está de verdad dentro del radio pedido, medido con la distancia real y no «más o menos en la zona»; (2) ningún repartidor aparece si su última posición tiene más de 30 s (supuesto). Fuera de alcance: rutas y tiempos de llegada, el algoritmo de asignación, dibujar el mapa y buscar por nombre.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Ya lo sabes · Nuevo aquí',
+        text: 'Ya lo sabes: por qué un índice ordena una sola columna (SQL vs. NoSQL, índices y transacciones), la caché con TTL (Estrategias de caché y CDN), repartir por clave entre nodos (Replicación, sharding y CAP), no prometer un orden estable al paginar (APIs que evolucionan) y convertir datos en códigos cortos (Acortador de URLs). Nuevo aquí: un índice de dos dimensiones (celdas o árboles que agrupan lo cercano) y los datos efímeros con objetivo de frescura: una posición que deja de valer a los pocos segundos.',
+      },
       why: 'Buscar «lo cercano» parece un WHERE más, pero es una pregunta en DOS dimensiones (latitud y longitud) y, en el caso de los repartidores, sobre datos que cambian más de cien mil veces por segundo (supuesto del paso 2). Las herramientas que ya conoces (índices de una columna, caché por URL, shards por id) fallan aquí de formas muy instructivas.',
       infoCard: {
         title: 'Documento de diseño · Sección 1',
@@ -474,6 +480,11 @@ const lesson: Lesson = {
         'Privacidad: la ubicación exacta revela dónde vive y trabaja una persona, y el RGPD europeo nombra los datos de localización como dato personal (art. 4.1, 2016). Guarda la posición precisa solo mientras el repartidor está en turno, muestra al cliente una posición aproximada, limita quién puede consultarla, no la escribas en logs y fija un plazo de borrado para el historial.',
         '10× (supuesto: 1.25 millones de posiciones/s): reparte Redis GEO por ciudad y, en las grandes, por celda H3 de resolución baja; una búsqueda junto al borde consulta 2 shards y une resultados. Que la app envíe menos cuando el repartidor está detenido. Para lugares, 10× lecturas significa más réplicas y más aciertos de caché por celda: 20 GB siguen cabiendo en una BD.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto cierras el bloque de leer mucho: copiar a tiempo (feed), indexar en dos dimensiones (cerca de mí) y dejar vencer lo efímero. Lo que falta es el sentido contrario: empujar cada mensaje a quien está conectado, una sola vez, en orden y sin perderlo aunque el teléfono se desconecte a mitad. Ese es el chat en tiempo real.',
+      },
       recapTable: {
         headers: ['Decisión', 'Alternativa descartada', 'Motivo', 'Fuente'],
         rows: [

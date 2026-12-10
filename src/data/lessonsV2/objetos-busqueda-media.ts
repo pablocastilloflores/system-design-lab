@@ -76,7 +76,7 @@ const lesson: Lesson = {
       title: '¿Dónde guardo una foto de 5 MB? Disco, base de datos u Object Storage',
       paragraphs: [
         'La lección «SQL vs. NoSQL, índices y transacciones» dejó dos cosas que una tabla con B-Tree hace mal. Una ya la anunció: buscar una palabra suelta dentro de un texto (LIKE \'%texto%\'). La otra es guardar archivos grandes. Esta lección resuelve ambas; empecemos por los archivos.',
-        'Tus usuarios suben fotos de perfil, PDFs de tareas y videos. Tentación 1: guardarlos en el disco del servidor API. Funciona con un servidor; con tres detrás del balanceador, la foto quedó en el servidor 1 y la siguiente petición cae en el 2. Además rompe la regla Stateless: si ese servidor muere, los archivos mueren con él.',
+        'En tu plataforma de cursos, los alumnos suben fotos de perfil y PDFs de tareas, y los profesores, videos de clase. Tentación 1: guardarlos en el disco del servidor API. Funciona con un servidor; con tres detrás del balanceador, la foto quedó en el servidor 1 y la siguiente petición cae en el 2. Además rompe la regla Stateless: si ese servidor muere, los archivos mueren con él.',
         'Tentación 2: guardarlos dentro de la base de datos como bytes (BYTEA o BLOB). Ahora cada respaldo copia gigas de video, la RAM de la BD se llena de archivos en vez de índices y filas frecuentes, y cada descarga ocupa una conexión de la BD. Usas el almacenamiento más caro y delicado para el dato que menos lo necesita.',
         'Lo habitual es Object Storage (Amazon S3, Cloudflare R2, Google Cloud Storage): cada archivo es un objeto con una clave única (avatars/42/v3.webp) dentro de un bucket, un espacio con nombre y permisos propios. Escala casi sin límite, se cobra por uso y entrega por HTTP. En PostgreSQL guardas solo los metadatos: dueño, clave, tamaño, tipo y estado.',
       ],
@@ -401,6 +401,11 @@ const lesson: Lesson = {
       paragraphs: [
         'Separa bytes y metadatos: archivos en Object Storage, referencias en PostgreSQL. Sube con URL prefirmada de vencimiento corto y verifica después; descarga a través de una CDN con objetos inmutables. Para buscar texto, empieza con FTS (índice invertido + tokenización) y separa un motor con BM25 solo cuando una medición lo pida.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes guardar los archivos de la plataforma fuera de tu API y buscar cursos por palabras. Lo que falta: hay preguntas tan masivas que ni un índice alcanza. ¿Existe este id que piden miles de bots? ¿Cuántos alumnos distintos vieron hoy una clase? ¿Qué video se pide más ahora mismo? Responderlas exacto cuesta memoria que crece sin fin; la siguiente lección las responde con memoria fija, a cambio de un error pequeño y conocido.',
+      },
       recapTable: {
         headers: ['Necesidad', 'Arranca con', 'Límite o costo', 'Fuente'],
         rows: [

@@ -56,7 +56,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: '¿Un servidor o cincuenta? Estimar antes de construir',
       paragraphs: [
-        'Te piden la app de reservas de la biblioteca. ¿Basta un servidor pequeño o necesitas una flota? Si adivinas de menos, el día de exámenes se cae. Si adivinas de más, pagas meses de máquinas ociosas y mantienes complejidad que nadie necesitaba.',
+        'Ya sabes medir un sistema que existe; ahora toca uno que aún no. La app de comida de tu universidad va a abrir en todas las facultades. ¿Basta un servidor pequeño o necesitas una flota? Si adivinas de menos, se cae a la hora del almuerzo. Si adivinas de más, pagas meses de máquinas ociosas y mantienes complejidad que nadie necesitaba.',
         'La estimación rápida (napkin math, «cuentas en una servilleta») responde eso en minutos: no busca el número exacto, busca el orden de magnitud. ¿Son 10 peticiones por segundo, 1,000 o 100,000? Cada respuesta lleva a un diseño muy distinto.',
         'La regla de oro: escribe cada supuesto por separado. Un supuesto marcado se puede discutir y corregir; un número escondido en una cuenta, no.',
       ],
@@ -127,7 +127,7 @@ const lesson: Lesson = {
       tag: 'CLAVE',
       title: 'Se dimensiona para el pico, no para el promedio',
       paragraphs: [
-        'El tráfico no se reparte parejo en 24 horas: casi nadie usa la app de la biblioteca a las 4 a. m. Si todo el uso se concentra en unas 8 horas de día, el promedio de esas horas ya es 3 veces el promedio diario (24 ÷ 8 = 3).',
+        'El tráfico no se reparte parejo en 24 horas: casi nadie pide comida a las 4 a. m. Si todo el uso se concentra en unas 8 horas de día, el promedio de esas horas ya es 3 veces el promedio diario (24 ÷ 8 = 3).',
         'Por eso usamos un factor de pico. Supuesto común para empezar: pico ≈ 3 × promedio. Con 10 QPS promedio, diseñamos para ~30 QPS; con 2,000 QPS promedio, para ~6,000. Si hay eventos (inscripciones, ventas flash), el factor puede ser mucho mayor: mídelo en cuanto tengas datos.',
         'Recuerda la curva de colas de la lección anterior: si dimensionas justo para el pico, en el pico vives cerca del 100% de uso. Deja margen encima.',
       ],
@@ -202,7 +202,7 @@ const lesson: Lesson = {
       tag: 'TÉCNICA',
       title: 'Almacenamiento y ancho de banda',
       paragraphs: [
-        'Almacenamiento = registros nuevos por día × tamaño de cada registro × días. Supuestos: 100,000 reservas al día de 500 bytes cada una. Son 50 MB al día → ~18 GB al año → ~90 GB en 5 años. Si guardas 3 copias por seguridad (supuesto), ~270 GB: cabe en un solo disco.',
+        'Almacenamiento = registros nuevos por día × tamaño de cada registro × días. Supuestos: 100,000 pedidos al día de 500 bytes cada uno. Son 50 MB al día → ~18 GB al año → ~90 GB en 5 años. Si guardas 3 copias por seguridad (supuesto), ~270 GB: cabe en un solo disco.',
         'Ancho de banda = QPS × tamaño de cada respuesta. Supuesto: respuestas de 50 KB. En el pico de 30 QPS son 1.5 MB/s. En el ejemplo grande, 6,000 QPS × 50 KB = 300 MB/s.',
         'Ojo con las unidades: la red se mide en bits y los archivos en bytes (1 byte = 8 bits). 300 MB/s son 2.4 Gbit/s, más de lo que da una tarjeta de red de 1 Gbit/s. Esa cuenta te avisa que necesitas varias máquinas o servir imágenes desde otro lugar.',
       ],
@@ -286,6 +286,11 @@ const lesson: Lesson = {
       paragraphs: [
         'El método completo: DAU → peticiones al día → QPS promedio → pico (con margen) → lecturas vs. escrituras → disco y red. Escribe cada supuesto al lado. Con esta tabla resuelves la mayoría de estimaciones de examen, proyecto o entrevista.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya sabes cuánto tráfico va a llegar y cuánto disco y red necesitas. Aquí cierra el módulo de Fundamentos. Lo que falta es el idioma: ¿cómo se piden las cosas el cliente y el servidor para entenderse sin ambigüedad? Recuerda el GET /menu de «Cómo viaja una petición»: el módulo de Comunicación empieza justo ahí.',
+      },
       recapTable: {
         headers: ['Referencia', 'Valor aproximado', '¿Para qué sirve?'],
         rows: [

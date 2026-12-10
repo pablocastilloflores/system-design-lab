@@ -75,7 +75,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: '«En mi máquina funciona»: servidores configurados a mano',
       paragraphs: [
-        'Despliegas tu API en un servidor que alguien configuró a mano hace meses: instaló una versión de Node, unas librerías del sistema y cambió un par de archivos. Nadie lo anotó. En tu laptop todo pasa las pruebas; en producción, la API se cae al arrancar porque allá hay otra versión de una librería.',
+        'Despliegas la API de pedidos de la tienda en un servidor que alguien configuró a mano hace meses: instaló una versión de Node, unas librerías del sistema y cambió un par de archivos. Nadie lo anotó. En tu laptop todo pasa las pruebas; en producción, la API se cae al arrancar porque allá hay otra versión de una librería.',
         'Con cada parche manual, los servidores se van diferenciando hasta que no hay dos iguales. Reemplazar uno que muere se vuelve arqueología: hay que adivinar qué tenía instalado. Y escalar significa repetir esa receta incierta en cada máquina nueva.',
         'El pipeline de la lección anterior ya prueba y empaqueta tu código, pero el código no viaja solo: depende del sistema operativo, del runtime y de la configuración. Si eso no viaja con él, «en mi máquina funciona» seguirá siendo cierto… y no servirá de nada.',
       ],
@@ -503,8 +503,13 @@ const lesson: Lesson = {
       tag: 'RESUMEN',
       title: 'De la imagen al clúster que se cura solo',
       paragraphs: [
-        'Cada pieza responde a un dolor concreto del primer paso. En la siguiente lección verás cómo se automatiza también la infraestructura sobre la que corre el clúster.',
+        'Cada pieza responde a un dolor concreto del primer paso.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes empaquetar los servicios de la tienda y dejar que el clúster los reinicie y los escale solo. Lo que falta: el clúster, la red y la base de datos se siguen creando a mano, a clics en una consola web. ¿Y si también quedaran escritos en archivos que se revisan, se repiten y se revierten?',
+      },
       recapTable: {
         headers: ['Concepto', 'Qué resuelve', 'Fuente / dato'],
         rows: [

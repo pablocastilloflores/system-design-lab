@@ -80,9 +80,9 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Un solo servidor: el punto único de falla',
       paragraphs: [
-        'Tu primer proyecto corre en un solo servidor. Con 200 usuarios va bien, pero si ese servidor se reinicia, se llena de tráfico o lo actualizas, la app muere para todos. Eso es un SPOF: una pieza de la que depende todo.',
-        'Hagamos la cuenta. Si un servidor está disponible el 99.5 % del tiempo, está caído el 0.5 % restante: en un mes de 720 horas son 0.005 × 720 = 3.6 horas sin servicio.',
-        'La reacción natural es comprar una máquina más grande: más CPU y más RAM. Eso es escalado vertical. Es lo más simple al principio, pero tiene techo físico, cada salto cuesta más y sigue siendo UNA sola máquina: si cae, cae todo.',
+        'En la lección de latencia dibujamos un «repartidor» delante de varias réplicas, y en la del API Gateway pusiste réplicas detrás de un balanceador. Hoy abrimos esa caja. Empieza el Nivel 2 y cambia el producto: una plataforma de cursos en línea, con alumnos, matrículas, videos y foros.',
+        'Es la primera semana de matrículas y la plataforma corre en un solo servidor. Si se reinicia, se llena de tráfico o lo actualizas, nadie puede inscribirse: ese servidor es un SPOF (punto único de falla). Hagamos la cuenta: si está disponible el 99.5 % del tiempo, en un mes de 720 horas pasa 0.005 × 720 = 3.6 horas caído.',
+        'Ya sabes, por la lección de latencia, que el escalado vertical (una máquina más grande) tiene techo, cuesta más en cada salto y sigue siendo UNA sola máquina: si cae, cae todo. Queda el escalado horizontal (varias copias iguales). Esta lección muestra cómo repartir entre ellas sin que se note cuando una cae.',
       ],
       why: 'Las máquinas fallan, pero además las apagas tú: cada actualización del sistema operativo o cada despliegue reinicia el proceso. Con un solo servidor, cada mantenimiento es una caída programada.',
       callout: {
@@ -129,9 +129,9 @@ const lesson: Lesson = {
       tag: 'SOLUCIÓN',
       title: 'Una puerta, muchas cajas: el balanceador',
       paragraphs: [
-        'La alternativa es poner varias copias iguales de tu API detrás de un balanceador, que recibe todas las peticiones en una sola dirección y las reparte. Sumar máquinas iguales en vez de agrandar una se llama escalado horizontal. Con 1,400 QPS y 3 réplicas, cada una atiende unas 1,400 ÷ 3 ≈ 467 QPS.',
-        'Un balanceador L4 trabaja en la capa de transporte: mira solo IP y puerto y reenvía conexiones enteras sin abrir su contenido. Es muy rápido y sirve para cualquier protocolo. AWS, por ejemplo, ofrece uno así (NLB) que elige el destino con un hash de IP y puerto.',
-        'Un balanceador L7 trabaja en la capa de aplicación: abre la petición HTTP, lee la ruta, las cabeceras y las cookies, y puede mandar /api a un grupo de servidores e /img a otro. A cambio gasta más CPU, porque debe descifrar TLS para poder leer.',
+        'La alternativa es poner varias copias iguales de tu API detrás de un balanceador, que recibe todas las peticiones en una sola dirección y las reparte: es el escalado horizontal puesto en práctica. Con 1,400 QPS y 3 réplicas, cada una atiende unas 1,400 ÷ 3 ≈ 467 QPS.',
+        'Los nombres vienen de las capas de red: la 4 es la de transporte (TCP, que viste en la lección de red moderna) y la 7, la de aplicación (HTTP). Un balanceador L4 mira solo IP y puerto y reenvía conexiones enteras sin abrir su contenido. Es muy rápido y sirve para cualquier protocolo. AWS, por ejemplo, ofrece uno así (NLB) que elige el destino con un hash de IP y puerto.',
+        'Un balanceador L7 abre la petición HTTP, lee la ruta, las cabeceras y las cookies, y puede mandar /api a un grupo de servidores e /img a otro. A cambio gasta más CPU, porque debe descifrar TLS para poder leer.',
       ],
       why: 'Antes de los balanceadores, muchos sitios repartían tráfico con DNS: el servidor de nombres devolvía varias IP por turnos (RFC 1794, 1995). Pero el DNS no sabe si una máquina murió y los clientes guardan la respuesta un buen rato, así que seguían llamando a un servidor caído. Un equipo delante de las réplicas, que ve cada conexión y sabe quién responde, resolvió ambas cosas.',
       commonMistake: 'Poner un balanceador L4 delante de gRPC o HTTP/2 y esperar un reparto parejo. L4 reparte CONEXIONES, no peticiones: si un cliente abre una sola conexión larga y multiplexa miles de peticiones por ella, todas caen en el mismo servidor. Para repartir petición por petición necesitas un L7 que entienda HTTP/2.',
@@ -187,7 +187,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Round robin reparte por turnos: la petición 1 al servidor #1, la 2 al #2, la 3 al #3 y vuelta a empezar. No necesita saber nada de los servidores, por eso es el punto de partida (es el algoritmo por defecto del ALB de AWS). Funciona bien si los servidores son iguales y las peticiones cuestan parecido.',
         'Pero las peticiones no cuestan lo mismo: un reporte puede tardar 2 s y un GET del perfil, 5 ms. Con turnos ciegos, un servidor puede acumular varios reportes lentos mientras otro está libre. Least connections corrige eso: envía cada petición al servidor con menos trabajo en curso en ese momento.',
-        'El hashing calcula un número a partir de algo del cliente (su IP o su id) y elige servidor con hash mod N: el mismo cliente cae siempre en el mismo servidor. El costo aparece al cambiar N: de 3 a 4 servidores, solo coinciden 3 de cada 12 restos, así que ~75 % de los clientes cambian de servidor. En el módulo 04 verás cómo reducir ese movimiento.',
+        'El hashing calcula un número a partir de algo del cliente (su IP o su id) y elige servidor con hash mod N: el mismo cliente cae siempre en el mismo servidor. El costo aparece al cambiar N: de 3 a 4 servidores, solo coinciden 3 de cada 12 restos, así que ~75 % de los clientes cambian de servidor. Más adelante, cuando repartas los datos entre varias bases de datos, verás cómo reducir ese movimiento.',
       ],
       why: 'Cada algoritmo responde a un dolor concreto: round robin, a no tener información; least connections, a peticiones de duración muy desigual; el hashing, a querer que el mismo cliente vuelva al mismo servidor (por ejemplo, para aprovechar datos que ese servidor ya tiene en memoria).',
       infoCard: {
@@ -300,7 +300,7 @@ const lesson: Lesson = {
       tag: 'CLAVE',
       title: 'Servicios sin estado: dónde guardar la sesión',
       paragraphs: [
-        'Ana inicia sesión y el servidor #1 guarda su carrito en su propia RAM. Su siguiente clic llega al #2, que no sabe nada de ella: carrito vacío. El balanceador solo funciona bien si cualquier réplica puede atender cualquier petición, es decir, si tu API es Stateless.',
+        'Ana inicia sesión y agrega dos cursos a su carrito; el servidor #1 lo guarda en su propia RAM. Su siguiente clic llega al #2, que no sabe nada de ella: carrito vacío. El balanceador solo funciona bien si cualquier réplica puede atender cualquier petición, es decir, si tu API es Stateless (sin estado), la regla que viste en «REST y HTTP en la práctica».',
         'Un parche común es la sesión pegajosa: el balanceador manda a Ana siempre al mismo servidor, normalmente con una cookie. Funciona, pero reparte peor la carga y, si ese servidor cae, Ana pierde la sesión igual.',
         'La solución de fondo es sacar el estado de la réplica: la sesión va a un almacén compartido como Redis o viaja firmada en un token (como un JWT), y los archivos subidos van a un almacenamiento compartido, nunca al disco local de un servidor.',
       ],
@@ -405,6 +405,11 @@ const lesson: Lesson = {
       tag: 'RESUMEN',
       title: 'Reglas clave del balanceo de carga',
       paragraphs: ['Un buen balanceador convierte varias máquinas comunes en un servicio que sobrevive a fallas:'],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes repartir el tráfico de la plataforma entre réplicas sanas, en varias zonas, sin que una caída se note. Lo que falta: todas esas réplicas le siguen haciendo las mismas preguntas a una sola base de datos, miles de veces por segundo. La siguiente lección le quita ese trabajo repetido.',
+      },
       recapTable: {
         headers: ['Concepto', 'Para qué sirve', 'Límite o trampa', 'Fuente'],
         rows: [

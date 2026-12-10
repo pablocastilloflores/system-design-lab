@@ -59,7 +59,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Demasiados datos o demasiados viajes',
       paragraphs: [
-        'La pantalla «Mi perfil» de una app de comida necesita el nombre del usuario y el total de sus últimos 3 pedidos. Con una API REST pensada para la web, GET /usuarios/7 devuelve 40 campos (dirección, preferencias, fecha de alta…) y la pantalla usa 1. Eso es over-fetching: descargar de más.',
+        'Con REST ya armaste la API de la app de comida. Ahora llega una pantalla incómoda: «Mi perfil» necesita el nombre del usuario y el total de sus últimos 3 pedidos. Con una API REST pensada para la web, GET /usuarios/7 devuelve 40 campos (dirección, preferencias, fecha de alta…) y la pantalla usa 1. Eso es over-fetching: descargar de más.',
         'Además, GET /usuarios/7 no trae los pedidos: hay que llamar a GET /usuarios/7/pedidos, que devuelve los 50 pedidos completos para mostrar 3. Que una llamada no alcance y obligue a hacer otra es under-fetching. Y si la segunda depende de la respuesta de la primera, los viajes van en fila, uno detrás del otro.',
         'Cuenta rápida: si cada viaje de ida y vuelta por la red móvil tarda t milisegundos, 3 viajes en fila cuestan 3 × t solo esperando. Con t = 100 ms (supuesto de ejemplo, no una medición), son 300 ms antes de pintar la pantalla, más los bytes de sobra que paga el plan de datos del usuario.',
       ],
@@ -414,6 +414,11 @@ const lesson: Lesson = {
       paragraphs: [
         'Empieza con REST, que es lo más simple. Usa GraphQL cuando muchas pantallas sufran over-fetching y under-fetching (y agrupa para evitar el problema N+1). Usa gRPC para el tráfico interno entre servicios, recordando que el navegador solo llega con gRPC-Web y un proxy.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes elegir cómo pide sus datos cada pantalla. Pero en todos estos estilos el cliente habla primero: pregunta y espera. Lo que falta es el caso contrario: la noticia nace en la cocina («tu pedido está listo») y la app tiene que enterarse al instante, sin preguntar a cada rato.',
+      },
       recapTable: {
         headers: ['Opción', 'Mejor uso', 'Punto fuerte', 'Cuidado con', 'Fuente'],
         rows: [

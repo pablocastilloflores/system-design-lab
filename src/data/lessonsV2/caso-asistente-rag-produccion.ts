@@ -82,11 +82,17 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Requisitos: qué debe hacer el asistente y qué NO vamos a construir',
       paragraphs: [
+        'Este es el último caso y el que más integra: colas para cargar documentos, idempotencia, costos, seguridad y una compuerta de calidad antes de desplegar. En pagos no podía perderse un centavo; aquí no puede filtrarse un documento. OWASP (2026) advierte que la búsqueda por similitud suele recorrer el índice completo antes de aplicar el control de acceso: un mal diseño puede citarle a un cliente el contrato de otro.',
         'Una empresa SaaS vende un asistente para que los empleados de sus clientes pregunten sobre sus propios documentos: reglamentos, contratos, manuales. Cada cliente es un tenant. Las piezas de RAG ya las conoces de la lección «Diseño de sistemas con IA: RAG en producción y FinOps»; aquí las ensamblamos como un documento de diseño real, y todo documento de diseño empieza acordando qué se construye y con qué metas.',
         'Requisitos funcionales: (1) subir o actualizar documentos y poder consultarlos en minutos; (2) preguntar en lenguaje natural y recibir una respuesta con citas al fragmento exacto; (3) que el asistente diga «no lo encuentro» si no hay evidencia; (4) poder detener una respuesta en curso; (5) que al revocar el acceso a un documento deje de citarse.',
         'Requisitos no funcionales (metas que fijamos nosotros, no mediciones de la industria). Calidad: ninguna versión sale a producción si empeora en el conjunto dorado. Aislamiento: cero fragmentos de otro tenant, o sin permiso, en el prompt, la caché o los logs; es un invariante, no un porcentaje. Latencia percibida: TTFT p95 ≤ 2 s; la respuesta completa puede tardar más porque llega por streaming.',
         'Costo: tope de tokens por tenant y una meta de costo por respuesta útil que revisamos cada mes. Fuera de alcance, y por escrito: agentes que ejecutan acciones (enviar correos, editar tickets), entrenar o afinar modelos propios, conectores en vivo a bases de datos operativas y búsqueda sobre imágenes o audio. Escribir lo que NO haces evita que el diseño crezca sin control.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Ya lo sabes · Nuevo aquí',
+        text: 'Ya lo sabes: embeddings, búsqueda híbrida y FinOps (Diseño de sistemas con IA: RAG en producción y FinOps), colas y workers para la ingesta (Monolito, microservicios y colas), Outbox e idempotencia (Outbox, CDC e Idempotencia), circuit breaker y reintentos (Rate limiting, reintentos y circuit breakers) y transmitir la respuesta por SSE (Polling, SSE y WebSockets). Nuevo aquí: aislar a cada cliente dentro del propio índice (no con un filtro después), el alias de índice para cambiar de versión sin apagar nada y el presupuesto de tokens por cliente.',
+      },
       why: 'Sin metas medibles no hay forma de decidir los trade-offs de los pasos siguientes. «Que sea rápido» no se puede probar; «TTFT p95 ≤ 2 s» sí, y te dice cuánto tiempo le queda a la búsqueda, al Reranking y al modelo antes del primer token.',
       commonMistake:
         'Escribir «el asistente debe ser seguro» como requisito. No es verificable. Conviértelo en un invariante con prueba automática: «una pregunta del tenant B jamás recupera un fragmento del tenant A», y córrela en cada despliegue junto al resto del conjunto dorado.',
@@ -607,6 +613,11 @@ const lesson: Lesson = {
         'Evolución a 10× (2 millones de consultas/día y 200 millones de fragmentos): la factura del LLM pasaría a ≈ $720,000/mes. Palanca 1: enrutar preguntas simples a un modelo pequeño (Haiku 5.5 cuesta $0.10/$0.50 por millón frente a $2/$10 de Sonnet 5.5; Anthropic, dic. 2026), solo si pasa el conjunto dorado. Palanca 2: presupuesto de tokens por tenant y caché aislada.',
         'El índice crecería a ≈ 1.2 TB de vectores en float32. La cuantización guarda cada número con menos bits: de float32 a int8 la memoria baja 4× (docs de Qdrant, 2026), y la precisión perdida se recupera reordenando los mejores resultados con los vectores originales en disco. Además, particiona por tenant_id y escala los workers de ingesta por profundidad de cola.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Cierre del curso',
+        text: 'Recorriste el diseño de sistemas de punta a punta. Nivel 1: cómo viaja una petición, del navegador a la base de datos y de vuelta. Nivel 2: cómo crece cuando llegan más usuarios y más datos. Nivel 3: cómo sobrevive en producción a fallos, ataques, despliegues y facturas. Nivel 4: cómo se diseña completo, de los requisitos a los fallos. Ahora sabes estimar con números redondos, elegir piezas, justificar cada trade-off y anticipar qué se rompe. Lo que sigue: practica con los retos y auditorías de la sección Práctica, corre experimentos reales en el laboratorio local (lab-local/) y repite un caso cambiando un requisito: diez veces más tráfico, otra región o la mitad del presupuesto.',
+      },
       recapTable: {
         headers: ['Decisión', 'Qué ganas', 'Qué pagas', 'Fuente o supuesto'],
         rows: [

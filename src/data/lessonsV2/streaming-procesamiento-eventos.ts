@@ -13,7 +13,7 @@ import type { Lesson } from '../types'
  * Paso de event sourcing (str-es): Fowler, «Event Sourcing» (12/12/2005: Complete Rebuild, snapshots, gateways apagados al
  * reproducir); DDIA 2.ª ed., cap. 3, sección «Event Sourcing and CQRS»; «Design» de Kafka 4.4, sección Log Compaction (lista
  * event sourcing como caso de uso y conserva al menos el último valor por clave). RGPD: art. 17, derecho de supresión.
- * Supuestos didácticos: la app de delivery, los horarios del ejemplo, el tema con 4 particiones y los 1,500 eventos/s de la
+ * Supuestos didácticos: la tienda en línea, los horarios del ejemplo, el tema con 4 particiones y los 1,500 eventos/s de la
  * mini-misión son ilustrativos. El simulador modela los «consumidores» con el control de réplicas.
  */
 const lesson: Lesson = {
@@ -94,7 +94,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Tres equipos quieren el mismo flujo de pedidos, y la cola no alcanza',
       paragraphs: [
-        'Tu app de delivery ya publica «pedido_creado» en una cola y un worker envía el correo. Ahora llegan tres pedidos internos: el equipo de fraude quiere revisar cada pedido en segundos, el de negocio quiere un panel de ventas por minuto y por ciudad, y el de datos quiere recalcular todo el último mes porque encontró un bug.',
+        'Ya coordinas cada pedido entre servicios con eventos. Tu tienda en línea publica «pedido_creado» en una cola y un worker envía el correo. Ahora llegan tres solicitudes internas: el equipo de fraude quiere revisar cada pedido en segundos, el de negocio quiere un panel de ventas por minuto y por ciudad, y el de datos quiere recalcular todo el último mes porque encontró un bug.',
         'Una cola de trabajos no sirve para eso: cuando el worker confirma un mensaje, la cola lo borra. Un consumidor nuevo no puede leer lo que ya pasó y nadie puede «rebobinar» para reprocesar. Y consultar la BD de pedidos cada 5 segundos para armar el panel compite con los checkouts por la misma CPU.',
         'La alternativa es tratar los eventos como un flujo sin fin que se procesa a medida que llega: eso es el procesamiento de flujos (stream processing). Su base es un log como Kafka, que conserva los eventos en orden durante su periodo de retención y deja que cada lector avance a su ritmo, o vuelva atrás.',
       ],
@@ -148,7 +148,7 @@ const lesson: Lesson = {
         'Un tema de Kafka se divide en particiones. Cada partición es una secuencia ordenada a la que solo se agregan registros al final, y cada registro recibe un número correlativo dentro de su partición. Offset es el nombre de ese número: «pedidos, partición 2, offset 1042» señala un evento exacto.',
         'El productor elige la partición con la clave del mensaje: los eventos con la misma clave (por ejemplo, pedido_id) caen siempre en la misma partición y se leen en el orden en que se escribieron. Kafka no promete orden global entre particiones, solo dentro de cada una: si necesitas orden, elige bien la clave de partición.',
         'Leer no borra nada. La documentación de Kafka lo resume así: la posición de un consumidor en cada partición es un solo número entero, el próximo offset a leer. Llevarla es barato y, sobre todo, se puede mover hacia atrás: corriges el bug y reprocesas desde los offsets de hace 30 días, si la retención del tema los cubre.',
-        'El precio de la clave: si una sola clave concentra el tráfico (un restaurante viral, una ciudad enorme), su partición se convierte en un shard caliente y sumar particiones no la alivia, porque esa clave sigue cayendo en el mismo lugar. Es el problema del reto de shard caliente, ahora dentro del log.',
+        'El precio de la clave: si una sola clave concentra el tráfico (un producto en oferta relámpago, una ciudad enorme), su partición se convierte en un shard caliente y sumar particiones no la alivia, porque esa clave sigue cayendo en el mismo lugar. Es el problema del reto de shard caliente, ahora dentro del log.',
         'El orden también tiene precio: como el consumidor avanza offset por offset, un mensaje venenoso que falla siempre detiene toda su partición y los eventos de detrás esperan. La salida habitual es una DLQ: tras N intentos el evento se copia a otro tema y el offset avanza. A cambio, ese evento sale del orden de su clave y alguien debe revisarlo.',
       ],
       why: 'Kreps, Narkhede y Rao presentaron Kafka en 2011 (NetDB) porque las colas de la época confirmaban cada mensaje por separado y, según ellos, su rendimiento caía mucho si los mensajes se acumulaban sin leer. Su diseño identifica cada mensaje solo por su offset en el log y deja que cada consumidor lleve su propia posición, lo que además permite rebobinar y volver a leer.',
@@ -528,6 +528,11 @@ const lesson: Lesson = {
       paragraphs: [
         'Un log particionado guarda hechos en orden por clave y deja que cada grupo lea y relea por offsets. Agrega por tiempo de evento con ventanas, acepta que el watermark es una apuesta, recuerda que el exactly-once de Kafka termina donde empieza tu sumidero, lleva los paneles a un motor OLAP y usa event sourcing solo donde la historia completa paga su costo. Y antes de todo eso, pregúntate si un cron o una cola bastan.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes leer y releer los eventos de la tienda y armar paneles en vivo. Lo que falta: la tienda quiere un asistente de soporte que conteste con sus propios documentos (devoluciones, garantías, manuales), sin inventar respuestas, sin mostrarle a nadie lo que no le toca y sin que la factura del modelo de IA se dispare.',
+      },
       recapTable: {
         headers: ['Pieza', 'Qué garantiza', 'Qué NO garantiza', 'Fuente'],
         rows: [

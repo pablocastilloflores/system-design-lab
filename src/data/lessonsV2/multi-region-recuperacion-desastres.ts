@@ -92,8 +92,9 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Cae una región entera… o alguien borra la base de datos',
       paragraphs: [
+        'Tus paneles ya te dicen en qué tramo de la tienda se pierde el tiempo. Pero un día se ponen en rojo todos a la vez: no falló una pieza, falló el lugar donde viven todas. Otro día todo se ve en verde y, aun así, la tabla de pedidos está vacía.',
         'Ya sabes repartir servidores y réplicas entre zonas (Multi-AZ): si se apaga un centro de datos, otra zona sigue atendiendo. Pero todas esas zonas pertenecen a la misma región, y hay desastres que se las llevan juntas: una falla regional de un servicio del proveedor o un cambio de configuración que se propaga a todas.',
-        'El segundo desastre es más común y más traicionero: lo causa una persona o un bug. Un DELETE sin WHERE, una migración que corrompe una tabla, un ataque que cifra tus datos. La réplica copia el error en milisegundos, en todas las zonas: la replicación protege de máquinas que fallan, no de órdenes equivocadas.',
+        'El segundo desastre es más común y más traicionero: lo causa una persona o un bug. Un DELETE sin WHERE sobre la tabla de pedidos, una migración que corrompe una tabla, un ataque que cifra tus datos. La réplica copia el error en milisegundos, en todas las zonas: la replicación protege de máquinas que fallan, no de órdenes equivocadas.',
         'Prepararse para ambos casos se llama recuperación ante desastres (DR, disaster recovery): decidir cuántos datos puedes perder, cuánto puedes tardar en volver y desde qué copia volverás. A veces la respuesta incluye una segunda región (arquitectura multi-región); casi siempre incluye respaldos.',
       ],
       why: 'AWS distingue dos escalas: contra la pérdida de un centro de datos basta repartir el sistema en varias zonas de una región; contra un desastre que afecta a la región entera hay que planear la recuperación en otra. Y contra el error humano recomienda respaldo continuo de los datos (AWS, whitepaper de DR, 2021).',
@@ -429,8 +430,12 @@ const lesson: Lesson = {
       title: 'Resumen: fija RPO y RTO, elige la estrategia más barata que los cumpla y ensáyala',
       paragraphs: [
         'Las réplicas protegen de máquinas caídas; los respaldos, de errores humanos. Acuerda con el negocio el RPO y el RTO, elige la estrategia de DR más barata que los cumpla y mide en simulacros si de verdad los cumples. Solo si no alcanza, sube a multi-región y asume sus conflictos y su costo.',
-        'Falta comprobar que todas las defensas del módulo funcionan de verdad. En la siguiente lección las pondrás a prueba provocando fallos a propósito, con el daño acotado.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes decidir cuántos pedidos puede perder tu tienda y cuánto puede tardar en volver tras un desastre. Lo que falta es comprobar que todas las defensas del módulo funcionan de verdad, y no solo en el papel. En la siguiente lección las pondrás a prueba provocando fallos a propósito, con el daño acotado.',
+      },
       recapTable: {
         headers: ['Estrategia o práctica', 'RPO / RTO', 'Costo y complejidad', 'Fuente'],
         rows: [

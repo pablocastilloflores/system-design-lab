@@ -34,14 +34,14 @@ const translation: LessonTranslation = {
       shortTitle: 'The start',
       title: 'Everything starts with a request from a client',
       paragraphs: [
-        'You open your university’s food app and tap “See menu”. Your phone is the client: the program asking for something. A client can also be a browser, a terminal (CLI), a sensor or even another server that queries your system automatically.',
-        'To bring back the menu, the request makes several hops: each hop is a trip across the network to another machine (asking for an address, reaching the server, querying the data) and back. None of them is free: each one adds milliseconds of waiting.',
+        'It’s lunchtime. You open your university’s food app, tap “See menu”… and 8 seconds go by before you see anything. Where did the time go? To find out, you have to follow that request’s trip. Your phone is the client: the program asking for something. A client can also be a browser, a terminal (CLI), a sensor or even another server that queries your system automatically.',
+        'To bring back the menu, the request makes several hops: each hop is a trip across the network to another machine (asking for an address, reaching the server, querying the data) and back. None of them is free: each one adds milliseconds of waiting. It’s like a registered letter: every office it passes through adds time.',
         'That total time, from when the request leaves until the response comes back, is called latency. Designing systems is, to a large extent, deciding which hops are needed and which ones we can avoid.',
       ],
       why: 'Google measured it in 2009 (Jake Brutlag, “Speed Matters”): when its search results were delayed by 100 to 400 milliseconds, each user ran between 0.2% and 0.6% fewer searches, and those who got the longest delay kept searching less for weeks after it was removed. People notice waiting even if they can’t name it; that is why every hop of a request matters.',
       callout: {
-        title: 'Key idea',
-        text: 'A request is like a registered letter: it needs the exact address, travels through the network, someone processes it and sends back a reply. Every office it passes through adds time.',
+        title: 'This course',
+        text: 'Designing systems means deciding which pieces an app needs, how they talk to each other and what to do when a lot of people show up or something fails. By the end you’ll be able to sketch a design like that and defend every decision. In every lesson you can open the What-If Simulator (“what happens if…?”: you change the traffic or switch pieces on and watch the effect) and finish with a mini-mission that tests what you learned. In Level 1 you learn how a request travels and how it talks; in Level 2, how it grows; in Level 3, how it survives in production; in Level 4, you put it all together in real cases.',
       },
       hudPills: [
         { label: 'Current step', value: 'Origin · Client' },
@@ -239,6 +239,10 @@ const translation: LessonTranslation = {
           ['Cache (Redis)', 'RAM copy of the most requested data', 'Don’t repeat expensive reads', '~0.5 ms of network inside the data center (Dean/Norvig, ~2012)'],
           ['Database', 'Stores the truth permanently', 'So nothing is lost on restart', 'From < 1 ms (in RAM) to tens of ms (disk: seek ~10 ms)'],
         ],
+      },
+      callout: {
+        title: 'What comes next',
+        text: 'Now you can follow a request hop by hop and find where those 8 seconds go. What’s missing is measuring it properly: when 2,000 people open the app at once, how long does the typical person wait? And the one who has it worst? How many requests per second can the server take before everything jams?',
       },
       hudPills: [
         { label: 'Golden rule', value: 'Fewer hops = less latency' },

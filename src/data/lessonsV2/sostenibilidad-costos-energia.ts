@@ -6,8 +6,8 @@ import type { Lesson } from '../types'
  * Fuentes: ver `references` (visibles para el alumno).
  * También consultadas: FinOps Framework («Unit Economics»), ISO/IEC 30134-2 (PUE), Google (blogs de 2020 y 2021 sobre
  * desplazamiento de carga), Google Cloud y AWS Well-Architected (sostenibilidad), Microsoft Learn (26 jun 2026).
- * Supuestos didácticos (no son datos reales): la app de reservas de canchas, +10 % de usuarios y +40 % de factura,
- * 9,000 USD/mes y 3 millones de reservas, la política de 30/365 días, el trabajo de 40 kWh y las redes de 500 y
+ * Supuestos didácticos (no son datos reales): la tienda en línea, +10 % de usuarios y +40 % de factura,
+ * 9,000 USD/mes y 3 millones de pedidos, la política de 30/365 días, el trabajo de 40 kWh y las redes de 500 y
  * 100 gCO2eq/kWh. En la mini-misión, el costo mensual es la estimación pedagógica del simulador.
  * No se dan descuentos ni plazos de aviso de Spot de Google ni de Azure porque no se verificaron en su fuente oficial.
  */
@@ -89,7 +89,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'La factura llegó antes que el diseño',
       paragraphs: [
-        'Tu app de reservas de canchas deportivas creció un 10 % en usuarios este trimestre, pero la factura de la nube creció un 40 % (SUPUESTO didáctico). Nadie sabe qué parte del sistema explica la diferencia: hay réplicas que viven al 15 % de CPU, un entorno de pruebas encendido todos los fines de semana y registros guardados para siempre «por si acaso».',
+        'Ya creas la infraestructura con código y puedes apagarla o recrearla cuando quieras. Entonces llega la factura. Tu tienda en línea creció un 10 % en usuarios este trimestre, pero la factura de la nube creció un 40 % (SUPUESTO didáctico). Nadie sabe qué parte del sistema explica la diferencia: hay réplicas que viven al 15 % de CPU, un entorno de pruebas encendido todos los fines de semana y registros guardados para siempre «por si acaso».',
         'El problema no es que la nube sea cara: es que el costo nunca fue un requisito. Igual que fijas un SLO de latencia antes de construir, conviene fijar cuánto puede costar servir una petición o un usuario. Lo que decides al diseñar (región, tamaño de las máquinas, qué guardas y por cuánto tiempo) es lo que después aparece en la factura.',
         'Y la factura tiene una sombra: la energía. Cada CPU encendida sin trabajo útil consume electricidad, y esa electricidad sale de una red que emite más o menos carbono según dónde y cuándo la uses. Costo y energía no son lo mismo, pero casi todo lo que desperdicia dinero en la nube también desperdicia energía.',
       ],
@@ -104,7 +104,7 @@ const lesson: Lesson = {
         { id: 'users', label: 'Usuarios', sublabel: '+10 % este trimestre', kind: 'client', x: 115, y: 220, tone: 'olive', status: 'normal' },
         {
           id: 'api',
-          label: 'API Reservas',
+          label: 'API Pedidos',
           sublabel: '6 réplicas al 15 %',
           kind: 'api',
           x: 385,
@@ -151,8 +151,8 @@ const lesson: Lesson = {
       title: 'Costo por petición y por usuario: la métrica que sí guía',
       paragraphs: [
         'En la lección de RAG viste FinOps aplicado a la IA: costo por respuesta útil y presupuesto de tokens. La misma idea sirve para cualquier sistema: no mires solo la factura total, divídela entre la unidad de trabajo que le importa al negocio. A eso se le llama costo unitario (unit economics, en la jerga de FinOps).',
-        'La FinOps Foundation incluye la economía unitaria entre las capacidades de su marco y da ejemplos: costo por transacción, por cliente o por tenant, y métricas de eficiencia como costo por GB guardado o por vCPU. Con 9,000 USD al mes y 3 millones de reservas (SUPUESTO), cada reserva cuesta 0.003 USD.',
-        'Ese número cuenta otra historia que el total. Si la factura sube un 20 % porque se duplicaron las reservas, el costo unitario bajó: vas bien. Si sube un 40 % con un 10 % más de usuarios, el costo por usuario empeoró y hay que buscar el desperdicio. Para poder dividir, cada recurso necesita etiquetas (equipo, servicio, entorno) que atribuyan su gasto.',
+        'La FinOps Foundation incluye la economía unitaria entre las capacidades de su marco y da ejemplos: costo por transacción, por cliente o por tenant, y métricas de eficiencia como costo por GB guardado o por vCPU. Con 9,000 USD al mes y 3 millones de pedidos (SUPUESTO), cada pedido cuesta 0.003 USD.',
+        'Ese número cuenta otra historia que el total. Si la factura sube un 20 % porque se duplicaron los pedidos, el costo unitario bajó: vas bien. Si sube un 40 % con un 10 % más de usuarios, el costo por usuario empeoró y hay que buscar el desperdicio. Para poder dividir, cada recurso necesita etiquetas (equipo, servicio, entorno) que atribuyan su gasto.',
       ],
       why: 'En la nube, comprar infraestructura pasó de tardar días o semanas a tardar segundos, y la decisión quedó en manos de quien programa. La Linux Foundation lo resumió en 2020, al acoger a la FinOps Foundation: el resultado son costos sin control que nadie pronosticó. Una factura total que sube no dice si es por éxito o por desperdicio; dividirla entre las unidades del negocio sí.',
       commonMistake:
@@ -160,14 +160,14 @@ const lesson: Lesson = {
       infoCard: {
         title: 'Total vs. unitario (supuesto)',
         rows: [
-          { label: 'Factura +20 %, reservas ×2', value: 'Costo por reserva baja', highlight: 'good' },
+          { label: 'Factura +20 %, pedidos ×2', value: 'Costo por pedido baja', highlight: 'good' },
           { label: 'Factura +40 %, usuarios +10 %', value: 'Costo por usuario sube', highlight: 'bad' },
           { label: 'Sin etiquetas', value: 'No sabes qué servicio lo causa', highlight: 'warn' },
         ],
       },
       hudPills: [
-        { label: 'Métrica', value: 'USD por reserva', tone: 'olive' },
-        { label: 'Supuesto', value: '0.003 USD/reserva', tone: 'amber' },
+        { label: 'Métrica', value: 'USD por pedido', tone: 'olive' },
+        { label: 'Supuesto', value: '0.003 USD/pedido', tone: 'amber' },
       ],
       diagramNote: 'La factura se reparte por etiquetas y se divide entre las unidades de negocio',
       changedNodeIds: ['unit'],
@@ -184,13 +184,13 @@ const lesson: Lesson = {
           status: 'highlighted',
           inspector: {
             role: 'Asigna cada recurso a quien lo usa, para saber qué servicio y qué entorno generan cada parte del gasto.',
-            samplePayload: 'tags: { equipo: "reservas", servicio: "api", entorno: "prod" }',
+            samplePayload: 'tags: { equipo: "pedidos", servicio: "api", entorno: "prod" }',
           },
         },
         {
           id: 'unit',
           label: 'Costo unitario',
-          sublabel: 'USD por reserva',
+          sublabel: 'USD por pedido',
           kind: 'service',
           x: 650,
           y: 220,
@@ -204,7 +204,7 @@ const lesson: Lesson = {
       ],
       edges: [
         { id: 'e1', from: 'bill', to: 'tags', type: 'request', label: 'Atribuye gasto' },
-        { id: 'e2', from: 'tags', to: 'unit', type: 'response', label: '÷ reservas' },
+        { id: 'e2', from: 'tags', to: 'unit', type: 'response', label: '÷ pedidos' },
       ],
       sequence: [
         { edgeId: 'e1', durationMs: 650, dwellMs: 160 },
@@ -245,7 +245,7 @@ const lesson: Lesson = {
             role: 'Compara el uso real con el objetivo y sube o baja réplicas; con requests realistas, el porcentaje tiene sentido.',
           },
         },
-        { id: 'api', label: 'API Reservas', sublabel: '2 réplicas al 60 %', kind: 'api', x: 390, y: 220, tone: 'olive', status: 'highlighted' },
+        { id: 'api', label: 'API Pedidos', sublabel: '2 réplicas al 60 %', kind: 'api', x: 390, y: 220, tone: 'olive', status: 'highlighted' },
         { id: 'staging', label: 'Pre-producción', sublabel: 'Apagada fuera de horario', kind: 'api', x: 645, y: 120, tone: 'neutral', status: 'dimmed' },
         {
           id: 'iac',
@@ -499,10 +499,10 @@ const lesson: Lesson = {
           status: 'highlighted',
           inspector: {
             role: 'Convierte energía e intensidad (más el hardware prorrateado, M) en emisiones por unidad funcional.',
-            samplePayload: 'R = 1 reserva confirmada · SCI = gCO2eq por reserva',
+            samplePayload: 'R = 1 pedido confirmado · SCI = gCO2eq por pedido',
           },
         },
-        { id: 'unit', label: 'R · unidad', sublabel: 'Por reserva', kind: 'client', x: 670, y: 220, tone: 'blue', status: 'normal' },
+        { id: 'unit', label: 'R · unidad', sublabel: 'Por pedido', kind: 'client', x: 670, y: 220, tone: 'blue', status: 'normal' },
       ],
       edges: [
         { id: 'e1', from: 'energy', to: 'sci', type: 'event', label: 'kWh' },
@@ -524,6 +524,11 @@ const lesson: Lesson = {
       paragraphs: [
         'El costo y la energía son requisitos de diseño, no una auditoría posterior. Mide primero por unidad (costo unitario y SCI, por petición o por usuario); después usa las palancas por orden de impacto: no pagar lo ocioso, no recomputar, usar capacidad barata para lo interrumpible y mover lo diferible a donde y cuando la red es más limpia, sin romper el SLO ni la residencia de datos.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto cierras el Nivel 3: tu tienda ya resiste fallos, se defiende de ataques, se organiza en servicios y llega a producción con un costo medido. En el Nivel 4 diseñarás sistemas completos desde cero, juntando todo lo aprendido, como en una entrevista o un documento de diseño real. Empiezas por un acortador de enlaces: convierte una dirección larga en una corta y redirige cada clic al destino original, muy rápido.',
+      },
       recapTable: {
         headers: ['Concepto', 'Qué hace o mide', 'Fuente y año'],
         rows: [

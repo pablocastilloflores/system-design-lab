@@ -94,7 +94,8 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: '«¿Existe?», «¿cuántos distintos?» y «¿cuántas veces?» sobre 100 millones de datos',
       paragraphs: [
-        'Tu tienda tiene 100 millones de productos (supuesto didáctico). Unos bots piden /productos/9f3x… con IDs inventados. Con Cache-Aside la caché solo guarda lo que existe, así que cada ID inventado es un miss que termina en la BD para responder «no existe». La caché no protege justo esa consulta.',
+        'Tu plataforma de cursos ya busca por palabras, pero le llegan preguntas que ningún índice abarata: ¿existe este id?, ¿cuántos alumnos distintos vieron hoy una clase?, ¿qué video se pide más ahora? Para verlas donde de verdad duelen, usemos un caso aparte, más grande: una tienda con 100 millones de productos (supuesto didáctico).',
+        'Unos bots piden /productos/9f3x… con IDs inventados. Con Cache-Aside la caché solo guarda lo que existe, así que cada ID inventado es un miss que termina en la BD para responder «no existe». La caché no protege justo esa consulta.',
         'Marketing quiere además dos números por página y por día: cuántos visitantes DISTINTOS hubo y qué productos se piden más en este momento. Contar distintos exige recordar a cada visitante para no contarlo dos veces; contar frecuencias exige un contador por producto.',
         'Hagamos la cuenta (cálculo propio): guardar 100 millones de IDs de 16 bytes son 1.6 GB solo en datos crudos; 50 millones de visitantes por página y día, 800 MB por página. Responder exacto cuesta memoria proporcional a los datos, y los datos no dejan de crecer. Los índices que ya conoces (el B-Tree para encontrar filas, el índice invertido para encontrar palabras) aceleran la búsqueda, pero guardan cada clave completa: también crecen con los datos.',
         'La salida de esta lección: aceptar un error pequeño, conocido y ACOTADO a cambio de memoria fija. No es «más o menos»: cada estructura promete exactamente qué tipo de error puede cometer y cuál nunca comete.',
@@ -455,7 +456,7 @@ const lesson: Lesson = {
         'Para sumar una vista del producto X, cada fila calcula su hash de X y suma 1 en esa columna: d incrementos. Para preguntar cuántas veces vino X, lees esos d contadores y te quedas con el MÍNIMO. Un contador puede estar inflado por otros productos que cayeron en la misma columna, pero ninguno tiene menos de lo real: nunca subestima.',
         'La garantía del paper: con w = ⌈e/ε⌉ y d = ⌈ln(1/δ)⌉, la estimación no supera lo real en más de ε·N (N = total de eventos) con probabilidad de al menos 1 − δ. Con ε = 0.001 y δ = 0.01 (cálculo propio): 2,719 × 5 = 13,595 contadores; a 4 bytes cada uno, unos 54 KB, pasen los eventos que pasen.',
         'Ojo: el margen depende del TOTAL. Con N = 1,000 millones de vistas, puede inflar hasta 1 millón. A un producto con 30 millones no le importa; a uno con 200 vistas lo vuelve ruido. Por eso brilla con los más frecuentes (heavy hitters): un top-K se arma con el sketch y un pequeño montículo con los K mejores candidatos.',
-        'Usos típicos: detectar la clave popular antes de que sature la máquina que la guarda (y llevarla a la caché), o contar peticiones por IP para frenar a un cliente abusivo sin guardar un contador exacto por cada IP. En Fiabilidad, en la lección sobre limitar el tráfico y reintentar, verás cómo hacerlo con reglas exactas.',
+        'Usos típicos: detectar la clave popular antes de que sature la máquina que la guarda y llevarla a la caché (lo retomarás en la lección siguiente, al repartir datos entre varias máquinas), o contar peticiones por IP para frenar a un cliente abusivo sin un contador exacto por cada IP. Frenar clientes con reglas exactas llega más adelante, en el Nivel 3, en la lección sobre limitar el tráfico.',
       ],
       why: 'Cormode y Muthukrishnan lo presentaron en LATIN 2004 pensando en monitorear tráfico de Internet: los paquetes pasan una sola vez y hay que responder al instante. Los resúmenes previos necesitaban memoria proporcional a 1/ε², actualizaciones lentas y hashes difíciles de calcular en hardware; Count-Min bajó la memoria al orden de 1/ε con unas pocas sumas por evento.',
       callout: {
@@ -575,8 +576,13 @@ const lesson: Lesson = {
       title: 'Resumen: memoria fija a cambio de un error conocido',
       paragraphs: [
         'Tres preguntas, tres estructuras: el Filtro de Bloom dice «seguro que no» o «quizá», HyperLogLog estima cuántos distintos y Count-Min Sketch estima cuántas veces sin contar nunca de menos. Todas usan memoria fija; ninguna reemplaza a la fuente de verdad cuando el error cuesta dinero, permisos o unicidad.',
-        'El árbol LSM escribe rápido porque nunca modifica en su sitio, a cambio de lecturas que pueden tocar varias SSTables: un filtro de Bloom por archivo salda esa deuda. Hasta aquí, todo ocurre dentro de una sola máquina; la lección siguiente empieza a repartir los datos entre varias.',
+        'El árbol LSM escribe rápido porque nunca modifica en su sitio, a cambio de lecturas que pueden tocar varias SSTables: un filtro de Bloom por archivo salda esa deuda.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes responder preguntas masivas con poca memoria, y sabes cómo UNA máquina guarda y encuentra datos: B-Tree, índice invertido, árbol LSM y filtros. Lo que falta: ¿qué pasa cuando esa única base de datos ya no da abasto con los alumnos de la plataforma, o simplemente se apaga? La siguiente lección copia los datos y los reparte entre varias máquinas.',
+      },
       recapTable: {
         headers: ['Estructura', 'Responde', 'Error típico (y lo que nunca falla)', 'Fuente'],
         rows: [

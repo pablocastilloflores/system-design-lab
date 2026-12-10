@@ -82,11 +82,17 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Requisitos, invariante y alcance de un feed',
       paragraphs: [
+        'En el acortador, cada enlace se escribía una vez y se leía miles. En un feed pasa algo más difícil: cada post se escribe una vez, pero debe aparecer en el inicio de todos tus seguidores. Twitter contó que un tweet de Lady Gaga, con 31 millones de seguidores entonces, podía tardar hasta 5 minutos en llegar a todos (High Scalability, 2013). ¿Dónde se va ese tiempo y cómo se evita?',
         'Diseñamos el inicio (home timeline) de una red social: la lista de publicaciones recientes de las cuentas que sigues. Requisitos funcionales: publicar un post con texto y fotos; seguir y dejar de seguir cuentas; leer el feed por páginas mientras haces scroll; y borrar un post o hacerlo privado.',
         'Requisitos no funcionales: abrir el feed debe sentirse instantáneo (p95 de decenas de milisegundos en el servidor); un post nuevo puede tardar unos segundos en llegar a tus seguidores (consistencia eventual aceptable); y el feed debe seguir vivo aunque falle una zona. Aquí preferimos disponibilidad: un feed algo atrasado es mejor que una pantalla de error.',
         'La invariante de negocio: un post borrado, o que dejó de ser visible para ti, nunca vuelve a aparecer en tu feed, ni por un reintento ni por una caché vieja. Podemos fallar en frescura; no en privacidad.',
         'Queda FUERA de alcance: el ranking con aprendizaje automático (usaremos orden cronológico inverso), anuncios, búsqueda, notificaciones push, mensajes directos y moderación. Las fotos se suben con URL prefirmada a Object Storage y se sirven por CDN, como viste en la lección de object storage: aquí solo guardamos su referencia.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Ya lo sabes · Nuevo aquí',
+        text: 'Ya lo sabes: medir lecturas contra escrituras y el método de 7 pasos (Acortador de URLs), la caché en RAM y la estampida (Estrategias de caché y CDN), paginar con cursor (APIs que evolucionan), repartir datos entre máquinas (Replicación, sharding y CAP) y publicar eventos sin perderlos (Outbox, CDC e Idempotencia). Nuevo aquí: el fanout, es decir, copiar cada post al publicarlo, armar el feed al leerlo o un híbrido según el autor, y las lápidas (tombstones) para que un borrado llegue también a todas las copias.',
+      },
       why: 'Un feed es un sistema de lectura masiva cuyas escrituras se multiplican. Twitter, en 2013, leía timelines a unas 300,000 consultas por segundo frente a unos 5,000 tweets por segundo de promedio (High Scalability, 2013, resumiendo la charla «Timelines at Scale» de Raffi Krikorian).',
       infoCard: {
         title: 'Documento de diseño · Sección 1',
@@ -458,6 +464,11 @@ const lesson: Lesson = {
         'Si los workers de fanout se atrasan, los posts llegan tarde pero nada se pierde: el Outbox y la cola guardan los eventos. Vigila como métrica clave el retraso del fanout (segundos desde publicar hasta aparecer en el timeline) y escala workers según el largo de la cola.',
         'Evolución a 10× (supuesto: 1 millón de lecturas/s): más shards de Redis por user_id con consistent hashing; timelines solo para usuarios activos en los últimos días (los inactivos se arman al volver); bajar el umbral de celebridad; y réplicas del feed por región. Lo que no escala con más máquinas es UNA clave caliente: ahí ayudan la caché local y las copias de esa clave.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes decidir cuándo precalcular y cuándo armar al leer, y propagar un borrado a todas las copias. Lo que falta es una pregunta que un índice normal no sabe responder: «qué hay cerca de mí», con restaurantes que casi nunca se mueven y repartidores que cambian de posición cada pocos segundos.',
+      },
       recapTable: {
         headers: ['Decisión', 'Qué gana', 'Qué cuesta', 'Fuente'],
         rows: [
