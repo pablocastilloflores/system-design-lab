@@ -1,6 +1,7 @@
 import { CheckCircle2, ChevronDown, ChevronRight, Folder, Lock, Star } from 'lucide-react'
 import { useState } from 'react'
 import { COURSE_LEVELS, COURSE_MODULES, LESSONS, getAvailableLessons } from '../data/curriculum'
+import { useLessonLocalizer, useLocalizedCurriculum, useT } from '../i18n'
 import { useAppStore } from '../store/useAppStore'
 
 interface CourseSidebarProps {
@@ -23,6 +24,9 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
   const favoriteLessonIds = useAppStore((s) => s.favoriteLessonIds)
   const openModule = useAppStore((s) => s.openModule)
   const openLesson = useAppStore((s) => s.openLesson)
+  const t = useT()
+  const localize = useLessonLocalizer()
+  const curriculum = useLocalizedCurriculum()
 
   const favoriteLessons = favoriteLessonIds
     .map((id) => LESSONS.find((l) => l.id === id && l.available))
@@ -50,17 +54,17 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
 
   return (
     <aside
-      aria-label="Árbol del curso"
+      aria-label={t('Árbol del curso')}
       className="flex h-full flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] w-[270px] shrink-0 overflow-hidden"
     >
       {/* Top Course Tree */}
       <div className="flex-1 overflow-y-auto p-3 space-y-4">
         <div className="flex items-center justify-between px-1">
           <span className="font-mono-tech text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
-            Curso
+            {t('Curso')}
           </span>
           <span className="font-mono-tech text-[11px] text-[var(--text-muted)]">
-            {availableCount} activas · {LESSONS.length} total
+            {t('{active} activas · {total} total', { active: availableCount, total: LESSONS.length })}
           </span>
         </div>
 
@@ -69,7 +73,7 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
             <div className="flex items-center justify-between px-1 text-[10px] font-mono-tech uppercase tracking-wider font-semibold text-[var(--amber)]">
               <span className="inline-flex items-center gap-1">
                 <Star className="h-3 w-3 fill-current" />
-                Favoritas
+                {t('Favoritas')}
               </span>
               <span>{favoriteLessons.length}</span>
             </div>
@@ -90,7 +94,7 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
                         : 'text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
                     }`}
                   >
-                    <span className="truncate">{fav.title}</span>
+                    <span className="truncate">{localize(fav).title}</span>
                     {completedLessons.includes(fav.id) && (
                       <CheckCircle2 className="h-3 w-3 shrink-0 text-[var(--olive)]" />
                     )}
@@ -106,7 +110,7 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
           return (
             <div key={level.id} className="space-y-1">
               <div className="px-1.5 pt-1 text-[10px] font-mono-tech uppercase tracking-wider text-[var(--text-muted)]">
-                {level.badge}
+                {curriculum.level(level).badge}
               </div>
 
               {levelModules.map((mod) => {
@@ -135,7 +139,7 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
                         )}
                         <Folder className={`h-3.5 w-3.5 shrink-0 ${FOLDER_TONE[mod.color]}`} />
                         <span className="truncate font-medium text-[var(--text-primary)]">
-                          {mod.number}. {mod.title}
+                          {mod.number}. {curriculum.module(mod).title}
                         </span>
                       </span>
                       <span className="font-mono-tech text-[10px] text-[var(--text-muted)] ml-1 shrink-0">
@@ -167,7 +171,7 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
                                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer'
                               }`}
                             >
-                              <span className="truncate">{lesson.title}</span>
+                              <span className="truncate">{localize(lesson).title}</span>
                               {!lesson.available ? (
                                 <Lock className="h-3 w-3 shrink-0" />
                               ) : isDone ? (
@@ -189,7 +193,7 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
       {/* Bottom Progress Panel (matches designed-to-scale) */}
       <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-stage)]/60 p-3 space-y-2">
         <div className="flex items-center justify-between text-[11px] font-mono-tech">
-          <span className="uppercase tracking-wider text-[var(--text-secondary)]">Progreso Nivel 1</span>
+          <span className="uppercase tracking-wider text-[var(--text-secondary)]">{t('Progreso del curso')}</span>
           <span className="font-semibold text-[var(--olive)]">
             {completedAvailableCount} / {availableCount} ({progressPct}%)
           </span>
