@@ -510,18 +510,23 @@ function IsometricEntity({
                         : '#5a9be8'
           return (
             <g className={isProcessing && !isDown ? 'anim-maquette-active' : undefined}>
-              {/* Solid inner core backing so grid lines never bleed through the porcelain chassis */}
-              <ellipse cx="0" cy="-4" rx="34" ry="26" fill="var(--bg-stage)" />
+              {/* Solid inner core backing in Light Mode only (hidden in Dark Mode so no black hole appears) */}
+              <ellipse
+                cx="0"
+                cy="-4"
+                rx="34"
+                ry="26"
+                fill="var(--bg-stage)"
+                className="iso-sprite-light-core"
+              />
 
-              {/* Warm studio medallion pad shown ONLY in Dark Mode (opacity: 0 in Light Mode!) */}
-              <rect
-                x="-54"
-                y="-56"
-                width="108"
-                height="104"
-                rx="24"
-                fill="#faf6ee"
-                stroke="var(--border-strong)"
+              {/* Subtle circular museum spotlight ring shown ONLY in Dark Mode (opacity: 0 in Light Mode) */}
+              <circle
+                cx="0"
+                cy="-4"
+                r="51"
+                fill="#221e19"
+                stroke="rgba(235, 224, 204, 0.24)"
                 strokeWidth="1.2"
                 className="iso-sprite-dark-pad"
               />

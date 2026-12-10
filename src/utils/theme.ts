@@ -22,6 +22,9 @@ function applyMetaScheme(theme: ActiveTheme): void {
   if (meta) {
     meta.content = theme
   }
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.theme = theme
+  }
 }
 
 export function toggleThemeWithTransition(

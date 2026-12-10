@@ -128,16 +128,41 @@
   opacity: 0;
 }
 
-:root[data-theme='dark'] .iso-sprite-img,
-:root[data-theme='dark'] .iso-sprite-blue,
-:root[data-theme='dark'] .iso-sprite-green,
-:root[data-theme='dark'] .iso-sprite-violet,
+.iso-sprite-light-core {
+  opacity: 1;
+}
+
+:root[data-theme='dark'] .iso-sprite-light-core {
+  opacity: 0;
+}
+
+:root[data-theme='dark'] .iso-sprite-img {
+  mix-blend-mode: normal;
+  filter: brightness(0.9) contrast(1.08) saturate(1.12);
+}
+
+:root[data-theme='dark'] .iso-sprite-blue {
+  mix-blend-mode: normal;
+  filter: hue-rotate(175deg) brightness(0.9) saturate(1.32) contrast(1.08);
+}
+
+:root[data-theme='dark'] .iso-sprite-green {
+  mix-blend-mode: normal;
+  filter: hue-rotate(82deg) brightness(0.9) saturate(1.28) contrast(1.08);
+}
+
+:root[data-theme='dark'] .iso-sprite-violet {
+  mix-blend-mode: normal;
+  filter: hue-rotate(248deg) brightness(0.9) saturate(1.24) contrast(1.08);
+}
+
 :root[data-theme='dark'] .iso-sprite-amber {
   mix-blend-mode: normal;
+  filter: sepia(0.28) brightness(0.9) saturate(1.48) hue-rotate(-10deg) contrast(1.08);
 }
 
 :root[data-theme='dark'] .iso-sprite-dark-pad {
-  opacity: 0.96;
+  opacity: 0.92;
 }
 
 * {
