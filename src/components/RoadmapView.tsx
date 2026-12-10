@@ -35,11 +35,11 @@ export function RoadmapView() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
-                onClick={() => openLesson('como-viaja-una-peticion', 0, LESSONS[0].defaultSim)}
+                onClick={() => openModule('01-fundamentos')}
                 className="inline-flex items-center gap-2 rounded-xl border border-[var(--olive-border)] bg-[var(--olive)] px-4 py-2.5 text-sm font-semibold text-[#181613] hover:brightness-110 transition-all cursor-pointer"
               >
                 <Play className="h-4 w-4 fill-current" />
-                Empezar Lección 1
+                Empezar Módulo 1
               </button>
 
               <button

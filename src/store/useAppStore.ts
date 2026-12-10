@@ -40,7 +40,7 @@ export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       activeView: 'roadmap',
-      activeModuleId: null,
+      activeModuleId: '01-fundamentos',
       activeLessonId: 'como-viaja-una-peticion',
       activeStepIndex: 0,
       completedSteps: {},

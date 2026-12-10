@@ -35,8 +35,8 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
     availableInMod.find((l) => !completedLessons.includes(l.id)) ?? availableInMod[0]
 
   return (
-    <main className="flex-1 min-w-0 lg:overflow-y-auto p-4 lg:p-6">
-      <div className="mx-auto max-w-5xl space-y-6">
+    <main className="flex-1 min-w-0 lg:overflow-y-auto p-3.5 lg:p-5">
+      <div className="w-full space-y-5">
         {/* Top Breadcrumb + Focus Toggle */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-mono-tech text-xs text-[var(--text-muted)]">
@@ -82,13 +82,13 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
           </div>
         </div>
 
-        {/* Hero 3D Diorama + Module Overview */}
+        {/* Hero 3D Diorama + Module Overview (full width, zero cropping) */}
         <section className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-sm">
-          <div className="relative bg-[#faf6ee] border-b border-[var(--border-subtle)]">
+          <div className="relative w-full bg-[#faf6ee] border-b border-[var(--border-subtle)]">
             <img
               src={`/assets/dioramas/${mod.id}.jpg`}
               alt={`Diorama 3D del Módulo ${mod.number}: ${mod.title}`}
-              className="w-full max-h-[420px] object-contain mx-auto bg-[#faf6ee]"
+              className="block w-full h-auto"
             />
           </div>
 
