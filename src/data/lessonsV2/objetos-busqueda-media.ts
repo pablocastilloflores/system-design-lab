@@ -10,7 +10,7 @@ const lesson: Lesson = {
   levelId: 2,
   orderInModule: 30,
   template: 'v2',
-  title: 'Object Storage, URLs Prefirmadas y Búsqueda Textual',
+  title: 'Object storage, URLs prefirmadas y búsqueda textual',
   summary:
     'Dónde guardar fotos, PDFs y videos (disco, base de datos u Object Storage), cómo subirlos sin que pasen por tu API con una URL prefirmada, por qué poner una CDN delante, cómo funciona un índice invertido con relevancia BM25 y cuándo vale la pena separar un motor de búsqueda.',
   durationMin: 14,
@@ -346,7 +346,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Empieza con FTS de PostgreSQL: los datos y el índice viven juntos, se actualizan en la misma transacción y no hay nada más que operar. Alcanza para mucho más de lo que se suele creer en catálogos, foros o plataformas de cursos.',
         'Separa un motor dedicado (Elasticsearch, OpenSearch) cuando lo pida una medición o una necesidad concreta: relevancia ajustable con BM25 y sinónimos, tolerancia a errores de tipeo, facetas (filtros con conteos: «Redes (12) · Bases de datos (8)»), autocompletado, o tantas búsquedas que compiten con las transacciones por la CPU de la BD.',
-        'El precio: ahora hay dos copias de los datos. La BD sigue siendo la fuente de verdad y el motor se actualiza de forma asíncrona, con consistencia eventual: un curso recién creado puede tardar unos segundos en aparecer. Copiar cada cambio sin perder ninguno no es trivial; en el módulo 07 verás un patrón confiable para hacerlo.',
+        'El precio: ahora hay dos copias de los datos. La BD sigue siendo la fuente de verdad y el motor se actualiza de forma asíncrona, con consistencia eventual: un curso recién creado puede tardar unos segundos en aparecer. Copiar cada cambio sin perder ninguno no es trivial; en el Nivel 3, en la lección de arquitectura sobre eventos que no se pierden, verás un patrón confiable para hacerlo.',
       ],
       why: 'Shay Banon publicó Compass en 2004 para facilitar integrar Lucene en aplicaciones Java, y en febrero de 2010 lanzó Elasticsearch 0.1.0 como motor de búsqueda «distribuido y RESTful» (Elastic, «Happy birthday, Lucene»). Ese camino refleja la decisión de este paso: mientras una biblioteca dentro de tu sistema basta, no hace falta otro servicio; cuando la búsqueda crece, se separa y se reparte.',
       whenNotToUse:
@@ -403,7 +403,7 @@ const lesson: Lesson = {
         rows: [
           ['Guardar fotos, PDFs, videos', 'Object Storage + metadatos en PostgreSQL', 'Archivos diminutos: la BD también sirve', 'Criterio de diseño (sin cifra)'],
           ['Subir archivos grandes', 'URL prefirmada de minutos + verificación posterior', 'Reutilizable hasta vencer; máx. 7 días (SigV4)', 'AWS, Amazon S3 User Guide'],
-          ['Descargar rápido y barato', 'CDN con claves inmutables (v4.webp)', 'Poco útil si nadie repite descargas', 'Lección «Caché y CDN» (módulo 03)'],
+          ['Descargar rápido y barato', 'CDN con claves inmutables (v4.webp)', 'Poco útil si nadie repite descargas', 'Lección «Estrategias de caché y CDN»'],
           ['Buscar palabras', 'PostgreSQL FTS (tsvector + índice GIN)', 'LIKE \'%x%\' no usa B-Tree', 'PostgreSQL 19 docs, «Index Types»'],
           ['Ordenar por relevancia', 'BM25 (motor dedicado)', 'ts_rank no usa información global (IDF)', 'Robertson y Zaragoza (2009); PostgreSQL docs 12.3; Elasticsearch 5.0'],
           ['Motor de búsqueda aparte', 'Solo con necesidad medida', 'Segunda copia con consistencia eventual', 'Criterio de diseño (sin cifra)'],

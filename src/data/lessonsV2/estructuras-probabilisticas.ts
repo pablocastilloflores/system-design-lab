@@ -14,7 +14,7 @@ const lesson: Lesson = {
   levelId: 2,
   orderInModule: 35,
   template: 'v2',
-  title: 'Estructuras Probabilísticas: Bloom, HyperLogLog y Count-Min Sketch',
+  title: 'Estructuras probabilísticas: Bloom, HyperLogLog y Count-Min Sketch',
   summary:
     '¿Existe esta clave? ¿Cuántos visitantes distintos hubo? ¿Qué producto es el más pedido? Con millones de datos, la respuesta exacta cuesta gigabytes. Cómo el Filtro de Bloom, HyperLogLog y Count-Min Sketch responden con memoria fija a cambio de un error pequeño y acotado, dónde los usan Cassandra, RocksDB, Bigtable y Redis, y cuándo jamás debes usarlos.',
   durationMin: 14,
@@ -45,7 +45,7 @@ const lesson: Lesson = {
     title: 'Mini-misión: Que los IDs inventados no lleguen a la base de datos',
     goalText:
       'Bots piden 1,100 veces por segundo productos con IDs que no existen. La caché ya está encendida y no ayuda: cada ID inventado es un miss. Sin apagar la caché ni bajar los QPS, deja la CPU de la BD bajo 30 %, el p95 bajo 100 ms y 0 % de errores.',
-    hint: 'Más réplicas no reducen las consultas inútiles a la BD. Pon un filtro en memoria que diga «seguro que no existe» antes de tocar la BD. En el simulador lo representa la palanca de índice («Índice Compuesto B-Tree»): aquí léela como tu Filtro de Bloom delante de la base de datos.',
+    hint: 'Más réplicas no reducen las consultas inútiles a la BD. Pon delante de la BD un filtro en memoria que diga «seguro que no existe» (Filtro de Bloom): enciende la palanca «Filtro de Bloom delante de la BD».',
     initialSim: {
       scenarioKind: 'locks',
       qps: 1100,
@@ -57,6 +57,12 @@ const lesson: Lesson = {
       indexOptimized: false,
     },
     levers: ['indexOptimized'],
+    leverLabels: {
+      indexOptimized: {
+        label: 'Filtro de Bloom delante de la BD',
+        desc: 'Descarta en memoria los IDs que seguro no existen',
+      },
+    },
     solutionHintPatch: { indexOptimized: true },
     evaluate: (p, res) => ({
       passed:

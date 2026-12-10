@@ -15,7 +15,7 @@ const lesson: Lesson = {
   levelId: 4,
   orderInModule: 10,
   template: 'v2',
-  title: 'Caso Completo: HLD/LLD · Acortador de URLs',
+  title: 'Caso completo: HLD/LLD · Acortador de URLs',
   summary:
     'Diseña un acortador estilo bit.ly como en una entrevista: requisitos, estimación, API, modelo de datos, HLD, el LLD de la generación de códigos Base62 y la caché de redirecciones, y qué se rompe (y cómo crece) a 10×.',
   durationMin: 22,

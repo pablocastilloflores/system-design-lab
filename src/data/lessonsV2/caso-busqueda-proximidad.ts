@@ -13,7 +13,7 @@ const lesson: Lesson = {
   levelId: 4,
   orderInModule: 80,
   template: 'v2',
-  title: 'Caso Completo: HLD/LLD · Búsqueda por Proximidad (lugares y repartidores cercanos)',
+  title: 'Caso completo: HLD/LLD · Búsqueda por proximidad (lugares y repartidores cercanos)',
   summary:
     'Un documento de diseño completo para responder «qué hay cerca de mí»: restaurantes casi estáticos y repartidores que se mueven cada pocos segundos. Por qué un B-Tree sobre latitud y longitud no sirve, celdas como clave (geohash, quadtree, H3), PostGIS con GiST, Redis GEO con frescura garantizada y qué hacer con zonas densas, bordes del mapa y privacidad.',
   durationMin: 20,

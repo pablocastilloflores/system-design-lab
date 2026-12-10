@@ -12,7 +12,7 @@ const lesson: Lesson = {
   levelId: 4,
   orderInModule: 50,
   template: 'v2',
-  title: 'Caso Completo: HLD/LLD · Asistente RAG en Producción',
+  title: 'Caso completo: HLD/LLD · Asistente RAG en producción',
   summary:
     'Documento de diseño completo de un asistente multiempresa sobre documentos privados: requisitos, napkin math de tokens e índice, API con streaming y cuotas, modelo de datos versionado, los dos caminos (ingesta y consulta), aislamiento estricto, re-indexación sin caída y qué hacer cuando todo falla.',
   durationMin: 18,
@@ -48,7 +48,7 @@ const lesson: Lesson = {
   mission: {
     title: 'Mini-misión: Pico 10× con una réplica del orquestador caída',
     goalText:
-      'Con 1,200 QPS y una réplica caída (no la apagues), logra 0% de riesgo de fuga entre tenants, 0% de errores, p95 < 150 ms y una factura simulada menor a $650/mes.',
+      'Ahora el asistente lo usa toda la región: 1,200 QPS, unas 60 veces el pico que estimaste (el simulador trabaja a otra escala que tu cuenta). Con una réplica caída (no la apagues), logra 0% de riesgo de fuga entre tenants, 0% de errores, p95 < 150 ms y una factura simulada menor a $650/mes.',
     hint: 'Hay dos causas distintas. La fuga y la factura se corrigen con la palanca «Cuota Tokens + Caché ACL»; los errores, con capacidad para absorber la caída (N+1). Ojo: sobredimensionar también rompe el presupuesto.',
     initialSim: {
       qps: 1200,
@@ -510,7 +510,7 @@ const lesson: Lesson = {
         'Caché segura: la del proveedor se aprovecha con el prefijo fijo de instrucciones. La caché semántica propia usa como clave (tenant_id, hash de grupos, corpus_version, index_version, versión de modelo y de prompt) y, además, un umbral alto de parecido. Cada ingesta o revocación sube el corpus_version del tenant: todas sus entradas quedan inválidas al instante, sin borrarlas una por una.',
         'Compuerta de calidad: el pipeline de despliegue corre el conjunto dorado contra cada versión candidata (prompt, modelo, chunking o índice). Mide recall de la búsqueda, fidelidad de las citas, abstención correcta, casos de Prompt Injection y casos de fuga (pregunta de B sobre un dato de A: debe abstenerse). Si algo baja más de la tolerancia acordada, no se despliega; si pasa, sale en Canary.',
         'Re-indexación sin caída (nuevo modelo o nuevo chunking): (1) crea chunks_v8; (2) la ingesta nueva escribe en v7 y v8; (3) un relleno en segundo plano re-embebe todo desde PostgreSQL hacia v8; (4) corre el conjunto dorado contra v8; (5) mueve el alias de índice rag_live a v8; (6) conserva v7 unos días para el Rollback. Es Blue/Green aplicado a datos.',
-        'Esa doble escritura es segura, a diferencia de la escritura dual del módulo 07, porque los dos índices son copias derivadas: si una escritura falla, el relleno desde la fuente de verdad la repara. El costo es tener el doble de memoria de índice durante la migración; con 123 GB de vectores, eso se planifica, no se improvisa.',
+        'Esa doble escritura es segura, a diferencia de la escritura dual de la lección de Outbox, porque los dos índices son copias derivadas: si una escritura falla, el relleno desde la fuente de verdad la repara. El costo es tener el doble de memoria de índice durante la migración; con 123 GB de vectores, eso se planifica, no se improvisa.',
       ],
       why: 'La lista OWASP Top 10 para aplicaciones LLM (2026) dedica la entrada LLM09 a las debilidades de vectores y Embeddings, y advierte que la búsqueda por similitud suele recorrer el índice completo antes de que la aplicación aplique el control de acceso. Su recomendación textual: aplicar el alcance del tenant dentro de la consulta al índice, no como filtro posterior.',
       whenNotToUse:

@@ -42,9 +42,9 @@ const lesson: Lesson = {
     protocol: 'WebSocket',
   },
   mission: {
-    title: 'Mini-misión: Del polling a un canal abierto',
+    title: 'Mini-misión: Un chat de clase sin preguntar a cada rato',
     goalText:
-      'Un marcador en vivo recibe 1,100 peticiones por segundo de clientes que preguntan una y otra vez por HTTP. Sin agregar réplicas (máximo 2) y sin bajar el tráfico, cambia la forma de comunicarte hasta lograr p95 menor a 60 ms con 0% de errores.',
+      'El chat de la clase en vivo: los alumnos escriben y leen mensajes, y hoy cada uno pregunta una y otra vez por HTTP «¿hay algo nuevo?», 1,100 peticiones por segundo. Como los mensajes van y vienen en ambos sentidos, SSE no alcanza. Sin agregar réplicas (máximo 2) y sin bajar el tráfico, cambia la forma de comunicarte hasta lograr p95 menor a 60 ms con 0% de errores.',
     hint: 'Abrir y cerrar una petición HTTP en cada pregunta cuesta. Busca en el selector de protocolo la opción que mantiene una conexión abierta en ambos sentidos.',
     initialSim: { scenarioKind: 'mobile', qps: 1100, replicas: 2, cacheEnabled: true, cacheTtlSec: 60, nodeFailure: false, protocol: 'REST' },
     solutionHintPatch: { protocol: 'WebSocket' },
@@ -278,7 +278,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Una petición REST normal ocupa al servidor unos milisegundos y se olvida. Una conexión de SSE o WebSockets vive minutos u horas: mientras tanto ocupa memoria para sus búferes de entrada y salida y un descriptor de archivo del sistema operativo, aunque el usuario no diga nada.',
         'Cuenta con letras, porque la memoria por conexión depende de tu servidor y debes medirla: total = conexiones × memoria por conexión. Con 100,000 conexiones, cada KB por conexión suma 100,000 KB ≈ 100 MB; si cada una usa 20 KB, son unos 2 GB solo para tenerlas abiertas.',
-        'Y hay algo más importante: una conexión abierta es estado. El usuario queda atado al servidor que tiene su conexión, justo lo contrario de la API sin estado de la primera lección. Si el usuario B está conectado a otro servidor, el mensaje de A debe cruzar entre servidores; cómo hacerlo lo verás en el módulo 07 y en el caso del chat (módulo 09).',
+        'Y hay algo más importante: una conexión abierta es estado. El usuario queda atado al servidor que tiene su conexión, justo lo contrario de la API sin estado de la lección REST y HTTP. Si el usuario B está conectado a otro servidor, el mensaje de A debe cruzar entre servidores; cómo hacerlo lo verás en el Nivel 3, cuando los servicios empiecen a mandarse mensajes, y en el caso del chat.',
       ],
       why: 'Por eso los servidores de tiempo real se separan del resto de la API: tienen otro perfil de consumo (muchas conexiones quietas en vez de muchas peticiones cortas) y se escalan y despliegan con cuidado. Reiniciar uno corta de golpe todas sus conexiones.',
       whenNotToUse:

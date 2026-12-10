@@ -13,7 +13,7 @@ const lesson: Lesson = {
   levelId: 2,
   orderInModule: 10,
   template: 'v2',
-  title: 'Balanceo de Carga y Servicios sin Estado',
+  title: 'Balanceo de carga y servicios sin estado',
   summary:
     'Por qué un solo servidor es un punto único de falla, cómo un balanceador (L4 o L7) reparte el tráfico con round robin, least connections o hashing, cómo los health checks sacan a los nodos enfermos y por qué tus APIs deben ser sin estado y vivir en varias zonas (Multi-AZ).',
   durationMin: 13,
