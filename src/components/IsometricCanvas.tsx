@@ -200,8 +200,14 @@ function getMaquetteSprite(
     if (isMobileClient(node)) return '/assets/sprites/mobile-normal.jpg'
     return '/assets/sprites/client-normal.jpg'
   }
+  if (node.kind === 'btree') return '/assets/sprites/btree-normal.jpg'
+  if (node.kind === 'ring') return '/assets/sprites/ring-normal.jpg'
+  if (node.kind === 'pages') {
+    if (/bloom/i.test(`${node.label} ${node.sublabel ?? ''}`)) return '/assets/sprites/bloom-normal.jpg'
+    return '/assets/sprites/pages-normal.jpg'
+  }
   if (isAuthSecurityNode(node) && (node.kind === 'api' || node.kind === 'service' || node.kind === 'lb')) {
-    return '/assets/sprites/cdn-normal.jpg'
+    return '/assets/sprites/auth-normal.jpg'
   }
   if (node.kind === 'dns') return '/assets/sprites/dns-normal.jpg'
   if (node.kind === 'lb') return '/assets/sprites/lb-normal.jpg'
