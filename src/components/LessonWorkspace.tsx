@@ -297,7 +297,7 @@ export function LessonWorkspace() {
           onReplay={triggerReplay}
           simResult={simResult}
           showLiveMetrics={showWhatIf}
-          className={showWhatIf ? 'shrink-0' : 'flex-1 min-h-[360px]'}
+          className={showWhatIf ? 'shrink-0 landscape-compact-stage' : 'flex-1 min-h-[360px] landscape-compact-stage'}
           stageHeightClass={
             showWhatIf
               ? 'h-[330px] sm:h-[375px] lg:h-[400px]'
@@ -777,7 +777,7 @@ export function LessonWorkspace() {
         </div>
 
         {/* Sticky Footer on Mobile + Desktop Nav & Checklist */}
-        <div className="sticky bottom-0 lg:static border-t border-[var(--border-subtle)] p-4 space-y-4 bg-[var(--bg-surface)]/95 lg:bg-[var(--bg-stage)]/40 backdrop-blur-xs">
+        <div className="sticky bottom-[54px] lg:static border-t border-[var(--border-subtle)] p-4 space-y-4 bg-[var(--bg-surface)]/95 lg:bg-[var(--bg-stage)]/40 backdrop-blur-xs">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <button

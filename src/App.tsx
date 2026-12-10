@@ -164,7 +164,7 @@ export default function App() {
   }, [mobileDrawerOpen])
 
   return (
-    <div className="flex min-h-screen lg:h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-16 lg:pb-0 lg:overflow-hidden">
+    <div className="flex min-h-[100dvh] lg:[@media(min-height:640px)]:h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-16 lg:pb-0 lg:[@media(min-height:640px)]:overflow-hidden">
       <a href="#contenido-principal" className="skip-link">
         Saltar al contenido principal
       </a>
@@ -255,7 +255,7 @@ export default function App() {
       {/* Thumb-friendly Fixed Bottom Navigation Bar for Smartphones (< lg) */}
       <nav
         aria-label="Navegación móvil"
-        className="fixed bottom-0 inset-x-0 z-40 lg:hidden border-t border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]"
+        className="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 lg:hidden border-t border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]"
       >
         <div className="grid grid-cols-5">
           {MOBILE_TABS.map((tab) => {

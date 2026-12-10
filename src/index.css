@@ -198,6 +198,24 @@
   top: 12px;
 }
 
+/* Landscape smartphone optimization (wide but short viewport, e.g. 844x390) */
+@media (max-height: 540px) and (orientation: landscape) {
+  .mobile-bottom-nav button {
+    min-height: 40px;
+    flex-direction: row;
+    gap: 5px;
+  }
+
+  .landscape-compact-stage {
+    min-height: 230px !important;
+  }
+
+  .landscape-compact-diorama {
+    max-height: 56svh !important;
+    min-height: 180px !important;
+  }
+}
+
 html,
 body,
 #root {

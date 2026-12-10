@@ -155,7 +155,7 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
           </div>
 
           {/* Right Diorama Stage (appears first on mobile for immediate visual impact) */}
-          <div className="order-first xl:order-last relative group bg-[#ebe5da] flex items-center justify-center overflow-hidden min-h-[220px] max-h-[470px]">
+          <div className="landscape-compact-diorama order-first xl:order-last relative group bg-[#ebe5da] flex items-center justify-center overflow-hidden min-h-[220px] max-h-[470px]">
             <img
               src={`/assets/dioramas/${mod.id}.webp`}
               alt={`Diorama 3D del Módulo ${mod.number}: ${mod.title}`}
