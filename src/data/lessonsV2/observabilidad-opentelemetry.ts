@@ -7,22 +7,24 @@ import type { Lesson } from '../types'
  * Method» (2012) y Prometheus «Metric and label naming». Ventana del SLO: 30 días en toda la lección (igual que el Workbook).
  * Paso de incidentes: SRE Book cap. 14 (en references), cap. 15 «Postmortem Culture» y apéndice D (2016), y la guía
  * de respuesta a incidentes de PagerDuty (docs.pagerduty.com, roles y niveles de severidad). La palabra «postmortem»
- * sola ya aparece antes (multi-region-recuperacion-desastres): por eso el término es «Postmortem sin culpa».
+ * sola reaparece después (multi-region-recuperacion-desastres, «postmortem de GitLab»): por eso el término es «Postmortem sin culpa».
+ * No presupone microservicios (se enseñan en Arquitectura): la petición recorre balanceador → API → BD, más la pasarela
+ * de pagos externa que el alumno ya conoce del Circuit Breaker (rate-limiting-retries).
  */
 const lesson: Lesson = {
   id: 'observabilidad-opentelemetry',
   moduleId: '05-fiabilidad',
   levelId: 3,
-  orderInModule: 20,
+  orderInModule: 13,
   template: 'v2',
-  title: 'Observabilidad: OpenTelemetry, RED/USE y Error Budgets',
+  title: 'Observabilidad: OpenTelemetry, RED/USE y error budgets',
   summary:
     'Cuando alguien dice «está lento», necesitas saber dónde y por qué: métricas, logs y trazas unidos por trace_id, instrumentados con OpenTelemetry, medidos con RED y USE, y convertidos en SLOs y alertas por síntomas sin disparar la factura. Y cuando la alerta suena: roles claros, mitigar primero y un postmortem sin culpa.',
   durationMin: 15,
   difficulty: 'Intermedio',
   recommended4thSem: true,
   available: true,
-  prerequisites: ['latencia-y-rendimiento', 'rate-limiting-retries'],
+  prerequisites: ['latencia-y-rendimiento', 'balanceo-de-carga', 'rate-limiting-retries'],
   introducesTerms: [
     'Traza distribuida',
     'Span',
@@ -73,11 +75,12 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: '«Está lento»: el reporte que nadie sabe dónde buscar',
       paragraphs: [
-        'Un usuario escribe a soporte: «pagar tarda muchísimo». Su petición pasó por el balanceador, la API de pedidos, el servicio de pagos y PostgreSQL. Cada equipo abre su panel y ve todo «en verde»: CPU normal, casi sin errores. Nadie puede decir en qué tramo se fueron los segundos.',
-        'El problema no es la falta de datos, sino que están sueltos: cada servicio registra cosas a su manera y no hay forma de seguir una petición concreta de punta a punta. Observabilidad es poder responder preguntas nuevas («¿por qué solo los pagos con tarjeta de crédito?») sin desplegar código nuevo.',
+        'En la lección de rate limiting aprendiste a frenar el exceso y a degradarte sin caer. Ahora, ¿cómo te enteras de que algo va mal, y dónde?',
+        'Un usuario escribe a soporte: «pagar tarda muchísimo». Su petición pasó por el balanceador, una de las réplicas de la API, la pasarela de pagos externa y PostgreSQL. Abres el panel de cada pieza y todo se ve «en verde»: CPU normal, casi sin errores. Nadie puede decir en qué tramo se fueron los segundos.',
+        'El problema no es la falta de datos, sino que están sueltos: cada pieza registra cosas a su manera y no hay forma de seguir una petición concreta de punta a punta. Observabilidad es poder responder preguntas nuevas («¿por qué solo los pagos con tarjeta de crédito?») sin desplegar código nuevo.',
         'El SRE Book de Google (cap. 6, 2016) resume el monitoreo en dos preguntas: qué está roto y por qué. Esta lección te da las piezas para responder ambas.',
       ],
-      why: 'Mientras toda la lógica vivía en un solo proceso, un log y un perfilador bastaban. Al repartirla en servicios que se llaman por red, una petición cruza varias máquinas y el tiempo perdido queda «entre» servicios, donde ningún panel individual está mirando.',
+      why: 'Con un solo servidor, un log y un perfilador bastaban. Pero desde la lección de balanceo de carga una petición cruza varias máquinas: balanceador, una de varias réplicas, la base de datos y servicios externos. El tiempo perdido queda «entre» piezas, donde ningún panel individual está mirando.',
       hudPills: [
         { label: 'Usuario', value: '«Pagar tarda 4 s»', tone: 'coral' },
         { label: 'Paneles', value: 'Todo en verde', tone: 'amber' },
@@ -85,8 +88,8 @@ const lesson: Lesson = {
       changedNodeIds: ['pay'],
       nodes: [
         { id: 'client', label: 'Usuario', sublabel: 'Espera 4 s', kind: 'client', x: 115, y: 220, tone: 'amber', status: 'normal' },
-        { id: 'api', label: 'API Pedidos', sublabel: 'Panel: OK', kind: 'api', x: 360, y: 130, tone: 'blue', status: 'normal' },
-        { id: 'pay', label: 'Servicio Pagos', sublabel: 'Panel: OK', kind: 'service', x: 360, y: 315, tone: 'coral', status: 'hot', badge: '¿?' },
+        { id: 'api', label: 'API Tienda', sublabel: 'Panel: OK', kind: 'api', x: 360, y: 130, tone: 'blue', status: 'normal' },
+        { id: 'pay', label: 'Pasarela de pagos', sublabel: 'Externa', kind: 'service', x: 360, y: 315, tone: 'coral', status: 'hot', badge: '¿?' },
         { id: 'db', label: 'PostgreSQL', sublabel: 'Panel: OK', kind: 'db', x: 640, y: 220, tone: 'lavender', status: 'normal' },
       ],
       edges: [
@@ -109,7 +112,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Las métricas son números agregados en el tiempo: peticiones por segundo, porcentaje de errores, p95. Son baratas de guardar y perfectas para alertar y ver tendencias, pero no cuentan la historia de una petición concreta.',
         'Los logs son eventos con detalle. Escritos como JSON estructurado (campos fijos como nivel, ruta y código) se pueden filtrar y buscar; como texto libre, solo se leen a mano. Dan contexto, pero son caros si se guarda todo.',
-        'Una Traza distribuida sigue una petición a través de todos los servicios. Se compone de tramos, cada uno llamado Span, que miden una operación (la llamada a pagos, el query SQL) con su inicio y su duración. Al verlos en cascada, el tramo lento salta a la vista.',
+        'Una Traza distribuida sigue una petición a través de todas las piezas que toca. Se compone de tramos, cada uno llamado Span, que miden una operación (la llamada a la pasarela de pagos, el query SQL) con su inicio y su duración. Al verlos en cascada, el tramo lento salta a la vista.',
         'Lo que une las tres señales es el trace_id: un identificador único que viaja con la petición en la cabecera estándar traceparent (W3C Trace Context). Si cada log incluye ese trace_id, pasas del pico en la métrica a la traza lenta y de ahí a los logs exactos de esa petición.',
       ],
       why: 'Google publicó en 2010 Dapper, su sistema de trazas, porque sus servicios podían abarcar miles de máquinas y hacía falta entender en qué se iba el tiempo (Sigelman et al., 2010). Después, cada herramienta propagaba su propio identificador y una traza que cruzaba de un proveedor a otro no se podía unir; el W3C publicó Trace Context como recomendación en febrero de 2020 para dar al trace_id una cabecera común.',
@@ -129,8 +132,8 @@ const lesson: Lesson = {
       changedNodeIds: ['pay'],
       nodes: [
         { id: 'client', label: 'Usuario', sublabel: 'trace_id 4bf9…', kind: 'client', x: 115, y: 220, tone: 'amber', status: 'normal' },
-        { id: 'api', label: 'API Pedidos', sublabel: 'Span 1 · 40 ms', kind: 'api', x: 360, y: 130, tone: 'blue', status: 'normal' },
-        { id: 'pay', label: 'Servicio Pagos', sublabel: 'Span 2 · 3.8 s', kind: 'service', x: 360, y: 315, tone: 'coral', status: 'hot', badge: 'LENTO' },
+        { id: 'api', label: 'API Tienda', sublabel: 'Span 1 · 40 ms', kind: 'api', x: 360, y: 130, tone: 'blue', status: 'normal' },
+        { id: 'pay', label: 'Pasarela de pagos', sublabel: 'Span 2 · 3.8 s', kind: 'service', x: 360, y: 315, tone: 'coral', status: 'hot', badge: 'LENTO' },
         { id: 'db', label: 'PostgreSQL', sublabel: 'Span 3 · 30 ms', kind: 'db', x: 640, y: 220, tone: 'lavender', status: 'normal' },
       ],
       edges: [
@@ -152,11 +155,11 @@ const lesson: Lesson = {
       paragraphs: [
         'Para emitir esas señales hay que instrumentar el código. OpenTelemetry (OTel) es el estándar abierto de la CNCF que define APIs, SDKs, el protocolo OTLP y nombres comunes para trazas, métricas y logs. No es una base de datos ni un panel: produce y transporta la telemetría.',
         'Hay dos formas de instrumentar, combinables. Sin tocar el código (zero-code): captura lo que pasa en los bordes, como las llamadas HTTP y SQL de tus librerías. Con código: usas la API para medir lo propio de tu negocio, como «tiempo hasta confirmar el pago».',
-        'El OTel Collector es un proceso intermedio, neutral respecto al proveedor, que recibe, procesa y exporta la telemetría: filtra datos sensibles, hace muestreo y la envía a uno o varios backends sin cambiar el código de tus servicios.',
+        'El OTel Collector es un proceso intermedio, neutral respecto al proveedor, que recibe, procesa y exporta la telemetría: filtra datos sensibles, hace muestreo y la envía a uno o varios backends sin cambiar el código de tu API.',
         'Según su página de estado, el protocolo OTLP ya es estable para trazas, métricas y logs; los perfiles siguen en desarrollo. La CNCF lo declaró proyecto graduado en mayo de 2026.',
       ],
       why: 'Cada proveedor de monitoreo traía su propio agente y formato: cambiar de proveedor obligaba a reinstrumentar todo. Además había dos estándares rivales, OpenTracing y OpenCensus. OpenTelemetry nació en 2019 de su fusión para que instrumentes una sola vez y elijas el backend después (CNCF, 2026).',
-      whenNotToUse: 'Para un script pequeño o un único servicio con pocos usuarios, montar un Collector y trazas distribuidas puede ser excesivo: logs estructurados y un par de métricas bastan al comienzo. Agrégalo cuando una petición cruce varios servicios.',
+      whenNotToUse: 'Para un script pequeño o una app en un solo servidor con pocos usuarios, montar un Collector y trazas distribuidas puede ser excesivo: logs estructurados y un par de métricas bastan al comienzo. Agrégalo cuando una petición cruce varias máquinas.',
       commonMistake: 'Creer que «instalar OpenTelemetry» ya te da paneles y alertas. OTel produce y mueve los datos; igual necesitas un backend que los guarde y alguien que decida qué medir y cuándo alertar.',
       hudPills: [
         { label: 'Estándar', value: 'OTel (neutral)', tone: 'olive' },
@@ -164,8 +167,8 @@ const lesson: Lesson = {
       ],
       changedNodeIds: ['otel'],
       nodes: [
-        { id: 'api', label: 'API Pedidos', sublabel: 'SDK OTel', kind: 'api', x: 115, y: 145, tone: 'blue', status: 'normal' },
-        { id: 'pay', label: 'Servicio Pagos', sublabel: 'Zero-code', kind: 'service', x: 115, y: 315, tone: 'blue', status: 'normal' },
+        { id: 'api', label: 'API Tienda', sublabel: 'SDK OTel', kind: 'api', x: 115, y: 145, tone: 'blue', status: 'normal' },
+        { id: 'pay', label: 'Balanceador', sublabel: 'Expone métricas', kind: 'lb', x: 115, y: 315, tone: 'blue', status: 'normal' },
         { id: 'otel', label: 'OTel Collector', sublabel: 'Recibe · procesa · exporta', kind: 'otel', x: 405, y: 220, tone: 'olive', status: 'highlighted', badge: 'OTLP' },
         { id: 'dash', label: 'Backend a elección', sublabel: 'Guarda y grafica', kind: 'service', x: 655, y: 220, tone: 'amber', status: 'normal' },
       ],
@@ -310,7 +313,7 @@ const lesson: Lesson = {
       ],
       changedNodeIds: ['otel'],
       nodes: [
-        { id: 'api', label: 'Servicios', sublabel: 'Etiquetas acotadas', kind: 'api', x: 150, y: 220, tone: 'blue', status: 'normal' },
+        { id: 'api', label: 'API y BD', sublabel: 'Etiquetas acotadas', kind: 'api', x: 150, y: 220, tone: 'blue', status: 'normal' },
         { id: 'otel', label: 'OTel Collector', sublabel: 'Filtra + muestrea', kind: 'otel', x: 410, y: 220, tone: 'olive', status: 'highlighted', badge: 'FINOPS' },
         { id: 'store', label: 'Backend', sublabel: 'Cobra por volumen', kind: 'storage', x: 660, y: 220, tone: 'lavender', status: 'normal' },
       ],
@@ -331,7 +334,7 @@ const lesson: Lesson = {
       paragraphs: [
         'La alerta por síntomas sonó: ahora alguien tiene que responder. El SRE Book de Google (cap. 14, 2016) describe el caos típico: todos tocan el sistema a la vez y nadie coordina. La salida es separar roles. El Incident commander coordina, decide y delega, sin ponerse a arreglar; operaciones son las únicas personas que modifican el sistema; comunicación mantiene informados a clientes e interesados.',
         'Para decidir cuánta gente movilizar se usa una escala de severidad. En la guía de PagerDuty, SEV-1 y SEV-2 son incidentes mayores (muchos clientes afectados) y activan el proceso completo con incident commander; SEV-5 es un detalle cosmético que se resuelve con un ticket. Regla útil: si dudas entre dos niveles, elige el más alto y discútelo después, no durante el incidente.',
-        'Primero mitigar, después diagnosticar. Google lo resume así: detener la hemorragia, restaurar el servicio y preservar la evidencia para buscar la causa más tarde. Mitigar es revertir el último despliegue, mover el tráfico a otra región o soltar carga, aunque aún no sepas por qué falló. Mientras tanto, el incident commander mantiene un documento vivo con el estado del incidente.',
+        'Primero mitigar, después diagnosticar. Google lo resume así: detener la hemorragia, restaurar el servicio y preservar la evidencia para buscar la causa más tarde. Mitigar es revertir el último despliegue, mover el tráfico a otra zona o soltar carga, aunque aún no sepas por qué falló. Mientras tanto, el incident commander mantiene un documento vivo con el estado del incidente.',
         'Al cerrar se escribe un Postmortem sin culpa (blameless): línea de tiempo, impacto, causas contribuyentes y acciones concretas, cada una con dueño. Sin culpa no significa sin responsables: asume que cada persona actuó con buena intención según la información que tenía, y busca qué hizo posible el error (una alerta que faltó, un comando sin confirmación) en lugar de a quién castigar.',
       ],
       why: 'Si el postmortem busca culpables, la gente esconde errores y la organización deja de aprender. El SRE Book (cap. 15, 2016) pide escribirlo ante caídas visibles para los usuarios, pérdida de datos, intervención manual de la guardia o fallas del monitoreo, y centrarlo en las causas contribuyentes sin acusar a personas ni equipos. Su ejemplo (apéndice D) incluye la línea de tiempo y una tabla de acciones con dueño.',
@@ -375,6 +378,7 @@ const lesson: Lesson = {
       title: 'De «está lento» a una respuesta en minutos',
       paragraphs: [
         'Con las tres señales correlacionadas, un estándar neutral para emitirlas y metas claras, «está lento» deja de ser un misterio y pasa a ser un tramo concreto, con su causa y su costo bajo control. Y cuando algo se rompe de verdad, roles claros y un postmortem sin culpa convierten la caída en aprendizaje.',
+        'Ya ves lo que pasa dentro de tu sistema. En la siguiente lección pasas al peor caso: se cae una región entera o alguien borra la base de datos, y hay que decidir cuánto puedes perder y cuánto puedes tardar en volver.',
       ],
       recapTable: {
         headers: ['Pieza', 'Para qué sirve', 'Regla práctica', 'Fuente'],
@@ -390,7 +394,7 @@ const lesson: Lesson = {
       },
       hudPills: [{ label: 'Regla', value: 'Síntomas, no causas', tone: 'olive' }],
       nodes: [
-        { id: 'api', label: 'Servicios', sublabel: 'Instrumentados', kind: 'api', x: 170, y: 220, tone: 'blue', status: 'normal' },
+        { id: 'api', label: 'Tu sistema', sublabel: 'Instrumentado', kind: 'api', x: 170, y: 220, tone: 'blue', status: 'normal' },
         { id: 'otel', label: 'OTel + SLO', sublabel: 'Diagnóstico en minutos', kind: 'otel', x: 525, y: 220, tone: 'olive', status: 'highlighted' },
       ],
       edges: [{ id: 'e1', from: 'api', to: 'otel', type: 'response', label: 'Telemetría acotada' }],

@@ -9,13 +9,12 @@ import {
   CircleHelp,
   Dumbbell,
   Clock,
-  ExternalLink,
   Layers,
-  Library,
   PanelLeftClose,
   PanelLeftOpen,
   Sliders,
   Sparkles,
+  Star,
   Target,
   Trophy,
 } from 'lucide-react'
@@ -26,7 +25,7 @@ import {
   getLessonById,
   getModuleById,
 } from '../data/curriculum'
-import type { ReferenceConfidence, StepTag } from '../data/types'
+import type { StepTag } from '../data/types'
 import { DEFAULT_SIM_PARAMS, runSimulation } from '../engine/simulator'
 import {
   hasLessonTranslation,
@@ -41,6 +40,7 @@ import { shouldIgnoreLessonShortcut } from '../utils/keyboard'
 import { ContentLanguageNotice } from './ContentLanguageNotice'
 import { CourseSidebar } from './CourseSidebar'
 import { IsometricCanvas } from './IsometricCanvas'
+import { ModuleOverview } from './ModuleOverview'
 import { RichText } from './RichText'
 import { WhatIfPanel } from './WhatIfPanel'
 
@@ -54,6 +54,7 @@ const TAG_STYLE: Record<StepTag, string> = {
 }
 
 export function LessonWorkspace() {
+  const activeModuleId = useAppStore((s) => s.activeModuleId)
   const activeLessonId = useAppStore((s) => s.activeLessonId)
   const activeStepIndex = useAppStore((s) => s.activeStepIndex)
   const isPlaying = useAppStore((s) => s.isPlaying)
@@ -61,10 +62,13 @@ export function LessonWorkspace() {
   const showWhatIf = useAppStore((s) => s.showWhatIf)
   const focusMode = useAppStore((s) => s.focusMode)
   const completedSteps = useAppStore((s) => s.completedSteps)
+  const favoriteLessonIds = useAppStore((s) => s.favoriteLessonIds)
   const simParams = useAppStore((s) => s.simParams)
 
   const setStepIndex = useAppStore((s) => s.setStepIndex)
+  const openModule = useAppStore((s) => s.openModule)
   const openLesson = useAppStore((s) => s.openLesson)
+  const toggleFavoriteLesson = useAppStore((s) => s.toggleFavoriteLesson)
   const openPractice = useAppStore((s) => s.openPractice)
   const togglePlay = useAppStore((s) => s.togglePlay)
   const triggerReplay = useAppStore((s) => s.triggerReplay)
@@ -119,8 +123,9 @@ export function LessonWorkspace() {
     }
   }, [step?.id, step?.simPreset, updateSimParams])
 
-  // Keyboard shortcuts: ← → step, R replay, Space pause/play
+  // Keyboard shortcuts: ← → step, R replay, Space pause/play (disabled on module overview)
   useEffect(() => {
+    if (activeModuleId) return
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
       if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -143,7 +148,20 @@ export function LessonWorkspace() {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [safeIndex, lesson.steps.length, setStepIndex, triggerReplay, togglePlay])
+  }, [activeModuleId, safeIndex, lesson.steps.length, setStepIndex, triggerReplay, togglePlay])
+
+  if (activeModuleId) {
+    return (
+      <div className="flex flex-1 lg:min-h-0 flex-col lg:flex-row">
+        {!focusMode && (
+          <div className="hidden lg:flex">
+            <CourseSidebar />
+          </div>
+        )}
+        <ModuleOverview moduleId={activeModuleId} />
+      </div>
+    )
+  }
 
   if (!step) return null
 
@@ -159,10 +177,10 @@ export function LessonWorkspace() {
         : 'normal'
   const pilotSpriteSrc =
     pilotVisualState === 'down'
-      ? '/assets/piloto/api-down.jpg'
+      ? '/assets/sprites/api-down.webp'
       : pilotVisualState === 'hot'
-        ? '/assets/piloto/api-hot.jpg'
-        : '/assets/piloto/api-normal.jpg'
+        ? '/assets/sprites/api-hot.webp'
+        : '/assets/sprites/api-normal.webp'
 
   const handleLaunchMission = () => {
     if (!lesson.mission) return
@@ -205,7 +223,18 @@ export function LessonWorkspace() {
                 )}
               </button>
               <span>
-                {mod ? `${mod.number}. ${mod.title}` : t('Curso')} /{' '}
+                {mod ? (
+                  <button
+                    type="button"
+                    onClick={() => openModule(mod.id)}
+                    className="hover:text-[var(--olive)] hover:underline cursor-pointer"
+                  >
+                    {mod.number}. {mod.title}
+                  </button>
+                ) : (
+                  t('Curso')
+                )}{' '}
+                /{' '}
                 <span className="text-[var(--text-secondary)]">
                   {t('Nivel {n} · Lección interactiva', { n: lesson.levelId })}
                 </span>
@@ -224,6 +253,27 @@ export function LessonWorkspace() {
                 <Layers className="h-3 w-3" />
                 {t('{n} pasos', { n: lesson.steps.length })}
               </span>
+
+              <button
+                type="button"
+                onClick={() => toggleFavoriteLesson(lesson.id)}
+                aria-pressed={favoriteLessonIds.includes(lesson.id)}
+                title={
+                  favoriteLessonIds.includes(lesson.id)
+                    ? t('Quitar de favoritas')
+                    : t('Guardar lección en favoritas')
+                }
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-mono-tech transition-colors cursor-pointer ${
+                  favoriteLessonIds.includes(lesson.id)
+                    ? 'border-[var(--amber-border)] bg-[var(--amber-soft)] text-[var(--amber)] font-semibold'
+                    : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--amber)]'
+                }`}
+              >
+                <Star
+                  className={`h-3 w-3 ${favoriteLessonIds.includes(lesson.id) ? 'fill-current' : ''}`}
+                />
+                {favoriteLessonIds.includes(lesson.id) ? t('Favorita') : t('Guardar')}
+              </button>
 
               <button
                 type="button"
@@ -269,7 +319,7 @@ export function LessonWorkspace() {
           onReplay={triggerReplay}
           simResult={simResult}
           showLiveMetrics={showWhatIf}
-          className={showWhatIf ? 'shrink-0' : 'flex-1 min-h-[360px]'}
+          className={showWhatIf ? 'shrink-0 landscape-compact-stage' : 'flex-1 min-h-[360px] landscape-compact-stage'}
           stageHeightClass={
             showWhatIf
               ? 'h-[330px] sm:h-[375px] lg:h-[400px]'
@@ -285,6 +335,7 @@ export function LessonWorkspace() {
             onChange={updateSimParams}
             onReset={() => resetSimParams({ ...DEFAULT_SIM_PARAMS, ...lesson.defaultSim })}
             extraLevers={lesson.mission?.levers}
+            leverLabels={lesson.mission?.leverLabels}
           />
         )}
 
@@ -661,27 +712,6 @@ export function LessonWorkspace() {
             </div>
           )}
 
-          {/* Diorama de portada del módulo activo (revelación progresiva en Paso 1) */}
-          {mod && safeIndex === 0 && !showWhatIf && (
-            <details
-              open
-              className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] overflow-hidden"
-            >
-              <summary className="cursor-pointer px-3 py-2 text-[11px] font-mono-tech uppercase tracking-wider text-[var(--olive)] flex items-center justify-between">
-                <span>{t('Diorama 3D · Módulo {n}', { n: mod.number })}</span>
-                <span className="text-[10px] text-[var(--text-muted)]">{t('Maqueta')}</span>
-              </summary>
-              <div className="border-t border-[var(--border-subtle)] bg-[#faf6ee]">
-                <img
-                  src={`/assets/dioramas/${mod.id}.jpg`}
-                  alt={t('Diorama 3D del Módulo {n}: {title}', { n: mod.number, title: mod.title })}
-                  loading="lazy"
-                  className="w-full aspect-[16/9] object-cover"
-                />
-              </div>
-            </details>
-          )}
-
           {/* Active-Recall Mini-Mission on Final Step */}
           {isFinalStep && lesson.mission && missionEval && (
             <div
@@ -752,46 +782,6 @@ export function LessonWorkspace() {
             </div>
           )}
 
-          {/* Fuentes verificadas de la lección (regla 2: fuente, año y confianza), plegadas para no distraer */}
-          {lesson.references && lesson.references.length > 0 && (
-            <details
-              open={isFinalStep}
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs"
-            >
-              <summary className="flex cursor-pointer items-center gap-1.5 font-mono-tech uppercase tracking-wider font-semibold text-[var(--text-secondary)]">
-                <Library className="h-3.5 w-3.5" aria-hidden="true" />
-                {t('Fuentes de esta lección ({n})', { n: lesson.references.length })}
-              </summary>
-              <ol className="mt-2.5 space-y-2 list-decimal pl-4">
-                {lesson.references.map((ref) => (
-                  <li key={ref.url} className="text-[var(--text-secondary)] leading-relaxed">
-                    <a
-                      href={ref.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-[var(--blue)] underline decoration-dotted underline-offset-2 hover:decoration-solid"
-                    >
-                      {ref.title}
-                      <ExternalLink className="ml-1 inline h-3 w-3 align-[-2px]" aria-hidden="true" />
-                      <span className="sr-only"> {t('(se abre en una pestaña nueva)')}</span>
-                    </a>
-                    <span className="text-[var(--text-muted)]">
-                      {' '}
-                      · {ref.publisher}, {ref.year} ·{' '}
-                    </span>
-                    <span
-                      className={`font-mono-tech text-[10px] uppercase ${CONFIDENCE_STYLE[ref.confidence]}`}
-                      title={t('Confianza de la fuente')}
-                    >
-                      {t('confianza {level}', { level: t(ref.confidence) })}
-                    </span>
-                    {ref.note && <div className="text-[var(--text-muted)]">{ref.note}</div>}
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
-
           {/* Next Lesson CTA on final step */}
           {isFinalStep && nextLesson && (
             <button
@@ -813,7 +803,7 @@ export function LessonWorkspace() {
         </div>
 
         {/* Sticky Footer on Mobile + Desktop Nav & Checklist */}
-        <div className="sticky bottom-0 lg:static border-t border-[var(--border-subtle)] p-4 space-y-4 bg-[var(--bg-surface)]/95 lg:bg-[var(--bg-stage)]/40 backdrop-blur-xs">
+        <div className="sticky bottom-[54px] lg:static border-t border-[var(--border-subtle)] p-4 space-y-4 bg-[var(--bg-surface)]/95 lg:bg-[var(--bg-stage)]/40 backdrop-blur-xs">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <button
@@ -878,12 +868,6 @@ export function LessonWorkspace() {
       </aside>
     </div>
   )
-}
-
-const CONFIDENCE_STYLE: Record<ReferenceConfidence, string> = {
-  alta: 'text-[var(--olive)]',
-  media: 'text-[var(--amber)]',
-  baja: 'text-[var(--coral)]',
 }
 
 const DEPTH_TONE: Record<'blue' | 'amber' | 'coral', { box: string; title: string }> = {

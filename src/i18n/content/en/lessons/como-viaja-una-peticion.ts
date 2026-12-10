@@ -19,7 +19,7 @@ const translation: LessonTranslation = {
   mission: {
     title: 'Mini-mission: Save the Database',
     goalText:
-      'At 1,100 QPS (requests per second), bring p95 latency below 85 ms and database CPU to 35% or less, with 0% errors.',
+      'At 1,100 QPS (requests per second), bring p95 latency (the time that 95% of requests stay under; you’ll see it in depth in the next lesson) below 85 ms and database CPU to 35% or less, with 0% errors.',
     hint: 'More API servers won’t help: the bottleneck is the database, which keeps repeating the same read. Open the What-If Simulator and turn on the Redis cache.',
   },
   nodes: {
@@ -157,7 +157,7 @@ const translation: LessonTranslation = {
       title: 'The database: the source of truth… and the first bottleneck',
       paragraphs: [
         'The API server almost never keeps permanent data in its own memory: if it restarted, it would lose it. It asks the database, which stores the data on disk and survives restarts (for example, SELECT nombre, precio FROM platos WHERE activo = true).',
-        'With 10 users everything runs perfectly. But at lunchtime 2,000 people ask for the SAME menu in the same minute, and the database repeats the same work 2,000 times. It fills up with waiting requests and everything slows down.',
+        'With 10 users everything runs perfectly. But at lunchtime 2,000 people open and reload the SAME menu nonstop: about 1,100 requests per second, and the database repeats the same work over and over. It fills up with waiting requests and everything slows down.',
         'Going to disk is expensive. According to Dean and Norvig’s latency table (~2012 version), reading from main memory takes about 100 nanoseconds and a seek on a spinning disk about 10 milliseconds: 100,000 times longer! SSDs shrink that gap a lot, but memory is still faster.',
       ],
       why: 'Edgar F. Codd (IBM) opened his 1970 paper on the relational model by asking that users of large data banks should not need to know how the data is organized inside the machine. Moving data into its own system, shared by many programs, created the source of truth. That same role makes it the place where everyone meets and, therefore, the first piece to saturate.',

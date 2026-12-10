@@ -14,9 +14,9 @@ const lesson: Lesson = {
   id: 'caso-chat-tiempo-real',
   moduleId: '09-sistemas-completos',
   levelId: 4,
-  orderInModule: 20,
+  orderInModule: 40,
   template: 'v2',
-  title: 'Caso Completo: HLD/LLD · Chat en Tiempo Real',
+  title: 'Caso completo: HLD/LLD · Chat en tiempo real',
   summary:
     'Diseña un chat tipo WhatsApp o Discord en 7 pasos: requisitos, estimación, protocolo de mensajes, almacenamiento particionado, HLD con pasarelas WebSocket y el LLD de lo difícil: orden por conversación, deduplicación, entrega offline y presencia.',
   durationMin: 24,
@@ -28,9 +28,11 @@ const lesson: Lesson = {
     'websockets-y-tiempo-real',
     'sql-vs-nosql-indices',
     'replicacion-sharding-cap',
+    'consenso-quorum-lider',
     'rate-limiting-retries',
     'outbox-cdc-idempotencia',
     'diseno-acortador-urls',
+    'caso-news-feed-timeline',
   ],
   introducesTerms: ['Presencia', 'Heartbeat', 'Cursor de sincronización'],
   relatedChallengeIds: ['reto-chat-movil', 'reto-transactional-outbox'],
@@ -87,7 +89,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Requisitos: qué promete un chat y qué queda fuera',
       paragraphs: [
-        'Te piden un chat estilo WhatsApp: conversaciones 1 a 1 y grupos de hasta 500 miembros (supuesto del enunciado). Lo resolverás con el mismo orden de 7 pasos del acortador de URLs, pero aquí lo difícil no es leer rápido: es entregar cada mensaje una vez, en orden y aunque el destinatario no esté conectado.',
+        'Te piden un chat estilo WhatsApp: conversaciones 1 a 1 y grupos de hasta 500 miembros (supuesto del enunciado). Lo resolverás con el mismo orden de 7 pasos de los casos anteriores, pero aquí lo difícil ya no es leer mucho: es entregar cada mensaje una vez, en orden y aunque el destinatario no esté conectado.',
         'Funcionales: (1) enviar y recibir texto en tiempo real; (2) estados del mensaje: enviado, entregado y leído; (3) historial sincronizado en varios dispositivos; (4) presencia: «en línea» o «visto por última vez»; (5) notificación al móvil si el destinatario no está conectado.',
         'No funcionales: entrega en vivo en menos de un segundo en condiciones normales; ningún mensaje se pierde después de confirmarlo al emisor; orden correcto dentro de cada conversación; y el servicio debe aguantar que una pasarela se caiga sin que la gente note más que una reconexión.',
         'Fuera de alcance: cifrado de punta a punta (merece su propio diseño), llamadas de voz y video, búsqueda en el historial y moderación de contenido. Los adjuntos sí existen, pero viajan por Object Storage + CDN, nunca por el canal de mensajes.',
@@ -355,7 +357,7 @@ const lesson: Lesson = {
       title: 'LLD a fondo: orden, deduplicación, entrega offline y presencia',
       paragraphs: [
         'Orden: un único escritor por conversación. Con hash consistente sobre conversation_id, todos los mensajes de c42 llegan a la misma instancia del servicio, que asigna seq = 1, 2, 3… sin carreras. El cliente ordena por seq, nunca por la hora de su teléfono: los relojes de los móviles se adelantan y se atrasan.',
-        'Si la instancia dueña cae, otra toma la conversación con un Lease (para que nunca haya dos dueños a la vez), lee el último seq guardado y sigue desde ahí. Si un cliente recibe 1041 y luego 1043, sabe que le falta 1042 y lo pide por HTTP.',
+        'Si la instancia dueña cae, otra toma la conversación con un Lease y un número de turno (fencing token), como en la lección de consenso: el lease por sí solo no basta, porque un dueño «zombi» que despierta tarde aún cree tenerlo; el número de turno hace que la BD rechace sus escrituras. La nueva dueña lee el último seq guardado y sigue desde ahí. Si un cliente recibe 1041 y luego 1043, sabe que le falta 1042 y lo pide por HTTP.',
         'Deduplicación: el dueño de la conversación guarda (sender_id, client_msg_id) → seq con restricción de unicidad, durante una ventana de 24 h (supuesto: el tiempo máximo que un cliente reintenta). Si llega un reintento, devuelve el ACK con el seq original y no escribe otra fila.',
         'Entrega offline: el mensaje ya está guardado, así que nada se pierde. Cada dispositivo conserva su cursor de sincronización: el último seq recibido por conversación. Al reconectar lo envía, y el servidor le devuelve lo que falta por HTTP en tandas de 100. Es el mismo mecanismo que repara huecos.',
         'Por eso Redis Pub/Sub sirve aunque su documentación diga que entrega «como mucho una vez»: si la pasarela está desconectada en ese instante, el mensaje se pierde para ella. Es aceptable solo porque Pub/Sub es el camino rápido, no la fuente de verdad: la BD + el cursor recuperan cualquier hueco.',
@@ -437,7 +439,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Cae una pasarela: sus 50,000 conexiones (supuesto) se reconectan a la vez y pueden tumbar a las demás. Los clientes reintentan con backoff y jitter, el balanceador los reparte entre las pasarelas sanas y cada uno se pone al día con su cursor. Nada se pierde, porque lo no entregado ya estaba guardado.',
         'La instancia muere después de guardar y antes de avisar: sin Outbox, Beto (desconectado) nunca recibe la notificación. Con el aviso escrito en la misma operación que el mensaje, un relay lo publica al volver. Y como puede publicarlo dos veces, el worker de notificaciones deduplica por seq.',
-        'Grupo muy activo: todos sus mensajes caen en la misma partición y en el mismo escritor. Discord (2023) describe ese problema de particiones calientes y lo atacó con servicios intermedios que agrupan peticiones idénticas y enrutan por id de canal. Los grupos enormes (miles de miembros) piden otro modelo: que cada miembro lea el canal al abrirlo, en lugar de empujar a todos.',
+        'Grupo muy activo: todos sus mensajes caen en la misma partición y en el mismo escritor. Discord (2023) describe ese problema de particiones calientes y lo atacó con servicios intermedios que agrupan peticiones idénticas y enrutan por id de canal. Los grupos enormes (miles de miembros) piden el remedio de las celebridades del caso del news feed: que cada miembro lea el canal al abrirlo (fanout-on-read) en lugar de empujar a todos.',
         'A 10× (supuesto: 100 M DAU, ≈ 20 M conexiones): cientos de pasarelas, Redis con Sharded Pub/Sub (disponible desde Redis 7.0) o Kafka particionado por conversación, más nodos en la BD de mensajes y varias regiones, cada conversación con una región «hogar» que hace de único escritor.',
       ],
       whenNotToUse:

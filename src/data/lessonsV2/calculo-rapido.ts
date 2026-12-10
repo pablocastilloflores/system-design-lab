@@ -11,7 +11,7 @@ const lesson: Lesson = {
   levelId: 1,
   orderInModule: 30,
   template: 'v2',
-  title: 'Estimación rápida (Napkin Math)',
+  title: 'Estimación rápida (napkin math)',
   summary:
     'Cómo estimar en minutos cuántas peticiones por segundo, cuántos gigabytes y cuánto ancho de banda necesitas antes de escribir código, con supuestos explícitos y la tabla de órdenes de magnitud que todo ingeniero lleva en el bolsillo.',
   durationMin: 12,

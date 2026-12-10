@@ -10,9 +10,9 @@ const lesson: Lesson = {
   id: 'caso-news-feed-timeline',
   moduleId: '09-sistemas-completos',
   levelId: 4,
-  orderInModule: 40,
+  orderInModule: 20,
   template: 'v2',
-  title: 'Caso Completo: HLD/LLD · News Feed / Timeline',
+  title: 'Caso completo: HLD/LLD · News feed / timeline',
   summary:
     'Un documento de diseño completo para el feed de una red social: requisitos, estimación del costo del fanout, API con cursor, modelo de datos, HLD, y a fondo el problema de la celebridad, el fanout híbrido, la paginación por cursor y los borrados que no resucitan.',
   durationMin: 18,
@@ -85,7 +85,7 @@ const lesson: Lesson = {
         'Diseñamos el inicio (home timeline) de una red social: la lista de publicaciones recientes de las cuentas que sigues. Requisitos funcionales: publicar un post con texto y fotos; seguir y dejar de seguir cuentas; leer el feed por páginas mientras haces scroll; y borrar un post o hacerlo privado.',
         'Requisitos no funcionales: abrir el feed debe sentirse instantáneo (p95 de decenas de milisegundos en el servidor); un post nuevo puede tardar unos segundos en llegar a tus seguidores (consistencia eventual aceptable); y el feed debe seguir vivo aunque falle una zona. Aquí preferimos disponibilidad: un feed algo atrasado es mejor que una pantalla de error.',
         'La invariante de negocio: un post borrado, o que dejó de ser visible para ti, nunca vuelve a aparecer en tu feed, ni por un reintento ni por una caché vieja. Podemos fallar en frescura; no en privacidad.',
-        'Queda FUERA de alcance: el ranking con aprendizaje automático (usaremos orden cronológico inverso), anuncios, búsqueda, notificaciones push, mensajes directos y moderación. Las fotos se suben con URL prefirmada a Object Storage y se sirven por CDN, como viste en el módulo 04: aquí solo guardamos su referencia.',
+        'Queda FUERA de alcance: el ranking con aprendizaje automático (usaremos orden cronológico inverso), anuncios, búsqueda, notificaciones push, mensajes directos y moderación. Las fotos se suben con URL prefirmada a Object Storage y se sirven por CDN, como viste en la lección de object storage: aquí solo guardamos su referencia.',
       ],
       why: 'Un feed es un sistema de lectura masiva cuyas escrituras se multiplican. Twitter, en 2013, leía timelines a unas 300,000 consultas por segundo frente a unos 5,000 tweets por segundo de promedio (High Scalability, 2013, resumiendo la charla «Timelines at Scale» de Raffi Krikorian).',
       infoCard: {
@@ -244,7 +244,7 @@ const lesson: Lesson = {
           badge: 'CURSOR',
           inspector: {
             role: 'Convierte el cursor en «posts con id menor que X» y devuelve el siguiente cursor.',
-            analogy: 'El marcapáginas de un libro: no dice «página 37», dice «seguí desde aquí».',
+            analogy: 'El marcapáginas de un libro: no dice «página 37», dice «sigue desde aquí».',
             samplePayload: 'GET /feed?limit=20&cursor=eyJiZWZvcmUiOjE4NDJ9',
           },
         },

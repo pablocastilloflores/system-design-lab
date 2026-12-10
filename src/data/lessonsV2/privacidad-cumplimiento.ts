@@ -4,16 +4,16 @@ import type { Lesson } from '../types'
  * Módulo 06 · Seguridad (id histórico `07-seguridad`) : lección NUEVA: privacidad y cumplimiento.
  * Va después de `seguridad-2025-cadena-suministro-amenazas` (orden 20) y ANTES del módulo de Arquitectura: no usa
  * términos que se enseñan allí. problema → minimización y base legal → retención → supresión → crypto-shredding →
- * Reglamento de IA de la UE (movido desde la lección de agentes) → resumen. Es diseño, no asesoría legal.
+ * resumen. Se centra en el RGPD; el Reglamento de IA de la UE vive en `agentes-ia-mcp-ejecucion-durable` (va después,
+ * cuando el alumno ya sabe qué es un modelo de lenguaje) y aquí solo queda un aviso en el resumen que remite a esa
+ * lección sin usar sus términos. Es diseño, no asesoría legal.
  * Fuentes: ver `references` (visibles para el alumno). También consultadas (dic. 2026):
  * - NIST SP 800-88 Rev. 2, «Guidelines for Media Sanitization» (26 sep. 2025): borrado criptográfico (cryptographic erase).
  *   https://csrc.nist.gov/pubs/sp/800/88/r2/final
  * - EDPB, nota de prensa del 18 feb. 2026 sobre el informe CEF 2025: 32 autoridades, 764 responsables; problemas con
  *   respaldos, plazos de conservación y anonimización ineficaz.
- * - White & Case y Cooley (jul. 2026) sobre el Reglamento (UE) 2026/1744: DOUE 24-7-2026, en vigor 27-7-2026; anexo III
- *   2-12-2027; anexo I 2-8-2028; nuevas prohibiciones y marcado de sistemas previos al 2-8-2026: 2-12-2026.
  * - Brasil, Lei 13.709/2018 (LGPD), como ejemplo de ley de datos fuera de la UE.
- * Supuesto: resume el texto vigente al 8-12-2026; las fechas del Reglamento de IA pueden volver a cambiar.
+ * Supuesto: resume el texto vigente al 8-12-2026.
  */
 const lesson: Lesson = {
   id: 'privacidad-cumplimiento',
@@ -21,10 +21,10 @@ const lesson: Lesson = {
   levelId: 3,
   orderInModule: 30,
   template: 'v2',
-  title: 'Privacidad y cumplimiento: retención, supresión y Reglamento de IA',
+  title: 'Privacidad y cumplimiento: minimizar, retener y borrar datos personales',
   summary:
-    'Un dato personal no vive en una tabla: vive en la caché, el buscador, los logs, las réplicas y los respaldos. Cómo guardar solo lo necesario, hacer que caduque solo, cumplir el derecho de supresión en todas las copias, borrar también en respaldos con crypto-shredding y qué pide el Reglamento de IA de la UE a un sistema con IA.',
-  durationMin: 14,
+    'Un dato personal no vive en una tabla: vive en la caché, el buscador, los logs, las réplicas y los respaldos. Cómo guardar solo lo necesario, hacer que caduque solo, cumplir el derecho de supresión en todas las copias y borrar también en los respaldos con crypto-shredding.',
+  durationMin: 12,
   difficulty: 'Intermedio',
   recommended4thSem: true,
   available: true,
@@ -38,9 +38,6 @@ const lesson: Lesson = {
     'Derecho de supresión',
     'Crypto-shredding',
     'KMS',
-    'Reglamento de IA',
-    'Sistema de IA de alto riesgo',
-    'GPAI',
   ],
   relatedChallengeIds: ['audit-supresion-hash-email'],
   youWillLearn: [
@@ -48,7 +45,6 @@ const lesson: Lesson = {
     'Por qué un hash sin clave de un correo no anonimiza y cuándo usar seudonimización con HMAC',
     'Cómo automatizar la retención con TTL, particiones por fecha y reglas de ciclo de vida',
     'Cómo cumplir el derecho de supresión en caché, buscador, logs, réplicas y respaldos, y qué resuelve el crypto-shredding',
-    'Qué pide el Reglamento de IA de la UE: niveles de riesgo, aviso y marcado (art. 50), alto riesgo y calendario tras 2026',
   ],
   defaultSim: {
     qps: 900,
@@ -88,7 +84,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Una usuaria de tu app de pedidos escribe: «quiero que borren mi cuenta y todos mis datos». El endpoint ejecuta DELETE FROM usuarios WHERE id = 42 y responde 204. ¿Ya no queda nada de ella?',
         'Queda mucho. Su perfil sigue en la caché Redis hasta que venza el TTL; su nombre, en el índice de búsqueda; su correo, en los logs de la API y en la tabla de analítica; sus filas, en los respaldos de las últimas semanas, quizá en otra región. Las réplicas de lectura sí reciben el DELETE, pero solo porque la replicación lo copia.',
-        'Un dato personal no vive en una tabla: vive en todas sus copias. Esta lección trata la privacidad como un requisito de diseño, igual que la latencia: qué datos guardar, cuánto tiempo, cómo borrarlos en todas partes y qué cambia cuando el sistema usa IA.',
+        'Un dato personal no vive en una tabla: vive en todas sus copias. Esta lección trata la privacidad como un requisito de diseño, igual que la latencia: qué datos guardar, cuánto tiempo y cómo borrarlos en todas partes, incluidos los respaldos.',
       ],
       why: 'En 2025, 32 autoridades europeas de protección de datos revisaron cómo 764 organizaciones atienden el derecho de supresión. Su informe (EDPB, febrero 2026) encontró problemas repetidos: borrar en los respaldos, fijar plazos de conservación y usar técnicas de anonimización ineficaces en lugar de borrar.',
       callout: {
@@ -160,7 +156,7 @@ const lesson: Lesson = {
       paragraphs: [
         'La forma más barata de proteger un dato es no tenerlo. El RGPD llama dato personal a cualquier información sobre una persona identificada o identificable (art. 4.1): el correo, la IP, la ubicación o un id que se puede cruzar con otra tabla. Su principio de minimización de datos (art. 5.1.c) pide guardar solo lo adecuado, pertinente y limitado a lo necesario.',
         'Cada dato se recoge para un propósito explícito (limitación de la finalidad, art. 5.1.b) y con una base legal: el RGPD admite seis (art. 6), entre ellas el consentimiento, ejecutar un contrato y cumplir una obligación legal. En diseño se vuelve una pregunta por columna: ¿para qué la guardo y con qué base? Si no hay respuesta, la columna sobra.',
-        'Si necesitas unir registros sin ver quién es cada persona, aplica seudonimización: reemplazas el correo por un código y guardas aparte, protegida, la forma de volver a ella (art. 4.5). Un hash sin clave del correo no sirve: quien tenga una lista de correos calcula sus hashes y compara, el mismo ataque de diccionario de la lección anterior. Usa un HMAC con una clave secreta guardada fuera de la base.',
+        'Si necesitas unir registros sin ver quién es cada persona, aplica seudonimización: reemplazas el correo por un código y guardas aparte, protegida, la forma de volver a ella (art. 4.5). Un hash sin clave del correo no sirve: quien tenga una lista de correos calcula sus hashes y compara, el mismo ataque de diccionario de la lección de autenticación. Usa un HMAC con una clave secreta guardada fuera de la base.',
       ],
       why: 'El considerando 26 del RGPD aclara que los datos seudonimizados siguen siendo datos personales; solo los anónimos, con los que ya no se puede identificar a nadie por medios razonables, quedan fuera. La EDPB lo reiteró en sus directrices 01/2025 sobre seudonimización (enero 2025), y el art. 25 pide protección de datos desde el diseño y por defecto.',
       commonMistake:
@@ -298,7 +294,7 @@ const lesson: Lesson = {
       ],
       why: 'El informe coordinado de la EDPB (febrero 2026) sobre 764 organizaciones encontró justamente estos huecos: procedimientos internos débiles, dificultad para borrar en los respaldos y «anonimizaciones» que no lo eran, usadas como sustituto del borrado.',
       commonMistake:
-        'Dar por cumplida la solicitud cuando terminó el DELETE de la tabla principal: mientras el perfil siga en la caché, el nombre en el buscador y el correo en la analítica, la persona sigue en tu sistema. Otro clásico es «anonimizar» con un hash del correo en vez de borrar; revísalo en la auditoría 21 de Práctica.',
+        'Dar por cumplida la solicitud cuando terminó el DELETE de la tabla principal: mientras el perfil siga en la caché, el nombre en el buscador y el correo en la analítica, la persona sigue en tu sistema. Otro clásico es «anonimizar» con un hash del correo en vez de borrar; revísalo en la auditoría de privacidad de Práctica.',
       infoCard: {
         title: 'Cada copia, su forma de borrar',
         rows: [
@@ -424,104 +420,14 @@ const lesson: Lesson = {
       ],
     },
     // -----------------------------------------------------------------------
-    // 6. CLAVE: Reglamento de IA de la UE (movido desde la lección de agentes). No es asesoría legal.
+    // 6. RESUMEN (con un aviso que remite a la lección de agentes para la ley europea de IA)
     // -----------------------------------------------------------------------
     {
       id: 'priv-6',
-      shortTitle: 'Reglamento de IA',
-      tag: 'CLAVE',
-      title: 'Cuando el sistema usa IA: qué pide el Reglamento de IA de la UE',
-      paragraphs: [
-        'Si tu producto usa IA, al RGPD se suma otra norma. El Reglamento de IA de la UE (Reglamento (UE) 2024/1689) aplica a quien ofrece sistemas de IA en el mercado europeo, esté o no establecido en la Unión, y a proveedores y usuarios de otros países cuando la salida del sistema se usa en la UE. No reemplaza al RGPD: si el sistema trata datos personales, aplican los dos.',
-        'Ordena las obligaciones por niveles de riesgo. Arriba, las prácticas prohibidas (art. 5), como la puntuación social o inferir emociones en el trabajo o la escuela. Debajo, los sistemas de IA de alto riesgo, con requisitos fuertes; luego, las obligaciones de transparencia; y el resto, de riesgo mínimo, sin requisitos específicos más allá de la alfabetización en IA del equipo (art. 4).',
-        'Transparencia (art. 50, desde el 2 de agosto de 2026): si el sistema conversa con personas, debe avisarles que hablan con una IA, salvo que sea obvio. Y quien ofrece un sistema que genera texto, audio, imagen o video sintético debe marcar esa salida en un formato legible por máquina que permita detectarla como generada por IA.',
-        'El alto riesgo depende del uso, no de la tecnología: las áreas del anexo III (biometría, infraestructura crítica, educación, empleo, acceso a servicios esenciales como el crédito, aplicación de la ley, migración y justicia) o ser componente de seguridad de un producto regulado del anexo I. Exige gestión de riesgos, gobernanza de datos, documentación técnica, registro de eventos, supervisión humana y robustez (arts. 9 a 15).',
-        'Quien entrena un modelo de IA de uso general (los modelos grandes que otros integran por API) tiene obligaciones propias desde el 2 de agosto de 2025: documentarlo, informar a quienes construyen encima, tener una política de derechos de autor y publicar un resumen de sus datos de entrenamiento (art. 53). Si solo lo integras, esas son de su proveedor; las de tu sistema siguen siendo tuyas.',
-        'Calendario vigente al 8 de diciembre de 2026, tras el «Digital Omnibus on AI» (Reglamento (UE) 2026/1744, publicado el 24 de julio de 2026 y en vigor desde el 27 de julio): prohibiciones desde el 2 de febrero de 2025, ampliadas el 2 de diciembre de 2026; alto riesgo del anexo III desde el 2 de diciembre de 2027 (antes, 2 de agosto de 2026) y del anexo I desde el 2 de agosto de 2028 (antes, 2 de agosto de 2027).',
-        'Dos fechas del Omnibus acaban de cumplirse: desde el 2 de diciembre de 2026 está prohibido ofrecer sistemas de IA que generen material de abuso sexual infantil o imágenes íntimas de personas identificables sin su consentimiento, salvo que tengan salvaguardas técnicas adecuadas, y ese mismo día venció el plazo para que los sistemas generativos ya en el mercado antes del 2 de agosto de 2026 marquen su salida.',
-      ],
-      why: 'El reglamento declara un enfoque basado en el riesgo (considerando 26): el tipo y el contenido de las obligaciones se ajustan a la intensidad y el alcance del riesgo que puede generar cada sistema. Por eso la misma técnica puede no tener requisitos específicos al contestar dudas de envíos y quedar en alto riesgo si se usa para filtrar candidatos o evaluar un crédito.',
-      whenNotToUse:
-        'No sobredimensiones el cumplimiento: un buscador interno de manuales no se vuelve de alto riesgo por usar IA, y montarle todo el aparato de los arts. 9 a 15 es costo sin beneficio. Lo que sí le toca es el aviso del art. 50 si conversa con personas. El nivel lo marca el propósito del sistema, no la tecnología.',
-      commonMistake:
-        'Clasificar el modelo en vez del caso de uso, y hacerlo una sola vez. El mismo sistema que contesta dudas de envíos pasa a alto riesgo si lo reutilizas para filtrar postulantes a un empleo (anexo III). Clasifica cada uso antes de lanzarlo y vuelve a hacerlo cada vez que cambie su propósito.',
-      callout: {
-        kind: 'warning',
-        title: 'Esto no es asesoría legal',
-        text: 'Este paso resume, con fines didácticos, el texto vigente al 8 de diciembre de 2026. Las fechas ya cambiaron una vez y pueden volver a cambiar. Antes de lanzar, confirma en EUR-Lex y en el AI Act Service Desk de la Comisión Europea, y deja la clasificación final de tu sistema en manos de tu equipo legal.',
-      },
-      infoCard: {
-        title: 'Calendario (Reglamento (UE) 2026/1744, dic. 2026)',
-        rows: [
-          { label: 'Prohibiciones (art. 5)', value: '2 feb. 2025 · nuevas: 2 dic. 2026', highlight: 'bad' },
-          { label: 'Modelos de uso general', value: '2 ago. 2025' },
-          { label: 'Transparencia (art. 50)', value: '2 ago. 2026 · marcado de sistemas previos: 2 dic. 2026', highlight: 'warn' },
-          { label: 'Alto riesgo, anexo III', value: '2 dic. 2027 (antes 2 ago. 2026)' },
-          { label: 'Alto riesgo, anexo I', value: '2 ago. 2028 (antes 2 ago. 2027)' },
-        ],
-      },
-      hudPills: [
-        { label: 'Art. 50', value: 'Avisar + marcar salida', tone: 'amber' },
-        { label: 'Alto riesgo', value: 'Por uso, no por modelo', tone: 'coral' },
-      ],
-      changedNodeIds: ['transp', 'highrisk'],
-      nodes: [
-        { id: 'system', label: 'Sistema con IA', sublabel: 'Atiende a personas', kind: 'service', x: 120, y: 220, tone: 'lavender', status: 'normal' },
-        {
-          id: 'transp',
-          label: 'Transparencia',
-          sublabel: 'Art. 50',
-          kind: 'api',
-          x: 385,
-          y: 125,
-          tone: 'amber',
-          status: 'highlighted',
-          badge: 'AVISO',
-          inspector: { role: 'Avisa que es una IA y marca en formato legible por máquina la salida sintética.', samplePayload: '«Estás hablando con un asistente de IA»' },
-        },
-        {
-          id: 'highrisk',
-          label: 'Uso de alto riesgo',
-          sublabel: 'Anexo III',
-          kind: 'service',
-          x: 385,
-          y: 320,
-          tone: 'coral',
-          status: 'normal',
-          inspector: { role: 'Solo si el uso cae en el anexo III (empleo, crédito, educación…): requisitos de los arts. 9 a 15 desde el 2 dic. 2027.' },
-        },
-        {
-          id: 'user',
-          label: 'Persona en la UE',
-          sublabel: 'Sabe que es una IA',
-          kind: 'client',
-          x: 650,
-          y: 220,
-          tone: 'olive',
-          status: 'normal',
-          inspector: { role: 'Persona cuyo uso del sistema hace aplicable el reglamento.' },
-        },
-      ],
-      edges: [
-        { id: 'e1', from: 'system', to: 'transp', type: 'request', label: 'Toda conversación' },
-        { id: 'e2', from: 'transp', to: 'user', type: 'response', label: 'Aviso + marcado' },
-        { id: 'e3', from: 'system', to: 'highrisk', type: 'event', label: '¿Filtra candidatos?', dashed: true },
-      ],
-      sequence: [
-        { edgeId: 'e1', durationMs: 650, dwellMs: 140 },
-        { edgeId: 'e2', durationMs: 650, dwellMs: 200, burst: 'ok' },
-        { edgeId: 'e3', durationMs: 700, dwellMs: 360 },
-      ],
-    },
-    // -----------------------------------------------------------------------
-    // 7. RESUMEN
-    // -----------------------------------------------------------------------
-    {
-      id: 'priv-7',
       shortTitle: 'Resumen',
       tag: 'RESUMEN',
       title: 'Checklist de privacidad para un sistema distribuido',
-      paragraphs: ['Siete decisiones para que la privacidad sea parte del diseño y no un parche de último minuto:'],
+      paragraphs: ['Seis decisiones para que la privacidad sea parte del diseño y no un parche de último minuto:'],
       recapTable: {
         headers: ['Decisión', 'Qué haces', 'Por qué (fuente)'],
         rows: [
@@ -531,8 +437,12 @@ const lesson: Lesson = {
           ['Respaldos', 'Fuera de uso hasta sobrescribirse y lista de supresiones que se reaplica tras restaurar', 'ICO, Right to erasure (2026)'],
           ['Crypto-shredding', 'Una clave por usuario en un KMS; destruirla deja ilegibles todas sus copias cifradas', 'NIST SP 800-88 Rev. 2 (2025), borrado criptográfico'],
           ['Residencia', 'Réplicas y respaldos solo en las regiones que la ley permite', 'RGPD, cap. V; lección de multi-región'],
-          ['Sistemas con IA', 'Aviso y marcado (art. 50) y clasificación de cada uso por riesgo; no es asesoría legal', 'Reglamentos (UE) 2024/1689 y 2026/1744, EUR-Lex'],
         ],
+      },
+      callout: {
+        kind: 'idea',
+        title: 'Si tu sistema usa inteligencia artificial',
+        text: 'La UE suma al RGPD una norma propia para la IA (Reglamento (UE) 2024/1689), con obligaciones como avisarle a la persona que está conversando con una máquina. No reemplaza a lo que viste aquí: aplican las dos. La verás en la lección de agentes, cuando ya sepas cómo funciona un modelo de lenguaje.',
       },
       hudPills: [
         { label: 'Regla', value: 'Un dato vive en todas sus copias', tone: 'coral' },
@@ -592,22 +502,6 @@ const lesson: Lesson = {
       url: 'https://www.postgresql.org/docs/current/ddl-partitioning.html',
       confidence: 'alta',
       note: 'DROP o DETACH de una partición frente a un DELETE masivo y VACUUM.',
-    },
-    {
-      title: 'Regulation (EU) 2024/1689 (Artificial Intelligence Act)',
-      publisher: 'Unión Europea, EUR-Lex',
-      year: 2024,
-      url: 'https://eur-lex.europa.eu/eli/reg/2024/1689/oj',
-      confidence: 'alta',
-      note: 'Niveles de riesgo, art. 50, anexo III y modelos de uso general.',
-    },
-    {
-      title: 'Regulation (EU) 2026/1744 (Digital Omnibus on AI)',
-      publisher: 'Unión Europea, EUR-Lex',
-      year: 2026,
-      url: 'https://eur-lex.europa.eu/eli/reg/2026/1744/oj',
-      confidence: 'alta',
-      note: 'Calendario vigente: anexo III en dic. 2027, anexo I en ago. 2028, nuevas prohibiciones.',
     },
   ],
 }

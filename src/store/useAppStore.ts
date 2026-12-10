@@ -6,10 +6,13 @@ export type AppView = 'roadmap' | 'learn' | 'practice' | 'lab' | 'cheatsheets'
 
 interface AppState {
   activeView: AppView
+  activeModuleId: string | null
   activeLessonId: string
   activeStepIndex: number
   completedSteps: Record<string, number[]>
   completedLessons: string[]
+  favoriteLessonIds: string[]
+  lastStepByLesson: Record<string, number>
   recentLessonIds: string[]
   isPlaying: boolean
   replayCounter: number
@@ -21,9 +24,17 @@ interface AppState {
   practiceFocusId: string | null
 
   setView: (view: AppView) => void
+  openModule: (moduleId: string) => void
   openPractice: (challengeOrAuditId: string) => void
   clearPracticeFocus: () => void
   openLesson: (lessonId: string, stepIndex?: number, defaultSim?: Partial<SimParams>) => void
+  toggleFavoriteLesson: (lessonId: string) => void
+  importProgress: (data: {
+    completedLessons?: string[]
+    completedSteps?: Record<string, number[]>
+    favoriteLessonIds?: string[]
+    lastStepByLesson?: Record<string, number>
+  }) => void
   setStepIndex: (stepIndex: number, totalSteps: number) => void
   togglePlay: () => void
   triggerReplay: () => void
@@ -38,10 +49,13 @@ export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       activeView: 'roadmap',
+      activeModuleId: '01-fundamentos',
       activeLessonId: 'como-viaja-una-peticion',
       activeStepIndex: 0,
       completedSteps: {},
       completedLessons: [],
+      favoriteLessonIds: [],
+      lastStepByLesson: {},
       recentLessonIds: ['como-viaja-una-peticion'],
       isPlaying: true,
       replayCounter: 0,
@@ -52,15 +66,17 @@ export const useAppStore = create<AppState>()(
       practiceFocusId: null,
 
       setView: (view) => set({ activeView: view }),
+      openModule: (moduleId) => set({ activeView: 'learn', activeModuleId: moduleId }),
       openPractice: (id) => set({ activeView: 'practice', practiceFocusId: id }),
       clearPracticeFocus: () => set({ practiceFocusId: null }),
 
-      openLesson: (lessonId, stepIndex = 0, defaultSim) => {
+      openLesson: (lessonId, stepIndex, defaultSim) => {
         const state = get()
+        const resolvedStep = stepIndex ?? state.lastStepByLesson[lessonId] ?? 0
         const existingSteps = state.completedSteps[lessonId] ?? []
-        const updatedSteps = existingSteps.includes(stepIndex)
+        const updatedSteps = existingSteps.includes(resolvedStep)
           ? existingSteps
-          : [...existingSteps, stepIndex]
+          : [...existingSteps, resolvedStep]
 
         const recent = [lessonId, ...state.recentLessonIds.filter((id) => id !== lessonId)].slice(
           0,
@@ -69,11 +85,16 @@ export const useAppStore = create<AppState>()(
 
         set({
           activeView: 'learn',
+          activeModuleId: null,
           activeLessonId: lessonId,
-          activeStepIndex: stepIndex,
+          activeStepIndex: resolvedStep,
           isPlaying: true,
           replayCounter: state.replayCounter + 1,
           recentLessonIds: recent,
+          lastStepByLesson: {
+            ...state.lastStepByLesson,
+            [lessonId]: resolvedStep,
+          },
           completedSteps: {
             ...state.completedSteps,
             [lessonId]: updatedSteps,
@@ -84,6 +105,31 @@ export const useAppStore = create<AppState>()(
           },
         })
       },
+
+      toggleFavoriteLesson: (lessonId) =>
+        set((s) => ({
+          favoriteLessonIds: s.favoriteLessonIds.includes(lessonId)
+            ? s.favoriteLessonIds.filter((id) => id !== lessonId)
+            : [lessonId, ...s.favoriteLessonIds],
+        })),
+
+      importProgress: (data) =>
+        set((s) => ({
+          completedLessons: Array.isArray(data.completedLessons)
+            ? data.completedLessons.filter((x): x is string => typeof x === 'string')
+            : s.completedLessons,
+          completedSteps:
+            data.completedSteps && typeof data.completedSteps === 'object'
+              ? data.completedSteps
+              : s.completedSteps,
+          favoriteLessonIds: Array.isArray(data.favoriteLessonIds)
+            ? data.favoriteLessonIds.filter((x): x is string => typeof x === 'string')
+            : s.favoriteLessonIds,
+          lastStepByLesson:
+            data.lastStepByLesson && typeof data.lastStepByLesson === 'object'
+              ? data.lastStepByLesson
+              : s.lastStepByLesson,
+        })),
 
       setStepIndex: (stepIndex, totalSteps) => {
         const state = get()
@@ -100,6 +146,10 @@ export const useAppStore = create<AppState>()(
         set({
           activeStepIndex: clamped,
           replayCounter: state.replayCounter + 1,
+          lastStepByLesson: {
+            ...state.lastStepByLesson,
+            [lessonId]: clamped,
+          },
           completedSteps: {
             ...state.completedSteps,
             [lessonId]: nextVisited,
@@ -128,6 +178,8 @@ export const useAppStore = create<AppState>()(
         activeLessonId: state.activeLessonId,
         completedSteps: state.completedSteps,
         completedLessons: state.completedLessons,
+        favoriteLessonIds: state.favoriteLessonIds,
+        lastStepByLesson: state.lastStepByLesson,
         recentLessonIds: state.recentLessonIds,
         focusMode: state.focusMode,
         semesterFocusOnly: state.semesterFocusOnly,

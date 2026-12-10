@@ -246,12 +246,12 @@ const lesson: Lesson = {
       paragraphs: [
         'Una lista sin paginar es una bomba de tiempo: hoy devuelve 30 pedidos y en un año, miles. Pagina desde el primer día, porque agregar paginación después es un cambio incompatible (Google AIP-158).',
         'Paginación por offset: GET /pedidos?page=500&size=20, que en SQL es LIMIT 20 OFFSET 9980. Es simple y permite saltar a la página 500, pero la documentación de PostgreSQL advierte que las filas que salta OFFSET igual se calculan en el servidor: cada página más profunda cuesta más.',
-        'Y si entra un pedido nuevo mientras paginas, todo se corre una posición: ves un pedido repetido o te saltas otro. Con el cursor, la respuesta incluye un token con la posición del último elemento (next_page_token) y la siguiente petición lo devuelve. En SQL: WHERE id < 9980 ORDER BY id DESC LIMIT 20.',
+        'Y si entra un pedido nuevo mientras paginas, todo se corre una posición: ves un pedido repetido o te saltas otro. Con el cursor, la respuesta incluye un token con la posición del último elemento (next_page_token) y la siguiente petición lo devuelve. En SQL: WHERE id < 48213 ORDER BY id DESC LIMIT 20 (48213 es el id del último pedido que viste).',
         'Con un índice sobre id, la base de datos salta directo a esa posición: el costo no crece con la profundidad y los pedidos nuevos no desordenan las páginas. El precio: no puedes saltar a la página 500, solo avanzar. Google pide que el token sea opaco y que una respuesta sin next_page_token signifique «no hay más».',
       ],
       why: 'Slack paginaba con offset y, al crecer, chocó con los dos problemas de este paso: las páginas profundas se volvían lentas y los elementos que entraban mientras alguien paginaba hacían repetir o saltar resultados. En 2017 contó en su blog de ingeniería («Evolving API Pagination at Slack») cómo pasó a cursores opacos, el mismo diseño que hoy recomienda Google en sus guías de API.',
       commonMistake:
-        'Exponer el cursor como ?after_id=9980 y documentarlo. Los clientes lo construirán a mano y ya no podrás cambiar el orden ni la clave sin romperlos. Devuelve un token opaco y trátalo como un detalle interno.',
+        'Exponer el cursor como ?after_id=48213 y documentarlo. Los clientes lo construirán a mano y ya no podrás cambiar el orden ni la clave sin romperlos. Devuelve un token opaco y trátalo como un detalle interno.',
       whenNotToUse:
         'En un panel de administración con pocas páginas, donde el usuario sí quiere «ir a la página 7», el offset es razonable y más simple. El cursor brilla en feeds y listas largas que crecen mientras se leen.',
       hudPills: [
@@ -275,13 +275,13 @@ const lesson: Lesson = {
           inspector: {
             role: 'Con el cursor, empieza a leer justo después del último id entregado, sin contar las filas anteriores.',
             analogy: 'Un separador en el libro: abres donde te quedaste en vez de contar 500 páginas desde el inicio.',
-            samplePayload: 'SELECT … WHERE id < 9980 ORDER BY id DESC LIMIT 20',
+            samplePayload: 'SELECT … WHERE id < 48213 ORDER BY id DESC LIMIT 20',
           },
         },
       ],
       edges: [
         { id: 'e1', from: 'app', to: 'api', type: 'request', label: 'page_token=…' },
-        { id: 'e2', from: 'api', to: 'db', type: 'request', label: 'id < 9980' },
+        { id: 'e2', from: 'api', to: 'db', type: 'request', label: 'id < 48213' },
         { id: 'e3', from: 'api', to: 'app', type: 'response', label: '20 + token' },
       ],
       sequence: [
@@ -298,7 +298,7 @@ const lesson: Lesson = {
       title: 'API Gateway: una sola puerta de entrada para todos los clientes',
       paragraphs: [
         'Con varios servicios y varias versiones, cada cliente tendría que saber a qué dirección llamar, presentar su token ante cada servicio y respetar límites distintos. Un API Gateway es una puerta de entrada única: recibe todas las peticiones externas y aplica en un solo lugar lo que todos necesitan.',
-        'Enrutamiento: /v1/pedidos va al servicio viejo, /v2/pedidos al nuevo y /perfil al de usuarios; el cliente no sabe cuántos servicios hay detrás. Autenticación: valida el JWT una vez y pasa la identidad verificada. Límites de uso: frena a un cliente que manda demasiadas peticiones por minuto (lo verás a fondo en el módulo 05).',
+        'Enrutamiento: /v1/pedidos va al servicio viejo, /v2/pedidos al nuevo y /perfil al de usuarios; el cliente no sabe cuántos servicios hay detrás. Autenticación: valida el JWT una vez y pasa la identidad verificada. Límites de uso: frena a un cliente que manda demasiadas peticiones por minuto (lo verás a fondo en la lección de rate limiting).',
         'Agregación: la pantalla de inicio de la app necesita perfil, pedidos y recomendaciones. En vez de tres viajes por una red móvil lenta, la app hace una petición y el gateway llama a los tres servicios por la red interna y arma una sola respuesta. microservices.io destaca que ahorrar viajes importa sobre todo en móvil.',
         'Cuando web y móvil necesitan respuestas muy distintas, un único gateway se llena de casos especiales. El patrón BFF (Backend for Frontend) da a cada experiencia su propio gateway, mantenido por el equipo de esa interfaz. Sam Newman (2015) atribuye el nombre a Phil Calçado, de SoundCloud.',
       ],

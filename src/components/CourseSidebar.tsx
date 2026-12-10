@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronDown, ChevronRight, Folder, Lock } from 'lucide-react'
+import { CheckCircle2, ChevronDown, ChevronRight, Folder, Lock, Star } from 'lucide-react'
 import { useState } from 'react'
 import { COURSE_LEVELS, COURSE_MODULES, LESSONS, getAvailableLessons } from '../data/curriculum'
 import { useLessonLocalizer, useLocalizedCurriculum, useT } from '../i18n'
@@ -18,12 +18,19 @@ const FOLDER_TONE: Record<string, string> = {
 }
 
 export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
+  const activeModuleId = useAppStore((s) => s.activeModuleId)
   const activeLessonId = useAppStore((s) => s.activeLessonId)
   const completedLessons = useAppStore((s) => s.completedLessons)
+  const favoriteLessonIds = useAppStore((s) => s.favoriteLessonIds)
+  const openModule = useAppStore((s) => s.openModule)
   const openLesson = useAppStore((s) => s.openLesson)
   const t = useT()
   const localize = useLessonLocalizer()
   const curriculum = useLocalizedCurriculum()
+
+  const favoriteLessons = favoriteLessonIds
+    .map((id) => LESSONS.find((l) => l.id === id && l.available))
+    .filter((l): l is NonNullable<typeof l> => !!l)
 
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({
     '01-fundamentos': true,
@@ -36,8 +43,13 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
   ).length
   const progressPct = availableCount > 0 ? Math.round((completedAvailableCount / availableCount) * 100) : 0
 
-  const toggleModule = (modId: string) => {
-    setExpandedModules((prev) => ({ ...prev, [modId]: !prev[modId] }))
+  const handleModuleClick = (modId: string) => {
+    const isAlreadyActive = activeModuleId === modId
+    setExpandedModules((prev) => ({
+      ...prev,
+      [modId]: isAlreadyActive ? !prev[modId] : true,
+    }))
+    openModule(modId)
   }
 
   return (
@@ -56,6 +68,43 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
           </span>
         </div>
 
+        {favoriteLessons.length > 0 && (
+          <div className="space-y-1 rounded-lg border border-[var(--amber-border)] bg-[var(--amber-soft)]/50 p-2">
+            <div className="flex items-center justify-between px-1 text-[10px] font-mono-tech uppercase tracking-wider font-semibold text-[var(--amber)]">
+              <span className="inline-flex items-center gap-1">
+                <Star className="h-3 w-3 fill-current" />
+                {t('Favoritas')}
+              </span>
+              <span>{favoriteLessons.length}</span>
+            </div>
+            <div className="space-y-0.5">
+              {favoriteLessons.map((fav) => {
+                const isActive = !activeModuleId && fav.id === activeLessonId
+                return (
+                  <button
+                    key={fav.id}
+                    type="button"
+                    onClick={() => {
+                      openLesson(fav.id, undefined, fav.defaultSim)
+                      onSelectLesson?.()
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1 text-left text-xs transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[var(--olive-soft)] text-[var(--olive)] border border-[var(--olive-border)] font-medium'
+                        : 'text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
+                    }`}
+                  >
+                    <span className="truncate">{localize(fav).title}</span>
+                    {completedLessons.includes(fav.id) && (
+                      <CheckCircle2 className="h-3 w-3 shrink-0 text-[var(--olive)]" />
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
         {COURSE_LEVELS.map((level) => {
           const levelModules = COURSE_MODULES.filter((m) => m.levelId === level.id)
           return (
@@ -67,14 +116,20 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
               {levelModules.map((mod) => {
                 const modLessons = LESSONS.filter((l) => l.moduleId === mod.id)
                 const doneInMod = modLessons.filter((l) => completedLessons.includes(l.id)).length
-                const isOpen = !!expandedModules[mod.id]
+                const isOpen = !!expandedModules[mod.id] || activeModuleId === mod.id
+                const isModActive = activeModuleId === mod.id
 
                 return (
                   <div key={mod.id} className="space-y-0.5">
                     <button
                       type="button"
-                      onClick={() => toggleModule(mod.id)}
-                      className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
+                      onClick={() => handleModuleClick(mod.id)}
+                      aria-current={isModActive ? 'page' : undefined}
+                      className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                        isModActive
+                          ? 'bg-[var(--olive-soft)] border border-[var(--olive-border)] text-[var(--olive)] font-semibold'
+                          : 'hover:bg-[var(--bg-elevated)]'
+                      }`}
                     >
                       <span className="flex items-center gap-1.5 min-w-0">
                         {isOpen ? (
@@ -95,7 +150,7 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
                     {isOpen && (
                       <div className="ml-4 border-l border-[var(--border-subtle)] pl-2 space-y-0.5 py-0.5">
                         {modLessons.map((lesson) => {
-                          const isActive = lesson.id === activeLessonId
+                          const isActive = !activeModuleId && lesson.id === activeLessonId
                           const isDone = completedLessons.includes(lesson.id)
 
                           return (
@@ -105,7 +160,7 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
                               disabled={!lesson.available}
                               onClick={() => {
                                 if (!lesson.available) return
-                                openLesson(lesson.id, 0, lesson.defaultSim)
+                                openLesson(lesson.id, undefined, lesson.defaultSim)
                                 onSelectLesson?.()
                               }}
                               className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors ${

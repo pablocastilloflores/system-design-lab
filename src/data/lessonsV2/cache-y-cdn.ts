@@ -13,7 +13,7 @@ const lesson: Lesson = {
   levelId: 2,
   orderInModule: 20,
   template: 'v2',
-  title: 'Estrategias de Caché y CDN',
+  title: 'Estrategias de caché y CDN',
   summary:
     'Cómo una caché quita trabajo repetido a tu base de datos y qué precio cobra: Cache-Aside paso a paso, TTL, invalidación y evicción (LRU/LFU), Write-Through vs. Write-Back, cómo evitar una estampida cuando vence la clave popular, CDN vs. Redis (purga y stale-while-revalidate) y qué nunca debes cachear con una clave compartida.',
   durationMin: 14,
@@ -81,7 +81,7 @@ const lesson: Lesson = {
       title: 'La misma consulta, mil veces por segundo',
       paragraphs: [
         'Tu plataforma de cursos publica el catálogo del semestre y 1,400 personas por segundo abren la portada. Cada visita ejecuta la misma consulta en PostgreSQL, que devuelve exactamente el mismo resultado. La base de datos trabaja como si cada pregunta fuera nueva.',
-        'Ya viste en el módulo 01 la idea de caché: una copia temporal de un resultado en un lugar rápido, normalmente la RAM de Redis. Hagamos la cuenta con este tráfico: si 9 de cada 10 lecturas salen de la caché (90 % de aciertos), la base de datos recibe 1,400 × 0.10 = 140 QPS en vez de 1,400.',
+        'Ya viste en la primera lección la idea de caché: una copia temporal de un resultado en un lugar rápido, normalmente la RAM de Redis. Hagamos la cuenta con este tráfico: si 9 de cada 10 lecturas salen de la caché (90 % de aciertos), la base de datos recibe 1,400 × 0.10 = 140 QPS en vez de 1,400.',
         'Pero la caché crea una segunda copia del dato, y dos copias pueden no coincidir. Esta lección trata de ese trato: velocidad a cambio de decidir cuánto tiempo aceptas que la copia esté vieja.',
       ],
       why: 'En la mayoría de las apps las lecturas superan por mucho a las escrituras: un catálogo se edita unas pocas veces al día y se lee miles de veces por minuto. Repetir la misma consulta para cada lectura desperdicia la pieza más difícil de escalar, la base de datos.',

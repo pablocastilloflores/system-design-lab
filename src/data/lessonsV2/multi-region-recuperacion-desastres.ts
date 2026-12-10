@@ -2,7 +2,8 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 05 · Fiabilidad — lección NUEVA: multi-región y recuperación ante desastres (DR).
- * Se ubica entre `rate-limiting-retries` (orden 10) y `observabilidad-opentelemetry` (orden 20).
+ * Se ubica entre `observabilidad-opentelemetry` (orden 13) y `chaos-engineering-resiliencia` (orden 25): se apoya en el SLO
+ * y en las alertas por síntomas de observabilidad sin volver a explicarlos.
  * Fuentes: ver `references` (visibles para el alumno).
  * DDIA: cap. 5 en la 1.ª ed. (2017), cap. 6 en la 2.ª (2026).
  */
@@ -12,14 +13,14 @@ const lesson: Lesson = {
   levelId: 3,
   orderInModule: 15,
   template: 'v2',
-  title: 'Multi-región y Recuperación ante Desastres (RPO/RTO)',
+  title: 'Multi-región y recuperación ante desastres (RPO/RTO)',
   summary:
     'Cae una región entera o alguien borra la base de datos: Multi-AZ no te salva. Qué son RPO y RTO, las cuatro estrategias de DR de menor a mayor costo (backup & restore, pilot light, warm standby, activo-activo), por qué un respaldo sin simulacro no vale y cuándo NO ir a multi-región.',
   durationMin: 14,
   difficulty: 'Avanzado',
   recommended4thSem: false,
   available: true,
-  prerequisites: ['balanceo-de-carga', 'replicacion-sharding-cap', 'consenso-quorum-lider'],
+  prerequisites: ['balanceo-de-carga', 'replicacion-sharding-cap', 'consenso-quorum-lider', 'observabilidad-opentelemetry'],
   introducesTerms: [
     'DR',
     'Multi-región',
@@ -51,10 +52,10 @@ const lesson: Lesson = {
     multiAz: true,
   },
   mission: {
-    title: 'Mini-misión: Cae el sitio principal en plena hora pico',
+    title: 'Mini-misión: Cae la región principal en plena hora pico',
     goalText:
-      'Con 700 QPS cae el sitio donde vive tu sistema. Mantén la caída activa y logra 0% de errores, 0% de datos en riesgo y un costo didáctico menor a 450 USD/mes.',
-    hint: 'Con 2 réplicas en un solo sitio, la caída se lleva una y la otra se ahoga. Activa Multi-AZ (una copia caliente fuera del sitio caído) y sube a 3 réplicas; sobredimensionar a 5 rompe el presupuesto.',
+      'Con 700 QPS cae la región donde vive tu sistema. Mantén la caída activa y logra 0% de errores, 0% de datos en riesgo y un costo didáctico menor a 450 USD/mes.',
+    hint: 'Con 2 réplicas en una sola región, la caída se lleva una y la otra se ahoga. Enciende la región de respaldo (una copia caliente en otra región, lista para recibir el tráfico) y sube a 3 réplicas; sobredimensionar a 5 rompe el presupuesto.',
     initialSim: {
       scenarioKind: 'general',
       qps: 700,
@@ -66,6 +67,12 @@ const lesson: Lesson = {
       multiAz: false,
     },
     levers: ['multiAz'],
+    leverLabels: {
+      multiAz: {
+        label: 'Región de respaldo (warm standby)',
+        desc: 'Copia caliente en otra región que recibe el tráfico si cae la principal',
+      },
+    },
     solutionHintPatch: { replicas: 3, multiAz: true },
     evaluate: (p, res) => ({
       passed:
@@ -74,7 +81,7 @@ const lesson: Lesson = {
         res.errorRatePct === 0 &&
         res.consistencyRiskPct === 0 &&
         res.monthlyCostUsd < 450,
-      progressText: `Caída: ${p.nodeFailure ? 'activa' : 'apagada (debe seguir activa)'} · Multi-AZ: ${p.multiAz ? 'ON' : 'OFF'} · Datos en riesgo: ${res.consistencyRiskPct}% · Errores: ${res.errorRatePct}% · Costo: ${res.monthlyCostUsd} USD/mes`,
+      progressText: `Caída: ${p.nodeFailure ? 'activa' : 'apagada (debe seguir activa)'} · Región de respaldo: ${p.multiAz ? 'ON' : 'OFF'} · Datos en riesgo: ${res.consistencyRiskPct}% · Errores: ${res.errorRatePct}% · Costo: ${res.monthlyCostUsd} USD/mes`,
     }),
   },
   steps: [
@@ -96,7 +103,7 @@ const lesson: Lesson = {
         { label: 'Multi-AZ', value: 'Protege de 1 zona caída', tone: 'olive' },
         { label: 'Borrado', value: 'Se replica a todas', tone: 'coral' },
       ],
-      diagramNote: 'Abre el Simulador What-If: con la caída activa y sin copia fuera del sitio caído, aparecen errores y datos en riesgo',
+      diagramNote: 'Abre el Simulador What-If: con la caída activa y sin copia en otra región, aparecen errores y datos en riesgo',
       changedNodeIds: ['db', 'replica'],
       simPreset: { scenarioKind: 'general', nodeFailure: true, multiAz: false, replicas: 2 },
       nodes: [
@@ -148,7 +155,7 @@ const lesson: Lesson = {
       paragraphs: [
         'El RPO (Recovery Point Objective) es la pérdida de datos máxima aceptable, medida en tiempo: cuánto puede pasar entre el último punto de recuperación y el desastre. El RTO (Recovery Time Objective) es la demora máxima aceptable entre la interrupción del servicio y su restauración (AWS, whitepaper de DR, 2021).',
         'Ejemplo: respaldas la base de datos cada noche a las 02:00 y el desastre ocurre a las 18:00. Vuelves a la copia de las 02:00 y pierdes 16 horas de pedidos; en el peor caso, casi 24. Ese es tu RPO real. Si descargar, restaurar y verificar esa copia te toma 6 horas, tu RTO real es de unas 6 horas.',
-        'No los elige ingeniería sino el negocio. Una tienda online quizá tolere una hora caída, pero no perder pedidos ya cobrados: RPO de minutos. Un panel interno de reportes tolera un día de ambos. Cada minuto que le quitas al RPO o al RTO se paga con infraestructura y operación.',
+        'Como el SLO que viste en la lección de observabilidad, no los elige ingeniería sino el negocio. Una tienda online quizá tolere una hora caída, pero no perder pedidos ya cobrados: RPO de minutos. Un panel interno de reportes tolera un día de ambos. Cada minuto que le quitas al RPO o al RTO se paga con infraestructura y operación.',
       ],
       why: 'Sin cifras acordadas, nadie sabe qué estrategia pagar: el equipo sobredimensiona por miedo o descubre durante el incidente que «perder el día» era inaceptable. Por eso AWS define ambos objetivos como algo que fija la organización a partir del impacto en el negocio.',
       hudPills: [
@@ -263,7 +270,7 @@ const lesson: Lesson = {
       callout: {
         kind: 'idea',
         title: 'En el simulador',
-        text: 'La palanca Multi-AZ representa tener una copia caliente fuera del sitio que cae. Con otra región la lógica es la misma, con más distancia, más latencia y más costo. Prueba la caída con y sin ella y mira los errores y la factura.',
+        text: 'La palanca «Región de respaldo» representa una copia caliente en otra región: la misma idea que Multi-AZ, con más distancia, más latencia y más costo. Prueba la caída con y sin ella y mira los errores y la factura.',
       },
       infoCard: {
         title: 'Cuatro estrategias (AWS, 2021)',
@@ -323,7 +330,7 @@ const lesson: Lesson = {
       ],
       why: 'El postmortem de GitLab señala que el procedimiento de respaldo no se probaba porque nadie era su responsable. Se comprometieron a probar automáticamente la restauración y a asignar un dueño de la durabilidad de los datos. AWS lo resume así: la única recuperación que funciona es la que pruebas con frecuencia.',
       commonMistake:
-        'Vigilar que el trabajo de respaldo «terminó bien» en vez de que el archivo tenga datos y se pueda restaurar. Un respaldo de 0 bytes también termina sin errores. Y practica el failover completo de región, no solo la restauración: los caminos que nunca se recorren se oxidan.',
+        'Vigilar que el trabajo de respaldo «terminó bien» en vez de que el archivo tenga datos y se pueda restaurar. Un respaldo de 0 bytes también termina sin errores. Aplica lo que viste en observabilidad: vigila el resultado que importa (una copia que se puede restaurar), no una señal indirecta, y comprueba que alguien recibe la alerta; en GitLab nadie la recibía. Y practica el failover completo de región, no solo la restauración: los caminos que nunca se recorren se oxidan.',
       hudPills: [
         { label: 'Respaldos', value: 'Vacíos sin que nadie lo notara', tone: 'coral' },
         { label: 'Simulacro', value: 'Mide RPO y RTO reales', tone: 'olive' },
@@ -422,6 +429,7 @@ const lesson: Lesson = {
       title: 'Resumen: fija RPO y RTO, elige la estrategia más barata que los cumpla y ensáyala',
       paragraphs: [
         'Las réplicas protegen de máquinas caídas; los respaldos, de errores humanos. Acuerda con el negocio el RPO y el RTO, elige la estrategia de DR más barata que los cumpla y mide en simulacros si de verdad los cumples. Solo si no alcanza, sube a multi-región y asume sus conflictos y su costo.',
+        'Falta comprobar que todas las defensas del módulo funcionan de verdad. En la siguiente lección las pondrás a prueba provocando fallos a propósito, con el daño acotado.',
       ],
       recapTable: {
         headers: ['Estrategia o práctica', 'RPO / RTO', 'Costo y complejidad', 'Fuente'],

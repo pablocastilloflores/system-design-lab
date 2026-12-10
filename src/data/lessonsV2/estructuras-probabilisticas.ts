@@ -2,7 +2,9 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 04 · Almacenamiento — lección NUEVA: estructuras probabilísticas (Filtro de Bloom, HyperLogLog, Count-Min Sketch).
- * Va después de `objetos-busqueda-media` (orden 30) y cierra el módulo 04 antes de Fiabilidad.
+ * Va después de `objetos-busqueda-media` y cierra la parte «una sola máquina» del módulo 04, antes de `replicacion-sharding-cap`:
+ * aquí no se presuponen réplicas ni sharding. Enseña también el árbol LSM, las SSTables y las amplificaciones (paso prob-3),
+ * porque es donde viven los filtros de Bloom de Cassandra, RocksDB y Bigtable.
  * Fuentes: ver `references` (visibles para el alumno).
  * Cálculos propios (fórmulas estándar, no benchmarks): bits por clave y k óptimo de un Filtro de Bloom
  * (m/n = −ln p / (ln 2)², k = (m/n)·ln 2), tasa al duplicar n, memoria de conjuntos exactos y tamaño del Count-Min Sketch.
@@ -12,21 +14,30 @@ const lesson: Lesson = {
   id: 'estructuras-probabilisticas',
   moduleId: '04-almacenamiento',
   levelId: 2,
-  orderInModule: 35,
+  orderInModule: 16,
   template: 'v2',
-  title: 'Estructuras Probabilísticas: Bloom, HyperLogLog y Count-Min Sketch',
+  title: 'Estructuras probabilísticas: Bloom, HyperLogLog y Count-Min Sketch',
   summary:
-    '¿Existe esta clave? ¿Cuántos visitantes distintos hubo? ¿Qué producto es el más pedido? Con millones de datos, la respuesta exacta cuesta gigabytes. Cómo el Filtro de Bloom, HyperLogLog y Count-Min Sketch responden con memoria fija a cambio de un error pequeño y acotado, dónde los usan Cassandra, RocksDB, Bigtable y Redis, y cuándo jamás debes usarlos.',
-  durationMin: 14,
+    '¿Existe esta clave? ¿Cuántos visitantes distintos hubo? ¿Qué producto es el más pedido? Con millones de datos, la respuesta exacta cuesta gigabytes. Cómo el Filtro de Bloom, HyperLogLog y Count-Min Sketch responden con memoria fija a cambio de un error pequeño y acotado, por qué un árbol LSM escribe más rápido que un B-Tree (y por qué necesita filtros de Bloom para leer), dónde los usan Cassandra, RocksDB, Bigtable y Redis, y cuándo jamás debes usarlos.',
+  durationMin: 17,
   difficulty: 'Intermedio',
   recommended4thSem: true,
   available: true,
   prerequisites: ['sql-vs-nosql-indices', 'cache-y-cdn'],
-  introducesTerms: ['Filtro de Bloom', 'Falso positivo', 'HyperLogLog', 'Count-Min Sketch'],
+  introducesTerms: [
+    'Filtro de Bloom',
+    'Falso positivo',
+    'Árbol LSM',
+    'SSTable',
+    'Amplificación de escritura',
+    'HyperLogLog',
+    'Count-Min Sketch',
+  ],
   relatedChallengeIds: ['reto-indice-bloqueos', 'reto-hot-shard', 'audit-topk-count-min'],
   youWillLearn: [
     'Por qué «¿existe?», «¿cuántos distintos?» y «¿cuántas veces?» cuestan memoria proporcional a los datos si se responden exacto',
     'Cómo un Filtro de Bloom responde «seguro que no» o «quizá» con bits y k hashes, y cómo dimensionarlo',
+    'En qué se diferencian un B-Tree y un árbol LSM, y qué amplificación de escritura, de lectura y de espacio paga cada uno',
     'Cómo Cassandra, RocksDB y Bigtable usan filtros de Bloom para no leer SSTables que no tienen la clave',
     'Cómo HyperLogLog cuenta elementos distintos con 12 KB en Redis (PFADD, PFCOUNT) y qué significa su error estándar',
     'Cómo Count-Min Sketch estima frecuencias para encontrar los más pedidos, y cuándo una estructura exacta es obligatoria',
@@ -45,7 +56,7 @@ const lesson: Lesson = {
     title: 'Mini-misión: Que los IDs inventados no lleguen a la base de datos',
     goalText:
       'Bots piden 1,100 veces por segundo productos con IDs que no existen. La caché ya está encendida y no ayuda: cada ID inventado es un miss. Sin apagar la caché ni bajar los QPS, deja la CPU de la BD bajo 30 %, el p95 bajo 100 ms y 0 % de errores.',
-    hint: 'Más réplicas no reducen las consultas inútiles a la BD. Pon un filtro en memoria que diga «seguro que no existe» antes de tocar la BD. En el simulador lo representa la palanca de índice («Índice Compuesto B-Tree»): aquí léela como tu Filtro de Bloom delante de la base de datos.',
+    hint: 'Más réplicas no reducen las consultas inútiles a la BD. Pon delante de la BD un filtro en memoria que diga «seguro que no existe» (Filtro de Bloom): enciende la palanca «Filtro de Bloom delante de la BD».',
     initialSim: {
       scenarioKind: 'locks',
       qps: 1100,
@@ -57,6 +68,12 @@ const lesson: Lesson = {
       indexOptimized: false,
     },
     levers: ['indexOptimized'],
+    leverLabels: {
+      indexOptimized: {
+        label: 'Filtro de Bloom delante de la BD',
+        desc: 'Descarta en memoria los IDs que seguro no existen',
+      },
+    },
     solutionHintPatch: { indexOptimized: true },
     evaluate: (p, res) => ({
       passed:
@@ -79,7 +96,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Tu tienda tiene 100 millones de productos (supuesto didáctico). Unos bots piden /productos/9f3x… con IDs inventados. Con Cache-Aside la caché solo guarda lo que existe, así que cada ID inventado es un miss que termina en la BD para responder «no existe». La caché no protege justo esa consulta.',
         'Marketing quiere además dos números por página y por día: cuántos visitantes DISTINTOS hubo y qué productos se piden más en este momento. Contar distintos exige recordar a cada visitante para no contarlo dos veces; contar frecuencias exige un contador por producto.',
-        'Hagamos la cuenta (cálculo propio): guardar 100 millones de IDs de 16 bytes son 1.6 GB solo en datos crudos; 50 millones de visitantes por página y día, 800 MB por página. Responder exacto cuesta memoria proporcional a los datos, y los datos no dejan de crecer.',
+        'Hagamos la cuenta (cálculo propio): guardar 100 millones de IDs de 16 bytes son 1.6 GB solo en datos crudos; 50 millones de visitantes por página y día, 800 MB por página. Responder exacto cuesta memoria proporcional a los datos, y los datos no dejan de crecer. Los índices que ya conoces (el B-Tree para encontrar filas, el índice invertido para encontrar palabras) aceleran la búsqueda, pero guardan cada clave completa: también crecen con los datos.',
         'La salida de esta lección: aceptar un error pequeño, conocido y ACOTADO a cambio de memoria fija. No es «más o menos»: cada estructura promete exactamente qué tipo de error puede cometer y cuál nunca comete.',
       ],
       callout: {
@@ -211,17 +228,106 @@ const lesson: Lesson = {
     },
     // ---------------------------------------------------------------------
     {
+      id: 'prob-3',
+      shortTitle: 'B-Tree vs. LSM',
+      tag: 'TÉCNICA',
+      title: 'B-Tree frente a árbol LSM: dónde se paga cada escritura',
+      paragraphs: [
+        '¿Dónde vive un filtro de Bloom en la vida real? Dentro de las bases de datos que escriben muchísimo. Para verlo, recuerda el B-Tree de la lección «SQL vs. NoSQL, índices y transacciones»: actualiza en su sitio, modificando la página de 8 KB de la fila y reescribiéndola en el mismo lugar del disco. Así trabajan PostgreSQL e InnoDB (el motor por defecto de MySQL). Leer una clave o un rango es barato: el árbol está ordenado y cada clave vive en un solo lugar.',
+        'Las bases de columnas anchas de esa misma lección (Cassandra, ScyllaDB) guardan sus datos de otra forma, en un árbol LSM (log-structured merge tree), igual que el motor RocksDB. Nunca modifica en su sitio: junta las escrituras en una tabla ordenada en memoria (y, como el WAL, las anota en un registro para sobrevivir a un apagón). Cuando esa tabla se llena, la vuelca a disco de una vez como un archivo ordenado e inmutable: una SSTable.',
+        'Para no acumular archivos sin fin, un proceso de fondo fusiona varias SSTables en una más grande y descarta las versiones viejas de cada clave: es la compactación. La wiki de RocksDB mide el costo de cualquier motor con tres números. Amplificación de escritura: bytes que llegan al disco por cada byte que escribe tu app. Amplificación de lectura: lecturas de disco por consulta. Amplificación de espacio: tamaño en disco frente al tamaño real de los datos.',
+        'El B-Tree reescribe una página entera para cambiar una fila pequeña, pero lee con pocos saltos y cada clave está en un solo sitio. El LSM convierte muchas escrituras pequeñas en volcados secuenciales grandes y suele aguantar más escrituras por segundo, pero una lectura puede revisar la memoria y varias SSTables, y vuelve a reescribir los datos en cada compactación. La forma de compactar decide cuál de las tres amplificaciones pagas más.',
+      ],
+      why: 'Patrick O\'Neil y sus coautores propusieron el árbol LSM en 1996 («The Log-Structured Merge-Tree», Acta Informatica) para tablas con muchísimas inserciones, donde mantener un B-Tree en su sitio costaba demasiadas operaciones de disco. Kleppmann y Riccomini comparan ambos diseños en DDIA 2.ª ed. (2026), cap. 4: como regla general, el LSM suele ganar al escribir y el B-Tree al leer.',
+      whenNotToUse:
+        'Un motor LSM no compensa si tu app lee mucho más de lo que escribe, o si necesitas latencias de lectura muy parejas: la compactación corre de fondo y compite por disco y CPU con tu tráfico. Para pedidos, pagos e inventario, el B-Tree de PostgreSQL o InnoDB sigue siendo la opción por defecto.',
+      commonMistake:
+        'Tomar «LSM para escribir, B-Tree para leer» como una ley. Es una tendencia: el resultado cambia con el tamaño de las filas, la proporción de lecturas y escrituras, la estrategia de compactación y el hardware. Antes de cambiar de motor, mide con una copia de tu carga real cuánto escribe el disco por cada byte que escribe tu app.',
+      recapTable: {
+        headers: ['Amplificación', 'B-Tree (PostgreSQL, InnoDB)', 'Árbol LSM (RocksDB, Cassandra, ScyllaDB)'],
+        rows: [
+          ['De escritura', 'Reescribe una página entera por una fila pequeña', 'Reescribe los datos en cada compactación'],
+          ['De lectura', 'Baja: pocos saltos y la clave está en un solo lugar', 'Puede revisar la memoria y varias SSTables'],
+          ['De espacio', 'Huecos libres en páginas a medio llenar', 'Versiones viejas hasta que la compactación las descarta'],
+        ],
+      },
+      hudPills: [
+        { label: 'B-Tree', value: 'Lecturas y rangos', tone: 'lavender' },
+        { label: 'Árbol LSM', value: 'Escrituras intensivas', tone: 'olive' },
+      ],
+      diagramNote: 'Arriba, el B-Tree reescribe la página en su sitio; abajo, el LSM junta en memoria, vuelca SSTables inmutables y las compacta de fondo',
+      changedNodeIds: ['mem', 'sst'],
+      nodes: [
+        { id: 'api', label: 'Escrituras', sublabel: 'UPDATE / put(clave)', kind: 'api', x: 110, y: 220, tone: 'blue', status: 'normal' },
+        {
+          id: 'btree',
+          label: 'B-Tree',
+          sublabel: 'Página en su sitio',
+          kind: 'btree',
+          x: 420,
+          y: 115,
+          tone: 'lavender',
+          status: 'normal',
+          badge: 'LEE BIEN',
+          inspector: {
+            role: 'Busca la página de la fila, la modifica y la reescribe en el mismo lugar del disco.',
+            analogy: 'Corregir a mano una ficha dentro de un archivador ya ordenado.',
+          },
+        },
+        {
+          id: 'mem',
+          label: 'Memoria',
+          sublabel: 'Tabla ordenada',
+          kind: 'cache',
+          x: 360,
+          y: 325,
+          tone: 'olive',
+          status: 'highlighted',
+          inspector: {
+            role: 'Junta las escrituras recientes ordenadas por clave hasta que se llena y se vuelca a disco.',
+            analogy: 'Anotar en una libreta y pasar en limpio a un tomo nuevo cuando se llena, sin tocar los tomos viejos.',
+          },
+        },
+        {
+          id: 'sst',
+          label: 'SSTables',
+          sublabel: 'Inmutables + compactación',
+          kind: 'storage',
+          x: 630,
+          y: 325,
+          tone: 'olive',
+          status: 'highlighted',
+          badge: 'ESCRIBE BIEN',
+          inspector: {
+            role: 'Archivos ordenados que nunca se modifican; de fondo se fusionan y se descartan versiones viejas.',
+            samplePayload: 'SSTable 1 + SSTable 2 → compactación → SSTable 3',
+          },
+        },
+      ],
+      edges: [
+        { id: 'e1', from: 'api', to: 'btree', type: 'request', label: 'Reescribe la página' },
+        { id: 'e2', from: 'api', to: 'mem', type: 'request', label: 'Escribe en RAM' },
+        { id: 'e3', from: 'mem', to: 'sst', type: 'event', label: 'Vuelca y compacta' },
+      ],
+      sequence: [
+        { edgeId: 'e1', durationMs: 650, dwellMs: 200 },
+        { edgeId: 'e2', durationMs: 650, dwellMs: 160 },
+        { edgeId: 'e3', durationMs: 700, dwellMs: 340, burst: 'ok' },
+      ],
+    },
+    // ---------------------------------------------------------------------
+    {
       id: 'prob-4',
       shortTitle: 'Bloom en LSM',
       tag: 'TÉCNICA',
       title: 'Un filtro por SSTable: Cassandra, RocksDB y Bigtable',
       paragraphs: [
-        'Repaso de la lección «SQL vs. NoSQL, Índices y Transacciones»: Cassandra, RocksDB y Bigtable guardan sus datos en un árbol LSM, que vuelca las escrituras a disco como SSTables ordenadas e inmutables y las compacta de fondo. Su punto débil es la lectura: una clave puede estar en cualquiera de varias SSTables, y buscar una que no existe obligaría a abrirlas todas.',
+        'Lo acabas de ver: Cassandra, RocksDB y Bigtable guardan sus datos en un árbol LSM, que vuelca las escrituras a disco como SSTables ordenadas e inmutables y las compacta de fondo. Su punto débil es la lectura: una clave puede estar en cualquiera de varias SSTables, y buscar una que no existe obligaría a abrirlas todas.',
         'Por eso cada SSTable lleva su propio filtro de Bloom en RAM: antes de abrir un archivo, la lectura le pregunta a su filtro y, si responde «no», ese archivo ni se lee. El paper de Bigtable (OSDI 2006) lo dice así: la mayoría de búsquedas de filas o columnas inexistentes no tocan el disco.',
         'La documentación de Cassandra lo describe con los mismos dos estados: «definitivamente no está» o «probablemente está». Su parámetro bloom_filter_fp_chance va típicamente de 0.01 a 0.1 (por defecto 0.01); más bajo significa menos lecturas inútiles pero más RAM: uno de 0.01 ocupa unas tres veces lo que uno de 0.1. RocksDB usa unos 10 bits por clave, cerca de 1 %.',
         '¿Y borrar? No puedes apagar un bit: quizá también lo encendió otra clave, y el filtro diría «no» sobre algo que sí existe, el único error que nunca debe cometer. Las SSTables lo esquivan porque son inmutables: al fusionar archivos se construye un filtro nuevo. Si necesitas borrar en línea, existen variantes como el filtro cuckoo (Fan y otros, CoNEXT 2014).',
       ],
-      why: 'Patrick O’Neil y su equipo propusieron el árbol LSM (Acta Informatica, 1996) para abaratar las escrituras, pero dejaron una deuda: una lectura puede tener que revisar varios archivos. Bigtable (OSDI 2006) la saldó permitiendo pedir filtros de Bloom para sus SSTables, de modo que buscar filas inexistentes casi no toque el disco, y Cassandra y RocksDB adoptaron la misma idea.',
+      why: 'El árbol LSM abarató las escrituras, pero dejó una deuda: una lectura puede tener que revisar varios archivos. Bigtable (OSDI 2006) la saldó permitiendo pedir filtros de Bloom para sus SSTables, de modo que buscar filas inexistentes casi no toque el disco, y Cassandra y RocksDB adoptaron la misma idea.',
       callout: {
         kind: 'warning',
         title: 'El filtro no sabe crecer solo',
@@ -349,7 +455,7 @@ const lesson: Lesson = {
         'Para sumar una vista del producto X, cada fila calcula su hash de X y suma 1 en esa columna: d incrementos. Para preguntar cuántas veces vino X, lees esos d contadores y te quedas con el MÍNIMO. Un contador puede estar inflado por otros productos que cayeron en la misma columna, pero ninguno tiene menos de lo real: nunca subestima.',
         'La garantía del paper: con w = ⌈e/ε⌉ y d = ⌈ln(1/δ)⌉, la estimación no supera lo real en más de ε·N (N = total de eventos) con probabilidad de al menos 1 − δ. Con ε = 0.001 y δ = 0.01 (cálculo propio): 2,719 × 5 = 13,595 contadores; a 4 bytes cada uno, unos 54 KB, pasen los eventos que pasen.',
         'Ojo: el margen depende del TOTAL. Con N = 1,000 millones de vistas, puede inflar hasta 1 millón. A un producto con 30 millones no le importa; a uno con 200 vistas lo vuelve ruido. Por eso brilla con los más frecuentes (heavy hitters): un top-K se arma con el sketch y un pequeño montículo con los K mejores candidatos.',
-        'Usos típicos: detectar la clave popular antes de que convierta su partición en un shard caliente (y llevarla a la caché), o contar peticiones por IP para frenar a un cliente abusivo sin guardar un contador exacto por cada IP. En el módulo 05 verás cómo limitar el tráfico con reglas exactas.',
+        'Usos típicos: detectar la clave popular antes de que sature la máquina que la guarda (y llevarla a la caché), o contar peticiones por IP para frenar a un cliente abusivo sin guardar un contador exacto por cada IP. En Fiabilidad, en la lección sobre limitar el tráfico y reintentar, verás cómo hacerlo con reglas exactas.',
       ],
       why: 'Cormode y Muthukrishnan lo presentaron en LATIN 2004 pensando en monitorear tráfico de Internet: los paquetes pasan una sola vez y hay que responder al instante. Los resúmenes previos necesitaban memoria proporcional a 1/ε², actualizaciones lentas y hashes difíciles de calcular en hardware; Count-Min bajó la memoria al orden de 1/ε con unas pocas sumas por evento.',
       callout: {
@@ -469,13 +575,14 @@ const lesson: Lesson = {
       title: 'Resumen: memoria fija a cambio de un error conocido',
       paragraphs: [
         'Tres preguntas, tres estructuras: el Filtro de Bloom dice «seguro que no» o «quizá», HyperLogLog estima cuántos distintos y Count-Min Sketch estima cuántas veces sin contar nunca de menos. Todas usan memoria fija; ninguna reemplaza a la fuente de verdad cuando el error cuesta dinero, permisos o unicidad.',
+        'El árbol LSM escribe rápido porque nunca modifica en su sitio, a cambio de lecturas que pueden tocar varias SSTables: un filtro de Bloom por archivo salda esa deuda. Hasta aquí, todo ocurre dentro de una sola máquina; la lección siguiente empieza a repartir los datos entre varias.',
       ],
       recapTable: {
         headers: ['Estructura', 'Responde', 'Error típico (y lo que nunca falla)', 'Fuente'],
         rows: [
           ['Filtro de Bloom', '¿Existe?', 'Falsos positivos (~1 % con ~9.6 bits por clave y k = 7); nunca dice «no» a algo que está; no admite borrar', 'Bloom, CACM (1970); wiki de RocksDB'],
           ['Filtro de Bloom por SSTable', '¿Abro este archivo?', 'Una lectura de más por falso positivo; 0.01 por defecto en Cassandra', 'Chang et al., Bigtable, OSDI (2006); docs de Cassandra 4.0'],
-          ['Árbol LSM con SSTables', 'Escrituras masivas', 'Una lectura puede tener que revisar varios archivos (repaso)', 'Lección «SQL vs. NoSQL, Índices y Transacciones»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 4'],
+          ['B-Tree vs. árbol LSM', 'B-Tree: lecturas y rangos; LSM: escrituras intensivas', 'Amplificación de escritura, lectura y espacio: la compactación decide cuál pagas; una lectura LSM puede revisar varias SSTables', 'O\'Neil et al., Acta Informatica (1996); wiki de RocksDB, «RocksDB Tuning Guide»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 4'],
           ['HyperLogLog', '¿Cuántos distintos?', 'Error estándar ≈ 1.04/√m; Redis: 0.81 % con ≤ 12 KB', 'Flajolet et al., AofA (2007); documentación de Redis'],
           ['Count-Min Sketch', '¿Cuántas veces?', 'Solo de más: ≤ ε·N con probabilidad ≥ 1 − δ; malo para elementos raros', 'Cormode y Muthukrishnan, J. Algorithms (2005)'],
           ['Estructura exacta (UNIQUE, contador)', 'Dinero, permisos, unicidad', 'Cero error; memoria proporcional a los datos', 'Lección «SQL vs. NoSQL, Índices y Transacciones»'],
@@ -501,6 +608,30 @@ const lesson: Lesson = {
     },
   ],
   references: [
+    {
+      title: 'The Log-Structured Merge-Tree (LSM-Tree)',
+      publisher: 'Acta Informatica (O\'Neil, Cheng, Gawlick y O\'Neil)',
+      year: 1996,
+      url: 'https://doi.org/10.1007/s002360050048',
+      confidence: 'alta',
+      note: 'Artículo que propone el árbol LSM para cargas con muchísimas inserciones.',
+    },
+    {
+      title: 'RocksDB Tuning Guide',
+      publisher: 'RocksDB (wiki del proyecto)',
+      year: 2026,
+      url: 'https://github.com/facebook/rocksdb/wiki/RocksDB-Tuning-Guide',
+      confidence: 'alta',
+      note: 'Mide el costo de un motor con tres números: amplificación de escritura, de lectura y de espacio.',
+    },
+    {
+      title: 'Designing Data-Intensive Applications, 2nd Edition',
+      publisher: 'O\'Reilly Media (Kleppmann y Riccomini)',
+      year: 2026,
+      url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/',
+      confidence: 'media',
+      note: 'Cap. 4: B-tree frente a árbol LSM y sus amplificaciones.',
+    },
     {
       title: 'Space/time trade-offs in hash coding with allowable errors',
       publisher: 'Communications of the ACM (Burton H. Bloom)',

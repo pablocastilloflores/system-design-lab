@@ -38,7 +38,7 @@ const lesson: Lesson = {
   mission: {
     title: 'Mini-misión: Salva la Base de Datos',
     goalText:
-      'Con 1,100 QPS (peticiones por segundo), baja la latencia p95 por debajo de 85 ms y la CPU de la BD a 35% o menos, con 0% de errores.',
+      'Con 1,100 QPS (peticiones por segundo), baja la latencia p95 (el tiempo que no supera el 95 % de las peticiones; lo verás a fondo en la próxima lección) por debajo de 85 ms y la CPU de la BD a 35% o menos, con 0% de errores.',
     hint: 'Más servidores API no ayudan: el cuello de botella es la BD, que repite la misma lectura. Abre el Simulador What-If y enciende la Caché Redis.',
     initialSim: { qps: 1100, replicas: 3, cacheEnabled: false, cacheTtlSec: 120, nodeFailure: false, protocol: 'REST' },
     solutionHintPatch: { cacheEnabled: true },
@@ -258,7 +258,7 @@ const lesson: Lesson = {
       title: 'La base de datos: la fuente de verdad… y el primer cuello de botella',
       paragraphs: [
         'El servidor API casi nunca guarda datos permanentes en su propia memoria: si se reinicia, los perdería. Los pide a la base de datos, que los guarda en disco y sobrevive a reinicios (por ejemplo, SELECT nombre, precio FROM platos WHERE activo = true).',
-        'Con 10 usuarios todo va perfecto. Pero a la hora del almuerzo llegan 2,000 personas pidiendo el MISMO menú en el mismo minuto, y la base de datos repite 2,000 veces el mismo trabajo. Se llena de pedidos en espera y todo se vuelve lento.',
+        'Con 10 usuarios todo va perfecto. Pero a la hora del almuerzo llegan 2,000 personas que abren y recargan el MISMO menú sin parar: unas 1,100 peticiones por segundo, y la base de datos repite una y otra vez el mismo trabajo. Se llena de pedidos en espera y todo se vuelve lento.',
         'Ir a disco es caro. Según la tabla de latencias de Dean y Norvig (versión ~2012), leer de la memoria principal toma unos 100 nanosegundos y una búsqueda en disco giratorio unos 10 milisegundos: ¡100,000 veces más! Los SSD acortan mucho esa distancia, pero la memoria sigue siendo más rápida.',
       ],
       why: 'Edgar F. Codd (IBM) abrió su artículo de 1970 sobre el modelo relacional pidiendo que quienes usan grandes bancos de datos no tuvieran que saber cómo se organizan dentro de la máquina. Sacar los datos a un sistema propio, compartido por muchos programas, creó la fuente de verdad. Ese mismo papel la vuelve el lugar donde todos coinciden y, por eso, la primera pieza en saturarse.',

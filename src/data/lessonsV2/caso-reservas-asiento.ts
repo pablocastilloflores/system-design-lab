@@ -10,9 +10,9 @@ const lesson: Lesson = {
   id: 'caso-reservas-asiento',
   moduleId: '09-sistemas-completos',
   levelId: 4,
-  orderInModule: 30,
+  orderInModule: 50,
   template: 'v2',
-  title: 'Caso Completo: HLD/LLD · Reservas (2 Compradores, 1 Asiento)',
+  title: 'Caso completo: HLD/LLD · Reservas (2 compradores, 1 asiento)',
   summary:
     'Un documento de diseño completo para vender entradas numeradas sin vender jamás dos veces el mismo asiento: requisitos, estimación, API con Idempotency-Key, modelo de datos, HLD, la máquina de estados AVAILABLE → HELD → SOLD a fondo y cómo conciliar pagos tardíos con Outbox.',
   durationMin: 18,
@@ -200,7 +200,7 @@ const lesson: Lesson = {
       callout: {
         kind: 'idea',
         title: 'Códigos para Idempotency-Key',
-        text: 'El borrador IETF draft-ietf-httpapi-idempotency-key-header-07 (oct. 2025, aún no es RFC) sugiere 400 si falta la clave, 422 si la reutilizas con otro cuerpo y 409 si la primera petición con esa clave todavía está en curso.',
+        text: 'Son los códigos que viste en la lección REST y HTTP: 400 si falta la clave, 422 si la reutilizas con otro cuerpo y 409 si la primera petición con esa clave todavía está en curso.',
       },
       whenNotToUse:
         'No exijas Idempotency-Key en GET ni en DELETE /holds/{id}: ya son idempotentes por definición (repetirlos deja el mismo estado), y en la API de Stripe la clave no tiene efecto en esos verbos. Úsala donde un reintento crearía algo dos veces: el hold y el pago.',
@@ -398,7 +398,7 @@ const lesson: Lesson = {
       commonMistake:
         'Leer y luego escribir: SELECT state…; if (state === \'AVAILABLE\') UPDATE…. Dos compradores leen AVAILABLE a la vez y ambos escriben: doble venta (condición de carrera TOCTOU, la auditoría «2 compradores, 1 asiento»). La comprobación debe ir DENTRO del UPDATE o bajo un FOR UPDATE.',
       whenNotToUse:
-        'El bloqueo pesimista sobra en el caso simple de un asiento: el UPDATE condicional hace lo mismo en un solo viaje a la BD. Y nunca mantengas un FOR UPDATE abierto mientras llamas a la pasarela: si tarda segundos, todos los que quieren esa fila esperan y el pool de conexiones se agota.',
+        'Aquí el bloqueo pesimista sobra aunque la fila esté muy disputada, porque el que pierde no reintenta: recibe un 409 y elige otro asiento. El UPDATE condicional resuelve la carrera en un solo viaje a la BD (la regla de la lección de SQL, «pesimista para filas muy disputadas», aplica cuando el perdedor sí debe reintentar). Y nunca mantengas un FOR UPDATE abierto mientras llamas a la pasarela: si tarda segundos, todos los que quieren esa fila esperan y el pool de conexiones se agota.',
       infoCard: {
         title: 'Máquina de estados del asiento',
         rows: [
@@ -468,7 +468,7 @@ const lesson: Lesson = {
           ['FOR UPDATE en TX corta', 'TX abierta mientras se cobra', 'Una pasarela lenta agota el pool de conexiones', 'Diseño del caso'],
           ['hold_expires_at en la fila', 'Temporizador en memoria', 'El temporizador muere con el proceso', 'Diseño del caso'],
           ['Webhook idempotente (event id)', 'Asumir entrega única y ordenada', 'Stripe reintenta hasta 3 días y no garantiza orden', 'Documentación de Stripe (2026)'],
-          ['Idempotency-Key en POST', 'Reintentos sin clave', '409 en curso · 422 otro cuerpo · 400 sin clave', 'IETF draft-ietf-httpapi-idempotency-key-header-07 (2025)'],
+          ['Idempotency-Key en POST', 'Reintentos sin clave', '409 en curso · 422 otro cuerpo · 400 sin clave', 'Borrador IETF de Idempotency-Key (lección REST y HTTP)'],
           ['Outbox + conciliación', 'Escritura dual BD + cola', 'Ningún pago queda sin pedido ni reembolso', 'Richardson, microservices.io «Transactional outbox»'],
           ['CP en la venta; shard por event_id a 10×', 'AP aceptando ventas sin la BD', 'Una doble venta cuesta más que un 503 breve', 'Diseño del caso'],
         ],
@@ -529,9 +529,9 @@ const lesson: Lesson = {
       note: 'Claves de idempotencia: longitud, vigencia y verbos.',
     },
     {
-      title: 'The Idempotency-Key HTTP Header Field (Internet-Draft)',
+      title: 'The Idempotency-Key HTTP Header Field (draft-09)',
       publisher: 'IETF HTTPAPI Working Group',
-      year: 2025,
+      year: 2026,
       url: 'https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/',
       confidence: 'media',
       note: 'Borrador, no RFC: respuestas 400, 422 y 409.',

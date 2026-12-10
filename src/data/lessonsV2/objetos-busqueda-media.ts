@@ -1,18 +1,20 @@
 import type { Lesson } from '../types'
 
 /**
- * Módulo 04 · Almacenamiento — reescritura v2 de `objetos-busqueda-media` (orden 30, después de `consenso-quorum-lider`).
+ * Módulo 04 · Almacenamiento — reescritura v2 de `objetos-busqueda-media` (segunda del módulo, justo después de `sql-vs-nosql-indices`).
+ * Arranca recogiendo la advertencia de esa lección sobre `LIKE '%texto%'`. Aún no se enseñó replicación:
+ * el desfase del buscador se explica en llano, sin el término «consistencia eventual».
  * Fuentes: ver `references` (visibles para el alumno).
  */
 const lesson: Lesson = {
   id: 'objetos-busqueda-media',
   moduleId: '04-almacenamiento',
   levelId: 2,
-  orderInModule: 30,
+  orderInModule: 13,
   template: 'v2',
-  title: 'Object Storage, URLs Prefirmadas y Búsqueda Textual',
+  title: 'Object storage, URLs prefirmadas y búsqueda textual',
   summary:
-    'Dónde guardar fotos, PDFs y videos (disco, base de datos u Object Storage), cómo subirlos sin que pasen por tu API con una URL prefirmada, por qué poner una CDN delante, cómo funciona un índice invertido con relevancia BM25 y cuándo vale la pena separar un motor de búsqueda.',
+    'Dónde guardar fotos, PDFs y videos (disco, base de datos u Object Storage), cómo subirlos sin que pasen por tu API con una URL prefirmada, por qué poner una CDN delante, por qué LIKE \'%texto%\' no puede usar un B-Tree, cómo funciona un índice invertido con relevancia BM25 y cuándo vale la pena separar un motor de búsqueda.',
   durationMin: 14,
   difficulty: 'Intermedio',
   recommended4thSem: true,
@@ -73,6 +75,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: '¿Dónde guardo una foto de 5 MB? Disco, base de datos u Object Storage',
       paragraphs: [
+        'La lección «SQL vs. NoSQL, índices y transacciones» dejó dos cosas que una tabla con B-Tree hace mal. Una ya la anunció: buscar una palabra suelta dentro de un texto (LIKE \'%texto%\'). La otra es guardar archivos grandes. Esta lección resuelve ambas; empecemos por los archivos.',
         'Tus usuarios suben fotos de perfil, PDFs de tareas y videos. Tentación 1: guardarlos en el disco del servidor API. Funciona con un servidor; con tres detrás del balanceador, la foto quedó en el servidor 1 y la siguiente petición cae en el 2. Además rompe la regla Stateless: si ese servidor muere, los archivos mueren con él.',
         'Tentación 2: guardarlos dentro de la base de datos como bytes (BYTEA o BLOB). Ahora cada respaldo copia gigas de video, la RAM de la BD se llena de archivos en vez de índices y filas frecuentes, y cada descarga ocupa una conexión de la BD. Usas el almacenamiento más caro y delicado para el dato que menos lo necesita.',
         'Lo habitual es Object Storage (Amazon S3, Cloudflare R2, Google Cloud Storage): cada archivo es un objeto con una clave única (avatars/42/v3.webp) dentro de un bucket, un espacio con nombre y permisos propios. Escala casi sin límite, se cobra por uso y entrega por HTTP. En PostgreSQL guardas solo los metadatos: dueño, clave, tamaño, tipo y estado.',
@@ -227,7 +230,7 @@ const lesson: Lesson = {
       tag: 'TÉCNICA',
       title: 'Buscar palabras dentro de textos: el índice invertido',
       paragraphs: [
-        'Ahora quieres buscar cursos por texto: «latencia redis». LIKE \'%latencia%\' no puede usar un B-Tree porque el patrón no empieza con un prefijo fijo (lo dice la documentación de PostgreSQL): vuelves al escaneo completo. Y aunque pudiera, no sabría que «Latencias» y «latencia» son la misma palabra, ni qué resultado es mejor.',
+        'Ahora, la deuda de la lección anterior: buscar cursos por texto, «latencia redis». LIKE \'%latencia%\' no puede usar un B-Tree porque el patrón no empieza con un prefijo fijo (lo dice la documentación de PostgreSQL): vuelves al escaneo completo. Y aunque pudiera, no sabría que «Latencias» y «latencia» son la misma palabra, ni qué resultado es mejor.',
         'Un índice invertido (inverted index) funciona como el índice alfabético al final de un libro: por cada palabra, la lista de documentos donde aparece. «redis» → [curso 3, curso 19, curso 44]. Para buscar «latencia redis» cruzas dos listas cortas en vez de leer todos los textos.',
         'Antes de indexar, el texto pasa por la tokenización: se corta en palabras (tokens), se pasa a minúsculas, se quitan palabras vacías como «el» o «de» y cada palabra se reduce a su raíz, así «latencia» y «latencias» quedan iguales. La consulta pasa por el mismo proceso; por eso coinciden.',
         'PostgreSQL ya trae esto: FTS (Full-Text Search, búsqueda de texto completo). Una columna tsvector guarda las raíces de cada documento, un índice GIN es el índice invertido y to_tsquery(\'spanish\', \'latencia & redis\') hace la búsqueda. Sin servidores extra ni nada que sincronizar.',
@@ -346,7 +349,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Empieza con FTS de PostgreSQL: los datos y el índice viven juntos, se actualizan en la misma transacción y no hay nada más que operar. Alcanza para mucho más de lo que se suele creer en catálogos, foros o plataformas de cursos.',
         'Separa un motor dedicado (Elasticsearch, OpenSearch) cuando lo pida una medición o una necesidad concreta: relevancia ajustable con BM25 y sinónimos, tolerancia a errores de tipeo, facetas (filtros con conteos: «Redes (12) · Bases de datos (8)»), autocompletado, o tantas búsquedas que compiten con las transacciones por la CPU de la BD.',
-        'El precio: ahora hay dos copias de los datos. La BD sigue siendo la fuente de verdad y el motor se actualiza de forma asíncrona, con consistencia eventual: un curso recién creado puede tardar unos segundos en aparecer. Copiar cada cambio sin perder ninguno no es trivial; en el módulo 07 verás un patrón confiable para hacerlo.',
+        'El precio: ahora hay dos copias de los datos. La BD sigue siendo la fuente de verdad y el motor se pone al día por detrás (de forma asíncrona): un curso recién creado puede tardar unos segundos en aparecer en el buscador. Copiar cada cambio sin perder ninguno no es trivial; en el Nivel 3, en la lección de arquitectura sobre eventos que no se pierden, verás un patrón confiable para hacerlo.',
       ],
       why: 'Shay Banon publicó Compass en 2004 para facilitar integrar Lucene en aplicaciones Java, y en febrero de 2010 lanzó Elasticsearch 0.1.0 como motor de búsqueda «distribuido y RESTful» (Elastic, «Happy birthday, Lucene»). Ese camino refleja la decisión de este paso: mientras una biblioteca dentro de tu sistema basta, no hace falta otro servicio; cuando la búsqueda crece, se separa y se reparte.',
       whenNotToUse:
@@ -403,10 +406,10 @@ const lesson: Lesson = {
         rows: [
           ['Guardar fotos, PDFs, videos', 'Object Storage + metadatos en PostgreSQL', 'Archivos diminutos: la BD también sirve', 'Criterio de diseño (sin cifra)'],
           ['Subir archivos grandes', 'URL prefirmada de minutos + verificación posterior', 'Reutilizable hasta vencer; máx. 7 días (SigV4)', 'AWS, Amazon S3 User Guide'],
-          ['Descargar rápido y barato', 'CDN con claves inmutables (v4.webp)', 'Poco útil si nadie repite descargas', 'Lección «Caché y CDN» (módulo 03)'],
+          ['Descargar rápido y barato', 'CDN con claves inmutables (v4.webp)', 'Poco útil si nadie repite descargas', 'Lección «Estrategias de caché y CDN»'],
           ['Buscar palabras', 'PostgreSQL FTS (tsvector + índice GIN)', 'LIKE \'%x%\' no usa B-Tree', 'PostgreSQL 19 docs, «Index Types»'],
           ['Ordenar por relevancia', 'BM25 (motor dedicado)', 'ts_rank no usa información global (IDF)', 'Robertson y Zaragoza (2009); PostgreSQL docs 12.3; Elasticsearch 5.0'],
-          ['Motor de búsqueda aparte', 'Solo con necesidad medida', 'Segunda copia con consistencia eventual', 'Criterio de diseño (sin cifra)'],
+          ['Motor de búsqueda aparte', 'Solo con necesidad medida', 'Segunda copia que se pone al día unos segundos después', 'Criterio de diseño (sin cifra)'],
         ],
       },
       hudPills: [{ label: 'Principio', value: 'Separar bytes de metadatos', tone: 'olive' }],

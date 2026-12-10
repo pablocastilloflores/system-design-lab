@@ -1084,7 +1084,7 @@ export const PRACTICE_CHALLENGES: PracticeChallenge[] = [
     id: 'reto-rag-finops',
     number: 12,
     title: '12. Controla costo y seguridad de un Asistente RAG',
-    category: 'AI System Design y FinOps',
+    category: 'Diseño de sistemas con IA y FinOps',
     difficulty: 'Avanzado',
     scenario:
       'Tu asistente RAG corporativo recibe prompts de hasta 20,000 tokens sin límite de gasto y además comparte la caché semántica entre empresas distintas (¡riesgo de fuga de documentos privados!).',

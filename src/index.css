@@ -128,20 +128,92 @@
   opacity: 0;
 }
 
-:root[data-theme='dark'] .iso-sprite-img,
-:root[data-theme='dark'] .iso-sprite-blue,
-:root[data-theme='dark'] .iso-sprite-green,
-:root[data-theme='dark'] .iso-sprite-violet,
+.iso-sprite-light-core {
+  opacity: 1;
+}
+
+:root[data-theme='dark'] .iso-sprite-light-core {
+  opacity: 0;
+}
+
+:root[data-theme='dark'] .iso-sprite-img {
+  mix-blend-mode: normal;
+  filter: brightness(0.9) contrast(1.08) saturate(1.12);
+}
+
+:root[data-theme='dark'] .iso-sprite-blue {
+  mix-blend-mode: normal;
+  filter: hue-rotate(175deg) brightness(0.9) saturate(1.32) contrast(1.08);
+}
+
+:root[data-theme='dark'] .iso-sprite-green {
+  mix-blend-mode: normal;
+  filter: hue-rotate(82deg) brightness(0.9) saturate(1.28) contrast(1.08);
+}
+
+:root[data-theme='dark'] .iso-sprite-violet {
+  mix-blend-mode: normal;
+  filter: hue-rotate(248deg) brightness(0.9) saturate(1.24) contrast(1.08);
+}
+
 :root[data-theme='dark'] .iso-sprite-amber {
   mix-blend-mode: normal;
+  filter: sepia(0.28) brightness(0.9) saturate(1.48) hue-rotate(-10deg) contrast(1.08);
 }
 
 :root[data-theme='dark'] .iso-sprite-dark-pad {
-  opacity: 0.96;
+  opacity: 0.92;
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* WCAG 2.1 AA: visible high-contrast keyboard focus ring across all interactive elements */
+:is(button, a, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Skip-to-content link for keyboard & screen-reader users */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--olive);
+  color: #181613;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  transition: top 150ms ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Landscape smartphone optimization (wide but short viewport, e.g. 844x390) */
+@media (max-height: 540px) and (orientation: landscape) {
+  .mobile-bottom-nav button {
+    min-height: 40px;
+    flex-direction: row;
+    gap: 5px;
+  }
+
+  .landscape-compact-stage {
+    min-height: 230px !important;
+  }
+
+  .landscape-compact-diorama {
+    max-height: 56svh !important;
+    min-height: 180px !important;
+  }
 }
 
 html,

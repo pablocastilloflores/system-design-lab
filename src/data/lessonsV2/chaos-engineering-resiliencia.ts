@@ -2,7 +2,7 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 05 · Fiabilidad — lección NUEVA: chaos engineering y resiliencia.
- * Se ubica después de `observabilidad-opentelemetry` (orden 20) y cierra el módulo antes de 06-arquitectura.
+ * Se ubica después de `multi-region-recuperacion-desastres` (orden 15) y cierra el módulo antes de 06-arquitectura.
  * Fuentes: ver `references` (visibles para el alumno).
  * Citadas en prosa sin entrada propia: Netflix Tech Blog «SPS: the Pulse of Netflix Streaming» (2015), Basiri et al.
  * IEEE Software (2016), Azure Chaos Studio (GA nov. 2023), páginas CNCF de Chaos Mesh y LitmusChaos, DDIA 2.ª ed. cap. 9.
@@ -15,7 +15,7 @@ const lesson: Lesson = {
   levelId: 3,
   orderInModule: 25,
   template: 'v2',
-  title: 'Chaos Engineering: romper a propósito para confiar en tu resiliencia',
+  title: 'Chaos engineering: romper a propósito para confiar en tu resiliencia',
   summary:
     'Tus pruebas pasan y aun así producción cae cuando una dependencia se pone lenta o se apaga una zona. Cómo convertir la resiliencia en un experimento: hipótesis de estado estable medida con tu SLO, inyección de fallos reales con radio de impacto mínimo y condición de parada, game days, y cuándo NO hacer caos.',
   durationMin: 14,
@@ -199,7 +199,7 @@ const lesson: Lesson = {
       title: 'Hipótesis de estado estable: medir lo que siente el usuario',
       paragraphs: [
         'Todo experimento empieza definiendo el estado estable: una salida medible que indica que el sistema funciona normal. Netflix usa los inicios de reproducción por segundo (Netflix Tech Blog, 2015). En tu tienda, el SLI que ya definiste: porcentaje de pagos exitosos en menos de 300 ms.',
-        'La hipótesis de estado estable es la predicción: «si la pasarela suma 2 s de latencia, el SLI de pagos sigue dentro del SLO, porque el timeout corta a los 800 ms y el Circuit Breaker responde con el plan B». Es concreta, se puede medir y, sobre todo, se puede refutar.',
+        'La hipótesis de estado estable es la predicción: «si la pasarela suma 2 s de latencia, el SLI de pagos sigue dentro del SLO, porque el timeout corta a los 250 ms y el Circuit Breaker responde con el plan B». Es concreta, se puede medir y, sobre todo, se puede refutar.',
         'principlesofchaos.org propone cuatro pasos: definir el estado estable, suponer que se mantendrá en un grupo de control y en uno experimental, introducir eventos del mundo real (servidores que se caen, conexiones cortadas) e intentar refutar la hipótesis buscando diferencias entre ambos grupos.',
         'Si no aparece diferencia, ganas confianza. Si aparece, encontraste una debilidad antes que tus clientes: ese es el resultado valioso. Arreglas, repites el experimento y, cuando pasa, lo automatizas para que corra de forma continua, otro de los principios.',
       ],

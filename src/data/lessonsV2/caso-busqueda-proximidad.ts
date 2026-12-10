@@ -1,7 +1,7 @@
 import type { Lesson } from '../types'
 
 /**
- * Módulo 09 · Caso completo HLD/LLD — Búsqueda por proximidad (lugares y repartidores cercanos). Último caso del curso.
+ * Módulo 09 · Caso completo HLD/LLD — Búsqueda por proximidad (lugares y repartidores cercanos).
  * Siete pasos de documento de diseño: requisitos, estimación, API, modelo de datos, HLD, LLD a fondo, fallos y 10×.
  * Fuentes: ver `references` (visibles para el alumno).
  * Las cifras de carga del caso (20 M lugares, 50 M usuarios diarios, 500,000 repartidores, posición cada 4 s, SLO de 30 s,
@@ -11,16 +11,23 @@ const lesson: Lesson = {
   id: 'caso-busqueda-proximidad',
   moduleId: '09-sistemas-completos',
   levelId: 4,
-  orderInModule: 80,
+  orderInModule: 30,
   template: 'v2',
-  title: 'Caso Completo: HLD/LLD · Búsqueda por Proximidad (lugares y repartidores cercanos)',
+  title: 'Caso completo: HLD/LLD · Búsqueda por proximidad (lugares y repartidores cercanos)',
   summary:
     'Un documento de diseño completo para responder «qué hay cerca de mí»: restaurantes casi estáticos y repartidores que se mueven cada pocos segundos. Por qué un B-Tree sobre latitud y longitud no sirve, celdas como clave (geohash, quadtree, H3), PostGIS con GiST, Redis GEO con frescura garantizada y qué hacer con zonas densas, bordes del mapa y privacidad.',
   durationMin: 20,
   difficulty: 'Avanzado',
   recommended4thSem: false,
   available: true,
-  prerequisites: ['calculo-rapido', 'cache-y-cdn', 'sql-vs-nosql-indices', 'replicacion-sharding-cap', 'diseno-acortador-urls'],
+  prerequisites: [
+    'calculo-rapido',
+    'api-gateway-versionado',
+    'cache-y-cdn',
+    'sql-vs-nosql-indices',
+    'replicacion-sharding-cap',
+    'diseno-acortador-urls',
+  ],
   introducesTerms: ['Índice geoespacial', 'Geohash', 'Quadtree', 'H3'],
   relatedChallengeIds: ['reto-indice-bloqueos', 'reto-hot-shard', 'reto-cache-stampede'],
   youWillLearn: [
@@ -185,7 +192,7 @@ const lesson: Lesson = {
       title: 'API: buscar con cursor lo que está quieto, pedir los K más cercanos de lo que se mueve',
       paragraphs: [
         'GET /v1/places/nearby?lat=19.4326&lng=-99.1332&radius=2000&category=restaurant&limit=20 responde 200 con {items: [{place_id, name, lat, lng, distance_m}], next_cursor}, ordenados por distancia. El radio va en metros y tiene un tope (supuesto: 50 km); fuera de rango, o con coordenadas inválidas, responde 400.',
-        'Paginación por cursor, como en el feed: el cursor es opaco y codifica la distancia y el id del último resultado, además del centro y el radio. La página siguiente pide «más lejos que (distance_m, place_id)». Con OFFSET, un lugar que se agrega entre una página y otra haría saltar o repetir resultados.',
+        'Paginación por cursor, la que viste en la lección «APIs que evolucionan»: el cursor es opaco y codifica la distancia y el id del último resultado, además del centro y el radio. La página siguiente pide «más lejos que (distance_m, place_id)». Con OFFSET, un lugar que se agrega entre una página y otra haría saltar o repetir resultados.',
         'POST /v1/couriers/{id}/location con {lat, lng, accuracy_m, recorded_at} responde 204. Es idempotente: guarda «la última posición», no suma nada. Si llega una posición con recorded_at más viejo que la guardada (la red reordenó los paquetes), se descarta. En producción la app suele mandarla por la conexión de WebSockets que ya tiene abierta, con el mismo contrato.',
         'GET /internal/couriers/nearby?lat=…&lng=…&radius=3000&limit=10 lo usa solo el servicio de asignación. Devuelve los K repartidores más cercanos, cada uno con age_s (segundos desde su última posición). No lleva cursor, por la razón que explica el recuadro «Cuándo no usarlo».',
       ],

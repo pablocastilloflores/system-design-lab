@@ -11,7 +11,7 @@ const lesson: Lesson = {
   levelId: 1,
   orderInModule: 20,
   template: 'v2',
-  title: 'Latencia, Throughput y p95',
+  title: 'Latencia, throughput y p95',
   summary:
     'Por qué el promedio engaña, qué significan p95 y p99, por qué la espera explota cuando un servidor se acerca al 100% de uso (teoría de colas y ley de Little) y cuándo conviene una máquina más grande o más máquinas.',
   durationMin: 12,
@@ -198,7 +198,7 @@ const lesson: Lesson = {
       ],
       edges: [
         { id: 'e1', from: 'client', to: 'api', type: 'request', label: '1,150 QPS' },
-        { id: 'e2', from: 'api', to: 'client', type: 'error', label: '503 Timeout' },
+        { id: 'e2', from: 'api', to: 'client', type: 'error', label: '503 Sobrecargado' },
       ],
       sequence: [
         { edgeId: 'e1', durationMs: 650, dwellMs: 360 },
@@ -260,7 +260,7 @@ const lesson: Lesson = {
       paragraphs: [
         'Escalado vertical (scale-up) es comprar una máquina más grande: más CPU, más RAM. Es lo más simple, porque no cambias tu código. Pero tiene techo físico, cada salto de tamaño cuesta más, y si esa única máquina cae, cae todo.',
         'Escalado horizontal (scale-out) es poner varias copias iguales del servidor y repartir el tráfico entre ellas. Cada copia es una réplica. Con 3 réplicas atendiendo los mismos 1,150 QPS, cada una recibe ~383 y vuelve a la zona cómoda de la curva.',
-        'Para repartir hace falta una pieza delante que envíe cada petición a una réplica sana (la verás a fondo en el módulo 03). Y las réplicas deben poder atender a cualquiera: si un servidor guarda tu sesión solo en su memoria, la siguiente petición a otra réplica no te reconoce.',
+        'Para repartir hace falta una pieza delante que envíe cada petición a una réplica sana (la verás a fondo en la lección de balanceo de carga). Y las réplicas deben poder atender a cualquiera: si un servidor guarda tu sesión solo en su memoria, la siguiente petición a otra réplica no te reconoce.',
       ],
       why: 'Google armó su buscador con miles de PC comunes en vez de pocos servidores de gama alta, y dejó al software la tarea de tolerar fallos. Barroso, Dean y Hölzle lo explicaron en «Web Search for a Planet» (IEEE Micro, 2003): más de 15,000 PC daban mucho mejor rendimiento por dólar que las máquinas caras. Ese giro ayudó a volver estándar el escalado horizontal.',
       whenNotToUse:

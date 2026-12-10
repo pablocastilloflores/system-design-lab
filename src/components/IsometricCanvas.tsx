@@ -195,36 +195,36 @@ function getMaquetteSprite(
   isHot: boolean,
   isDown: boolean,
 ): string | null {
-  if (isBotClient(node, isHot)) return '/assets/sprites/bot-normal.jpg'
+  if (isBotClient(node, isHot)) return '/assets/sprites/bot-normal.webp'
   if (node.kind === 'client') {
-    if (isCrowdClient(node)) return '/assets/sprites/crowd-normal.jpg'
-    if (isMobileClient(node)) return '/assets/sprites/mobile-normal.jpg'
-    return '/assets/sprites/client-normal.jpg'
+    if (isCrowdClient(node)) return '/assets/sprites/crowd-normal.webp'
+    if (isMobileClient(node)) return '/assets/sprites/mobile-normal.webp'
+    return '/assets/sprites/client-normal.webp'
   }
-  if (node.kind === 'btree') return '/assets/sprites/btree-normal.jpg'
-  if (node.kind === 'ring') return '/assets/sprites/ring-normal.jpg'
+  if (node.kind === 'btree') return '/assets/sprites/btree-normal.webp'
+  if (node.kind === 'ring') return '/assets/sprites/ring-normal.webp'
   if (node.kind === 'pages') {
-    if (/bloom/i.test(`${node.label} ${node.sublabel ?? ''}`)) return '/assets/sprites/bloom-normal.jpg'
-    return '/assets/sprites/pages-normal.jpg'
+    if (/bloom/i.test(`${node.label} ${node.sublabel ?? ''}`)) return '/assets/sprites/bloom-normal.webp'
+    return '/assets/sprites/pages-normal.webp'
   }
   if (isAuthSecurityNode(node) && (node.kind === 'api' || node.kind === 'service' || node.kind === 'lb')) {
-    return '/assets/sprites/auth-normal.jpg'
+    return '/assets/sprites/auth-normal.webp'
   }
-  if (node.kind === 'dns') return '/assets/sprites/dns-normal.jpg'
-  if (node.kind === 'lb') return '/assets/sprites/lb-normal.jpg'
-  if (node.kind === 'cdn') return '/assets/sprites/cdn-normal.jpg'
-  if (node.kind === 'ws') return '/assets/sprites/ws-normal.jpg'
+  if (node.kind === 'dns') return '/assets/sprites/dns-normal.webp'
+  if (node.kind === 'lb') return '/assets/sprites/lb-normal.webp'
+  if (node.kind === 'cdn') return '/assets/sprites/cdn-normal.webp'
+  if (node.kind === 'ws') return '/assets/sprites/ws-normal.webp'
   if (node.kind === 'api' || node.kind === 'service') {
-    if (isDown) return '/assets/sprites/api-down.jpg'
-    if (isHot) return '/assets/sprites/api-hot.jpg'
-    return '/assets/sprites/api-normal.jpg'
+    if (isDown) return '/assets/sprites/api-down.webp'
+    if (isHot) return '/assets/sprites/api-hot.webp'
+    return '/assets/sprites/api-normal.webp'
   }
-  if (node.kind === 'cache') return '/assets/sprites/cache-normal.jpg'
-  if (node.kind === 'db') return '/assets/sprites/db-normal.jpg'
-  if (node.kind === 'queue') return '/assets/sprites/queue-normal.jpg'
-  if (node.kind === 'storage') return '/assets/sprites/storage-normal.jpg'
-  if (node.kind === 'otel') return '/assets/sprites/otel-normal.jpg'
-  if (node.kind === 'llm') return '/assets/sprites/llm-normal.jpg'
+  if (node.kind === 'cache') return '/assets/sprites/cache-normal.webp'
+  if (node.kind === 'db') return '/assets/sprites/db-normal.webp'
+  if (node.kind === 'queue') return '/assets/sprites/queue-normal.webp'
+  if (node.kind === 'storage') return '/assets/sprites/storage-normal.webp'
+  if (node.kind === 'otel') return '/assets/sprites/otel-normal.webp'
+  if (node.kind === 'llm') return '/assets/sprites/llm-normal.webp'
   return null
 }
 
@@ -511,18 +511,23 @@ function IsometricEntity({
                         : '#5a9be8'
           return (
             <g className={isProcessing && !isDown ? 'anim-maquette-active' : undefined}>
-              {/* Solid inner core backing so grid lines never bleed through the porcelain chassis */}
-              <ellipse cx="0" cy="-4" rx="34" ry="26" fill="var(--bg-stage)" />
+              {/* Solid inner core backing in Light Mode only (hidden in Dark Mode so no black hole appears) */}
+              <ellipse
+                cx="0"
+                cy="-4"
+                rx="34"
+                ry="26"
+                fill="var(--bg-stage)"
+                className="iso-sprite-light-core"
+              />
 
-              {/* Warm studio medallion pad shown ONLY in Dark Mode (opacity: 0 in Light Mode!) */}
-              <rect
-                x="-54"
-                y="-56"
-                width="108"
-                height="104"
-                rx="24"
-                fill="#faf6ee"
-                stroke="var(--border-strong)"
+              {/* Subtle circular museum spotlight ring shown ONLY in Dark Mode (opacity: 0 in Light Mode) */}
+              <circle
+                cx="0"
+                cy="-4"
+                r="51"
+                fill="#221e19"
+                stroke="rgba(235, 224, 204, 0.24)"
                 strokeWidth="1.2"
                 className="iso-sprite-dark-pad"
               />

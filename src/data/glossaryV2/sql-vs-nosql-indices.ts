@@ -37,21 +37,6 @@ const ext: GlossaryExtension = {
       simple:
         'No bloquear al leer y verificar al escribir que la fila no cambió (WHERE version = 7). Si cambió, se actualizan 0 filas y se reintenta o se responde 409.',
     },
-    'Árbol LSM': {
-      term: 'Árbol LSM (log-structured merge tree)',
-      simple:
-        'Forma de guardar datos que junta las escrituras en memoria y las vuelca a disco como archivos ordenados que no se modifican (SSTables); de fondo los fusiona (compactación). Escribe muy rápido; leer puede tocar varios archivos. Lo usan RocksDB, Cassandra y ScyllaDB.',
-    },
-    SSTable: {
-      term: 'SSTable (Sorted String Table)',
-      simple:
-        'Archivo en disco con pares clave-valor ordenados por clave que nunca se modifica después de escribirse. Un árbol LSM tiene muchas y las fusiona con el tiempo; cada una suele llevar su propio filtro de Bloom.',
-    },
-    'Amplificación de escritura': {
-      term: 'Amplificación de escritura (write amplification)',
-      simple:
-        'Cuántos bytes escribe el motor en disco por cada byte que escribe tu app. Sus pares: amplificación de lectura (lecturas de disco por consulta) y de espacio (tamaño en disco frente al de los datos). Bajar una suele subir otra.',
-    },
   },
   aliases: {
     'full table scan': 'Full Table Scan',
@@ -69,12 +54,6 @@ const ext: GlossaryExtension = {
     'bloqueo optimista': 'Bloqueo optimista',
     invariante: 'Invariante',
     invariantes: 'Invariante',
-    LSM: 'Árbol LSM',
-    'árbol LSM': 'Árbol LSM',
-    'árboles LSM': 'Árbol LSM',
-    SSTables: 'SSTable',
-    'amplificación de escritura': 'Amplificación de escritura',
-    'write amplification': 'Amplificación de escritura',
   },
 }
 
