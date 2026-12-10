@@ -6,6 +6,7 @@ export type AppView = 'roadmap' | 'learn' | 'practice' | 'lab' | 'cheatsheets'
 
 interface AppState {
   activeView: AppView
+  activeModuleId: string | null
   activeLessonId: string
   activeStepIndex: number
   completedSteps: Record<string, number[]>
@@ -21,6 +22,7 @@ interface AppState {
   practiceFocusId: string | null
 
   setView: (view: AppView) => void
+  openModule: (moduleId: string) => void
   openPractice: (challengeOrAuditId: string) => void
   clearPracticeFocus: () => void
   openLesson: (lessonId: string, stepIndex?: number, defaultSim?: Partial<SimParams>) => void
@@ -38,6 +40,7 @@ export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
       activeView: 'roadmap',
+      activeModuleId: null,
       activeLessonId: 'como-viaja-una-peticion',
       activeStepIndex: 0,
       completedSteps: {},
@@ -52,6 +55,7 @@ export const useAppStore = create<AppState>()(
       practiceFocusId: null,
 
       setView: (view) => set({ activeView: view }),
+      openModule: (moduleId) => set({ activeView: 'learn', activeModuleId: moduleId }),
       openPractice: (id) => set({ activeView: 'practice', practiceFocusId: id }),
       clearPracticeFocus: () => set({ practiceFocusId: null }),
 
@@ -69,6 +73,7 @@ export const useAppStore = create<AppState>()(
 
         set({
           activeView: 'learn',
+          activeModuleId: null,
           activeLessonId: lessonId,
           activeStepIndex: stepIndex,
           isPlaying: true,

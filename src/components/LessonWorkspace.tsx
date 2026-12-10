@@ -32,6 +32,7 @@ import { useAppStore } from '../store/useAppStore'
 import { shouldIgnoreLessonShortcut } from '../utils/keyboard'
 import { CourseSidebar } from './CourseSidebar'
 import { IsometricCanvas } from './IsometricCanvas'
+import { ModuleOverview } from './ModuleOverview'
 import { RichText } from './RichText'
 import { WhatIfPanel } from './WhatIfPanel'
 
@@ -45,6 +46,7 @@ const TAG_STYLE: Record<StepTag, string> = {
 }
 
 export function LessonWorkspace() {
+  const activeModuleId = useAppStore((s) => s.activeModuleId)
   const activeLessonId = useAppStore((s) => s.activeLessonId)
   const activeStepIndex = useAppStore((s) => s.activeStepIndex)
   const isPlaying = useAppStore((s) => s.isPlaying)
@@ -55,6 +57,7 @@ export function LessonWorkspace() {
   const simParams = useAppStore((s) => s.simParams)
 
   const setStepIndex = useAppStore((s) => s.setStepIndex)
+  const openModule = useAppStore((s) => s.openModule)
   const openLesson = useAppStore((s) => s.openLesson)
   const openPractice = useAppStore((s) => s.openPractice)
   const togglePlay = useAppStore((s) => s.togglePlay)
@@ -103,8 +106,9 @@ export function LessonWorkspace() {
     }
   }, [step?.id, step?.simPreset, updateSimParams])
 
-  // Keyboard shortcuts: ← → step, R replay, Space pause/play
+  // Keyboard shortcuts: ← → step, R replay, Space pause/play (disabled on module overview)
   useEffect(() => {
+    if (activeModuleId) return
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
       if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -127,7 +131,20 @@ export function LessonWorkspace() {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [safeIndex, lesson.steps.length, setStepIndex, triggerReplay, togglePlay])
+  }, [activeModuleId, safeIndex, lesson.steps.length, setStepIndex, triggerReplay, togglePlay])
+
+  if (activeModuleId) {
+    return (
+      <div className="flex flex-1 lg:min-h-0 flex-col lg:flex-row">
+        {!focusMode && (
+          <div className="hidden lg:flex">
+            <CourseSidebar />
+          </div>
+        )}
+        <ModuleOverview moduleId={activeModuleId} />
+      </div>
+    )
+  }
 
   if (!step) return null
 
@@ -189,7 +206,18 @@ export function LessonWorkspace() {
                 )}
               </button>
               <span>
-                {mod ? `${mod.number}. ${mod.title}` : 'Curso'} /{' '}
+                {mod ? (
+                  <button
+                    type="button"
+                    onClick={() => openModule(mod.id)}
+                    className="hover:text-[var(--olive)] hover:underline cursor-pointer"
+                  >
+                    {mod.number}. {mod.title}
+                  </button>
+                ) : (
+                  'Curso'
+                )}{' '}
+                /{' '}
                 <span className="text-[var(--text-secondary)]">
                   Nivel {lesson.levelId} · Lección interactiva
                 </span>

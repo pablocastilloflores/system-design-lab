@@ -6,6 +6,7 @@ export function RoadmapView() {
   const completedLessons = useAppStore((s) => s.completedLessons)
   const semesterFocusOnly = useAppStore((s) => s.semesterFocusOnly)
   const setSemesterFocusOnly = useAppStore((s) => s.setSemesterFocusOnly)
+  const openModule = useAppStore((s) => s.openModule)
   const openLesson = useAppStore((s) => s.openLesson)
 
   const available = getAvailableLessons()
@@ -129,32 +130,38 @@ export function RoadmapView() {
                         key={mod.id}
                         className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-stage)]/70 p-4 space-y-3"
                       >
-                        <div className="relative overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[#faf6ee]">
-                          <img
-                            src={`/assets/dioramas/${mod.id}.jpg`}
-                            alt={`Diorama 3D del Módulo ${mod.number}: ${mod.title}`}
-                            loading="lazy"
-                            className="w-full aspect-[16/7] object-cover object-center"
-                          />
-                        </div>
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <div className="font-mono-tech text-[11px] text-[var(--text-muted)]">
-                              MÓDULO {mod.number}
-                            </div>
-                            <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
-                              {mod.title}
-                            </h3>
-                            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                              {mod.shortDesc}
-                            </p>
+                        <button
+                          type="button"
+                          onClick={() => openModule(mod.id)}
+                          className="group block w-full text-left space-y-3 cursor-pointer"
+                        >
+                          <div className="relative overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[#faf6ee] group-hover:border-[var(--olive)] transition-colors">
+                            <img
+                              src={`/assets/dioramas/${mod.id}.jpg`}
+                              alt={`Diorama 3D del Módulo ${mod.number}: ${mod.title}`}
+                              loading="lazy"
+                              className="w-full aspect-[16/7] object-cover object-center group-hover:scale-[1.015] transition-transform duration-300"
+                            />
                           </div>
-                          {mod.recommended4thSem && (
-                            <span className="shrink-0 rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-2 py-0.5 text-[10px] font-mono-tech text-[var(--olive)]">
-                              4.º sem
-                            </span>
-                          )}
-                        </div>
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="font-mono-tech text-[11px] text-[var(--text-muted)]">
+                                MÓDULO {mod.number}
+                              </div>
+                              <h3 className="font-display text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--olive)] transition-colors">
+                                {mod.title}
+                              </h3>
+                              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                                {mod.shortDesc}
+                              </p>
+                            </div>
+                            {mod.recommended4thSem && (
+                              <span className="shrink-0 rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-2 py-0.5 text-[10px] font-mono-tech text-[var(--olive)]">
+                                4.º sem
+                              </span>
+                            )}
+                          </div>
+                        </button>
 
                         <div className="space-y-2">
                           {modLessons.map((lesson) => {

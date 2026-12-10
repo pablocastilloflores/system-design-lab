@@ -105,9 +105,11 @@ const MOBILE_TABS: Array<{ id: AppView; label: string }> = [
 
 export default function App() {
   const activeView = useAppStore((s) => s.activeView)
+  const activeModuleId = useAppStore((s) => s.activeModuleId)
   const activeLessonId = useAppStore((s) => s.activeLessonId)
   const activeStepIndex = useAppStore((s) => s.activeStepIndex)
   const setView = useAppStore((s) => s.setView)
+  const openModule = useAppStore((s) => s.openModule)
   const openLesson = useAppStore((s) => s.openLesson)
 
   const [searchOpen, setSearchOpen] = useState(false)
@@ -119,7 +121,9 @@ export default function App() {
     const syncFromHash = () => {
       const parsed = parseHashRoute(window.location.hash)
       if (!parsed) return
-      if (parsed.view === 'learn' && parsed.lessonId) {
+      if (parsed.view === 'learn' && parsed.moduleId) {
+        openModule(parsed.moduleId)
+      } else if (parsed.view === 'learn' && parsed.lessonId) {
         const lesson = getLessonById(parsed.lessonId)
         openLesson(lesson.id, parsed.stepIndex ?? 0, lesson.defaultSim)
       } else {
@@ -134,16 +138,16 @@ export default function App() {
 
     window.addEventListener('hashchange', syncFromHash)
     return () => window.removeEventListener('hashchange', syncFromHash)
-  }, [openLesson, setView])
+  }, [openLesson, openModule, setView])
 
-  // Reflect state changes cleanly into URL hash (#/leccion/paso) only after initial hydration
+  // Reflect state changes cleanly into URL hash (#/leccion/paso o #/modulo/id) only after initial hydration
   useEffect(() => {
     if (!hydratedHashRef.current) return
-    const targetHash = buildHashRoute(activeView, activeLessonId, activeStepIndex)
+    const targetHash = buildHashRoute(activeView, activeLessonId, activeStepIndex, activeModuleId)
     if (window.location.hash !== targetHash) {
       window.history.replaceState(null, '', targetHash)
     }
-  }, [activeView, activeLessonId, activeStepIndex])
+  }, [activeView, activeLessonId, activeStepIndex, activeModuleId])
 
   // Global Ctrl+K / Cmd+K shortcut for Command Palette
   useEffect(() => {
@@ -211,7 +215,7 @@ export default function App() {
       )}
 
       {/* Main Active View (code-split per route with perceived-latency skeleton + chunk-error recovery) */}
-      <ViewErrorBoundary key={`${activeView}-${activeLessonId}`}>
+      <ViewErrorBoundary key={`${activeView}-${activeModuleId ?? activeLessonId}`}>
         <Suspense
           fallback={
             <div
