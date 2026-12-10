@@ -176,14 +176,14 @@ const lesson: Lesson = {
       changedNodeIds: ['idx', 'db'],
       simPreset: { scenarioKind: 'locks', indexOptimized: true },
       nodes: [
-        { id: 'api', label: 'API Usuarios', sublabel: 'WHERE email = ...', kind: 'api', x: 100, y: 220, tone: 'blue', status: 'normal' },
+        { id: 'api', label: 'API Usuarios', sublabel: 'WHERE email = ...', kind: 'api', x: 100, y: 255, tone: 'blue', status: 'normal' },
         {
           id: 'idx',
           label: 'Árbol B-Tree',
           sublabel: 'A–F | G–M | N–Z',
           kind: 'btree',
           x: 365,
-          y: 155,
+          y: 105,
           tone: 'olive',
           status: 'highlighted',
           badge: 'O(log N)',
@@ -193,7 +193,7 @@ const lesson: Lesson = {
             samplePayload: 'CREATE INDEX idx_email ON usuarios(email)',
           },
         },
-        { id: 'db', label: 'Páginas 8 KB', sublabel: 'Salto directo a fila', kind: 'pages', x: 645, y: 235, tone: 'lavender', status: 'highlighted' },
+        { id: 'db', label: 'Páginas 8 KB', sublabel: 'Salto directo a fila', kind: 'pages', x: 645, y: 255, tone: 'lavender', status: 'highlighted' },
       ],
       edges: [
         { id: 'e1', from: 'api', to: 'idx', type: 'request', label: 'Busca email' },
