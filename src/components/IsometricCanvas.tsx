@@ -26,6 +26,7 @@ import {
   solveDiagramLayout,
 } from '../engine/diagramLayout'
 import type { SimResult } from '../engine/simulator'
+import { useT } from '../i18n'
 
 interface HudPill {
   label: string
@@ -1492,6 +1493,7 @@ export function IsometricCanvas({
   className = '',
   stageHeightClass = 'h-[355px] sm:h-[400px] lg:h-[430px]',
 }: IsometricCanvasProps) {
+  const t = useT()
   const containerRef = useRef<HTMLDivElement>(null)
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(0.5)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
@@ -1745,7 +1747,7 @@ export function IsometricCanvas({
             })
 
             if (!phaseText) {
-              phaseText = `Paso ${currentPhaseIdx + 1}/${phases.length} · ${fromName} → ${toName}${
+              phaseText = `${t('Paso {n}/{total}', { n: currentPhaseIdx + 1, total: phases.length })} · ${fromName} → ${toName}${
                 re.edge.label ? ` (${re.edge.label})` : ''
               }`
             }
@@ -1753,7 +1755,7 @@ export function IsometricCanvas({
           } else {
             nextProcessing = re.edge.to
             if (!phaseText) {
-              phaseText = `Paso ${currentPhaseIdx + 1}/${phases.length} · ${toName} procesando…`
+              phaseText = `${t('Paso {n}/{total}', { n: currentPhaseIdx + 1, total: phases.length })} · ${t('{name} procesando…', { name: toName })}`
             }
             const burstTag = cycleNum * 100 + currentPhaseIdx
             if (lastBurstPhase !== burstTag) {
@@ -1809,6 +1811,7 @@ export function IsometricCanvas({
     showLiveMetrics,
     simResult,
     burstBoost,
+    t,
   ])
 
   const visiblePackets = isAnimating ? packets : []
@@ -1875,8 +1878,8 @@ export function IsometricCanvas({
     if (showLiveMetrics && simResult) {
       return [
         {
-          label: 'p95 Latencia',
-          value: simResult.bottleneck === 'outage' ? 'CAÍDO' : `${simResult.p95LatencyMs} ms`,
+          label: t('p95 Latencia'),
+          value: simResult.bottleneck === 'outage' ? t('CAÍDO') : `${simResult.p95LatencyMs} ms`,
           tone:
             simResult.p95LatencyMs >= 400 || simResult.bottleneck === 'outage'
               ? 'coral'
@@ -1885,30 +1888,30 @@ export function IsometricCanvas({
                 : 'olive',
         },
         {
-          label: 'CPU API',
+          label: t('CPU API'),
           value: `${simResult.apiCpuPct}%`,
           tone: simResult.apiCpuPct >= 85 ? 'coral' : simResult.apiCpuPct >= 65 ? 'amber' : 'blue',
         },
         {
-          label: 'CPU BD',
+          label: t('CPU BD'),
           value: `${simResult.dbCpuPct}%`,
           tone:
             simResult.dbCpuPct >= 85 ? 'coral' : simResult.dbCpuPct >= 65 ? 'amber' : 'lavender',
         },
         {
-          label: 'Cache Hit',
+          label: t('Cache Hit'),
           value: simResult.cacheHitRatePct > 0 ? `${simResult.cacheHitRatePct}%` : 'OFF',
           tone: simResult.cacheHitRatePct > 0 ? 'olive' : 'neutral',
         },
         {
-          label: 'Errores',
+          label: t('Errores'),
           value: `${simResult.errorRatePct}%`,
           tone: simResult.errorRatePct > 0 ? 'coral' : 'olive',
         },
       ]
     }
     return hudPills
-  }, [showLiveMetrics, simResult, hudPills])
+  }, [showLiveMetrics, simResult, hudPills, t])
 
   const selectedNode = useMemo(
     () => nodes.find((n) => n.id === selectedNodeId) ?? null,
@@ -1960,8 +1963,8 @@ export function IsometricCanvas({
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.75, Number((z - 0.15).toFixed(2))))}
-            title="Alejar zoom"
-            aria-label="Alejar zoom"
+            title={t('Alejar zoom')}
+            aria-label={t('Alejar zoom')}
             className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <ZoomOut className="h-3.5 w-3.5" />
@@ -1969,8 +1972,8 @@ export function IsometricCanvas({
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(1.65, Number((z + 0.15).toFixed(2))))}
-            title="Acercar zoom"
-            aria-label="Acercar zoom"
+            title={t('Acercar zoom')}
+            aria-label={t('Acercar zoom')}
             className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <ZoomIn className="h-3.5 w-3.5" />
@@ -1982,18 +1985,18 @@ export function IsometricCanvas({
                 setZoom(1)
                 setPan({ x: 0, y: 0 })
               }}
-              title="Centrar vista"
+              title={t('Centrar vista')}
               className="inline-flex items-center gap-1 rounded-md border border-[var(--olive-border)] bg-[var(--olive-soft)] px-2 h-7 text-[10px] font-mono-tech font-semibold text-[var(--olive)] cursor-pointer"
             >
               <Scan className="h-3 w-3" />
-              Centrar
+              {t('Centrar')}
             </button>
           )}
           <button
             type="button"
             onClick={toggleFullscreen}
-            title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
-            aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+            title={isFullscreen ? t('Salir de pantalla completa') : t('Pantalla completa')}
+            aria-label={isFullscreen ? t('Salir de pantalla completa') : t('Pantalla completa')}
             className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -2019,7 +2022,7 @@ export function IsometricCanvas({
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--olive)]">
-                  Inspector de bloque
+                  {t('Inspector de bloque')}
                 </div>
                 <div className="font-display text-sm font-bold text-[var(--text-primary)]">
                   {selectedNode.label}
@@ -2028,18 +2031,18 @@ export function IsometricCanvas({
               <button
                 type="button"
                 onClick={() => setSelectedNodeId(null)}
-                aria-label="Cerrar inspector"
+                aria-label={t('Cerrar inspector')}
                 className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              {selectedNode.inspector?.role ?? DEFAULT_INSPECTOR_ROLE[selectedNode.kind].role}
+              {selectedNode.inspector?.role ?? t(DEFAULT_INSPECTOR_ROLE[selectedNode.kind].role)}
             </p>
             <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-stage)] px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)]">
-              <span className="font-semibold text-[var(--amber)]">En simple: </span>
-              {selectedNode.inspector?.analogy ?? DEFAULT_INSPECTOR_ROLE[selectedNode.kind].analogy}
+              <span className="font-semibold text-[var(--amber)]">{t('En simple:')} </span>
+              {selectedNode.inspector?.analogy ?? t(DEFAULT_INSPECTOR_ROLE[selectedNode.kind].analogy)}
             </div>
             {selectedNode.inspector?.samplePayload && (
               <div className="rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-2 py-1.5 font-mono-tech text-[10px] text-[var(--blue)] break-all">
@@ -2053,7 +2056,7 @@ export function IsometricCanvas({
           viewBox={`${effX.toFixed(1)} ${effY.toFixed(1)} ${effW.toFixed(1)} ${effH.toFixed(1)}`}
           className="w-full h-full select-none stage-hand-cursor"
           role="img"
-          aria-label="Diagrama arquitectónico isométrico interactivo"
+          aria-label={t('Diagrama arquitectónico isométrico interactivo')}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -2486,7 +2489,7 @@ export function IsometricCanvas({
                       height={badgeBox.height}
                       lines={[badgeText]}
                       bg={getPillBgForTone(
-                        badgeText.includes('CAÍDO') || badgeText.includes('SATURADO')
+                        /CAÍDO|SATURADO|DOWN|SATURATED/.test(badgeText)
                           ? 'coral'
                           : node.tone,
                       )}
@@ -2528,23 +2531,23 @@ export function IsometricCanvas({
         <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono-tech text-[var(--text-secondary)]">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#ec9c55] border border-[#2b2016]" />
-            petición
+            {t('petición')}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#79b859] border border-[#1d3414]" />
-            respuesta
+            {t('respuesta')}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-[2px] bg-[#f0b849] border border-[#3a2909]" />
-            evento
+            {t('evento')}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-[2px] bg-[#e55a4f] border border-[#541712]" />
-            petición fallida
+            {t('petición fallida')}
           </span>
           <span className="cq-stage-hint items-center gap-1 text-[10px] text-[var(--text-muted)] border-l border-[var(--border-subtle)] pl-3">
             <Sparkles className="h-3 w-3 text-[var(--amber)]" />
-            Clic en un bloque para inspeccionarlo
+            {t('Clic en un bloque para inspeccionarlo')}
           </span>
         </div>
 
@@ -2558,17 +2561,17 @@ export function IsometricCanvas({
                   ? 'border-[var(--amber-border)] bg-[var(--amber-soft)] text-[var(--amber)]'
                   : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--amber)]'
               }`}
-              title="Disparar ráfaga de peticiones"
+              title={t('Disparar ráfaga de peticiones')}
             >
               <Zap className="h-3 w-3 text-[var(--amber)]" />
-              Ráfaga
+              {t('Ráfaga')}
             </button>
           )}
 
           <div
             className="inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-stage)] p-0.5"
             role="group"
-            aria-label="Velocidad de animación"
+            aria-label={t('Velocidad de animación')}
           >
             {SPEEDS.map((sp) => (
               <button
@@ -2590,19 +2593,19 @@ export function IsometricCanvas({
             type="button"
             onClick={onReplay}
             className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-mono-tech text-[var(--text-primary)] hover:border-[var(--olive)] transition-colors cursor-pointer"
-            title="Repetir animación (R)"
+            title={t('Repetir animación (R)')}
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Repetir
+            {t('Repetir')}
           </button>
           <button
             type="button"
             onClick={onTogglePlay}
             className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-mono-tech text-[var(--text-primary)] hover:border-[var(--olive)] transition-colors cursor-pointer"
-            title="Pausar / Reanudar tráfico (Space)"
+            title={t('Pausar / Reanudar tráfico (Space)')}
           >
             {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-            {isPlaying ? 'Pausar' : 'Reanudar'}
+            {isPlaying ? t('Pausar') : t('Reanudar')}
           </button>
         </div>
       </div>

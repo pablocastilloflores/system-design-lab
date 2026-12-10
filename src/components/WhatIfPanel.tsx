@@ -3,6 +3,7 @@ import * as Switch from '@radix-ui/react-switch'
 import { Activity, AlertTriangle, CheckCircle2, RotateCcw, Sliders, Zap } from 'lucide-react'
 import { LEVER_META, type PracticeLever } from '../data/challenges'
 import type { ProtocolType, SimParams, SimResult } from '../engine/simulator'
+import { tSource, useT } from '../i18n'
 
 interface WhatIfPanelProps {
   params: SimParams
@@ -21,6 +22,7 @@ const BASE_TOGGLES: ToggleLever[] = ['cacheEnabled', 'nodeFailure']
 const PROTOCOLS: ProtocolType[] = ['REST', 'gRPC', 'GraphQL', 'WebSocket']
 
 export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [], leverLabels = {} }: WhatIfPanelProps) {
+  const t = useT()
   const topicToggles = extraLevers.filter(
     (l): l is ToggleLever => l in LEVER_META && !BASE_TOGGLES.includes(l as ToggleLever),
   )
@@ -33,7 +35,7 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
 
   return (
     <section
-      aria-label="Simulador interactivo What-If"
+      aria-label={t('Simulador interactivo What-If')}
       className="cq-panel rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 space-y-4"
     >
       {/* Header */}
@@ -41,10 +43,10 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
         <div className="flex items-center gap-2">
           <Sliders className="h-4 w-4 text-[var(--olive)]" />
           <h3 className="text-xs font-mono-tech uppercase tracking-wider font-semibold text-[var(--text-primary)]">
-            Simulador en vivo &ldquo;What-If&rdquo;
+            {t('Simulador en vivo «What-If»')}
           </h3>
           <span className="rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-2 py-0.5 text-[10px] font-mono-tech text-[var(--olive)]">
-            Controles reales
+            {t('Controles reales')}
           </span>
         </div>
 
@@ -54,34 +56,34 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
           className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] px-2 py-1 text-[11px] font-mono-tech text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] cursor-pointer"
         >
           <RotateCcw className="h-3 w-3" />
-          Restablecer
+          {t('Restablecer')}
         </button>
       </div>
 
       {/* Live Telemetry Metrics Row (Container Query responsive) */}
       <div className="cq-metrics-grid">
         <MetricPill
-          label="Latencia p95"
-          value={result.bottleneck === 'outage' ? 'CAÍDO' : `${result.p95LatencyMs} ms`}
+          label={t('Latencia p95')}
+          value={result.bottleneck === 'outage' ? t('CAÍDO') : `${result.p95LatencyMs} ms`}
           tone={result.p95LatencyMs >= 400 || result.bottleneck === 'outage' ? 'coral' : result.p95LatencyMs >= 160 ? 'amber' : 'olive'}
         />
         <MetricPill
-          label="CPU API"
+          label={t('CPU API')}
           value={`${result.apiCpuPct}%`}
           tone={result.apiCpuPct >= 85 ? 'coral' : result.apiCpuPct >= 65 ? 'amber' : 'blue'}
         />
         <MetricPill
-          label="CPU Base Datos"
+          label={t('CPU Base Datos')}
           value={`${result.dbCpuPct}%`}
           tone={result.dbCpuPct >= 85 ? 'coral' : result.dbCpuPct >= 65 ? 'amber' : 'lavender'}
         />
         <MetricPill
-          label="Cache Hit"
+          label={t('Cache Hit')}
           value={params.cacheEnabled ? `${result.cacheHitRatePct}%` : 'OFF'}
           tone={params.cacheEnabled ? 'olive' : 'neutral'}
         />
         <MetricPill
-          label="Tasa Errores"
+          label={t('Tasa Errores')}
           value={`${result.errorRatePct}%`}
           tone={result.errorRatePct > 0 ? 'coral' : 'olive'}
         />
@@ -92,7 +94,7 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
         {/* QPS Slider */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[var(--text-secondary)]">Tráfico entrante (QPS)</span>
+            <span className="text-[var(--text-secondary)]">{t('Tráfico entrante (QPS)')}</span>
             <span className="font-mono-tech font-semibold text-[var(--amber)]">
               {params.qps.toLocaleString()} req/s
             </span>
@@ -103,7 +105,7 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
             max={4000}
             step={50}
             onValueChange={([v]) => onChange({ qps: v })}
-            aria-label="Tráfico entrante en peticiones por segundo"
+            aria-label={t('Tráfico entrante en peticiones por segundo')}
             className="relative flex h-5 w-full touch-none select-none items-center"
           >
             <Slider.Track className="relative h-1.5 w-full grow rounded-full bg-[var(--border-subtle)]">
@@ -116,9 +118,9 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
         {/* Replicas Slider */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[var(--text-secondary)]">Servidores API (Réplicas)</span>
+            <span className="text-[var(--text-secondary)]">{t('Servidores API (Réplicas)')}</span>
             <span className="font-mono-tech font-semibold text-[var(--blue)]">
-              {result.healthyReplicas} / {params.replicas} sanos
+              {t('{healthy} / {total} sanos', { healthy: result.healthyReplicas, total: params.replicas })}
             </span>
           </div>
           <Slider.Root
@@ -127,7 +129,7 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
             max={6}
             step={1}
             onValueChange={([v]) => onChange({ replicas: v })}
-            aria-label="Número de servidores API"
+            aria-label={t('Número de servidores API')}
             className="relative flex h-5 w-full touch-none select-none items-center"
           >
             <Slider.Track className="relative h-1.5 w-full grow rounded-full bg-[var(--border-subtle)]">
@@ -147,7 +149,7 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
             >
               <Switch.Thumb className="block h-3.5 w-3.5 translate-x-0.5 rounded-full bg-[var(--text-primary)] data-[state=checked]:bg-[#181613] transition-transform data-[state=checked]:translate-x-[18px]" />
             </Switch.Root>
-            <span>Caché Redis {params.cacheEnabled ? `(TTL ${params.cacheTtlSec}s)` : '(OFF)'}</span>
+            <span>{t('Caché Redis')} {params.cacheEnabled ? `(TTL ${params.cacheTtlSec}s)` : '(OFF)'}</span>
           </label>
 
           <label className="inline-flex items-center gap-2 text-xs text-[var(--text-primary)] cursor-pointer">
@@ -159,7 +161,7 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
               <Switch.Thumb className="block h-3.5 w-3.5 translate-x-0.5 rounded-full bg-[var(--text-primary)] data-[state=checked]:bg-[#181613] transition-transform data-[state=checked]:translate-x-[18px]" />
             </Switch.Root>
             <span className={params.nodeFailure ? 'text-[var(--coral)] font-medium' : ''}>
-              Inyectar caída de 1 nodo
+              {t('Inyectar caída de 1 nodo')}
             </span>
           </label>
         </div>
@@ -167,7 +169,7 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
         {/* Palancas propias del tema de la lección */}
         {topicToggles.length > 0 && (
           <div className="space-y-1.5">
-            <div className="text-xs text-[var(--text-secondary)]">Técnicas de esta lección:</div>
+            <div className="text-xs text-[var(--text-secondary)]">{t('Técnicas de esta lección:')}</div>
             <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
               {topicToggles.map((lever) => (
                 <label
@@ -182,9 +184,9 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
                     <Switch.Thumb className="block h-3.5 w-3.5 translate-x-0.5 rounded-full bg-[var(--text-primary)] data-[state=checked]:bg-[#181613] transition-transform data-[state=checked]:translate-x-[18px]" />
                   </Switch.Root>
                   <span>
-                    <span className="font-medium">{(leverLabels[lever] ?? LEVER_META[lever]).label}</span>
+                    <span className="font-medium">{t((leverLabels[lever] ?? LEVER_META[lever]).label)}</span>
                     <span className="block text-[10px] text-[var(--text-muted)]">
-                      {(leverLabels[lever] ?? LEVER_META[lever]).desc}
+                      {t((leverLabels[lever] ?? LEVER_META[lever]).desc)}
                     </span>
                   </span>
                 </label>
@@ -195,7 +197,7 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
 
         {/* Protocol Switcher (never overflows card border at any width) */}
         <div className="space-y-1.5 min-w-0">
-          <div className="text-xs text-[var(--text-secondary)]">Protocolo:</div>
+          <div className="text-xs text-[var(--text-secondary)]">{t('Protocolo:')}</div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-stage)] p-1">
             {PROTOCOLS.map((proto) => (
               <button
@@ -225,14 +227,14 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
           ) : (
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
           )}
-          <span>Qué cambió y por qué: {result.insight.title}</span>
+          <span>{t('Qué cambió y por qué:')} {tSource(t, result.insight.texts.title)}</span>
         </div>
-        <p className="text-[var(--text-primary)]/90 leading-relaxed">{result.insight.summary} {result.insight.reason}</p>
+        <p className="text-[var(--text-primary)]/90 leading-relaxed">{tSource(t, result.insight.texts.summary)} {tSource(t, result.insight.texts.reason)}</p>
         <p className="inline-flex items-center gap-1 text-[var(--text-secondary)] pt-0.5">
           <Zap className="h-3 w-3 text-[var(--amber)] shrink-0" />
           <span>
-            <strong className="text-[var(--text-primary)]">Prueba esto:</strong>{' '}
-            {result.insight.tip}
+            <strong className="text-[var(--text-primary)]">{t('Prueba esto:')}</strong>{' '}
+            {tSource(t, result.insight.texts.tip)}
           </span>
         </p>
       </div>
