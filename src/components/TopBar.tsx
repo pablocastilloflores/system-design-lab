@@ -7,6 +7,7 @@ import { getRenderedTheme, subscribeThemeSync, toggleThemeWithTransition } from 
 interface TopBarProps {
   activeView: AppView
   onSelectView: (view: AppView) => void
+  onOpenTrailer: () => void
   onOpenSearch: () => void
   onOpenMobileMenu: () => void
 }
@@ -22,6 +23,7 @@ const NAV_TABS: Array<{ id: AppView; label: string; icon: typeof Map }> = [
 export function TopBar({
   activeView,
   onSelectView,
+  onOpenTrailer,
   onOpenSearch,
   onOpenMobileMenu,
 }: TopBarProps) {
@@ -61,7 +63,9 @@ export function TopBar({
 
         <button
           type="button"
-          onClick={() => onSelectView('roadmap')}
+          onClick={onOpenTrailer}
+          title="Ver tráiler de System Design Lab"
+          aria-label="System Design — ver tráiler de presentación"
           className="flex items-center gap-2 shrink-0 cursor-pointer group"
         >
           <svg

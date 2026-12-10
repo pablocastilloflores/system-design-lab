@@ -21,7 +21,11 @@ import {
 import { useLessonLocalizer, useLocalizedCurriculum, useT } from '../i18n'
 import { useAppStore } from '../store/useAppStore'
 
-export function RoadmapView() {
+interface RoadmapViewProps {
+  onOpenTrailer?: () => void
+}
+
+export function RoadmapView({ onOpenTrailer }: RoadmapViewProps) {
   const completedLessons = useAppStore((s) => s.completedLessons)
   const completedSteps = useAppStore((s) => s.completedSteps)
   const favoriteLessonIds = useAppStore((s) => s.favoriteLessonIds)
@@ -173,8 +177,44 @@ export function RoadmapView() {
             </div>
           </div>
 
-          {/* Progress Summary Card */}
-          <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-4 min-w-[230px] space-y-3">
+          {/* Right Column: Hero Trailer Preview Card (Option A) + Compact Progress */}
+          <div className="flex flex-col gap-3 w-full lg:w-[340px] xl:w-[380px] shrink-0">
+            {onOpenTrailer && (
+              <button
+                type="button"
+                onClick={onOpenTrailer}
+                aria-label="Ver tráiler de System Design Lab con sonido (46 segundos)"
+                className="group relative aspect-video w-full overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[#14120e] text-left shadow-md hover:border-[var(--olive)] transition-all cursor-pointer"
+              >
+                <video
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  poster="/media/poster.webp"
+                  className="h-full w-full object-cover opacity-90 group-hover:scale-[1.03] group-hover:opacity-100 transition-all duration-300"
+                >
+                  <source src="/media/hero-loop.webm" type="video/webm" />
+                </video>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-[var(--olive)] text-[#181613] shadow-xl group-hover:scale-110 transition-transform">
+                    <Play className="h-5 w-5 fill-current ml-0.5" />
+                  </span>
+                </div>
+                <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2">
+                  <span className="font-mono-tech text-[11px] font-bold text-[#fbf7ef]">
+                    Ver tráiler con sonido
+                  </span>
+                  <span className="rounded-full bg-black/65 border border-white/20 px-2 py-0.5 font-mono-tech text-[10px] text-[#ece5d8]">
+                    0:46
+                  </span>
+                </div>
+              </button>
+            )}
+
+            {/* Progress Summary Card */}
+            <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-4 space-y-3">
             <div className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
               {t('Tu progreso actual')}
             </div>
@@ -231,6 +271,7 @@ export function RoadmapView() {
                 {backupNotice}
               </div>
             )}
+            </div>
           </div>
         </section>
 
