@@ -635,20 +635,20 @@ export function LessonWorkspace() {
             </div>
           )}
 
-          {/* Piloto Estilo B: Diorama de portada del Módulo 01 (revelación progresiva en Paso 1) */}
-          {isPilotModule && safeIndex === 0 && !showWhatIf && (
+          {/* Diorama de portada del módulo activo (revelación progresiva en Paso 1) */}
+          {mod && safeIndex === 0 && !showWhatIf && (
             <details
               open
               className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] overflow-hidden"
             >
               <summary className="cursor-pointer px-3 py-2 text-[11px] font-mono-tech uppercase tracking-wider text-[var(--olive)] flex items-center justify-between">
-                <span>Diorama 3D · Módulo 01 (Estilo B)</span>
+                <span>Diorama 3D · Módulo {mod.number}</span>
                 <span className="text-[10px] text-[var(--text-muted)]">Maqueta</span>
               </summary>
               <div className="border-t border-[var(--border-subtle)] bg-[#faf6ee]">
                 <img
-                  src="/assets/piloto/mod-01-diorama.jpg"
-                  alt="Diorama 3D Maqueta del viaje de una petición"
+                  src={`/assets/dioramas/${mod.id}.jpg`}
+                  alt={`Diorama 3D del Módulo ${mod.number}: ${mod.title}`}
                   loading="lazy"
                   className="w-full aspect-[16/9] object-cover"
                 />
