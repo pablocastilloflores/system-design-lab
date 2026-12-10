@@ -1,5 +1,6 @@
-import { BookOpen, FlaskConical, Map, Menu, Moon, Search, Sparkles, Sun, Table2 } from 'lucide-react'
+import { BookOpen, FlaskConical, Languages, Map, Menu, Moon, Search, Sparkles, Sun, Table2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { LOCALES, msg, useLocaleStore, useT } from '../i18n'
 import type { AppView } from '../store/useAppStore'
 import { getRenderedTheme, subscribeThemeSync, toggleThemeWithTransition } from '../utils/theme'
 
@@ -11,11 +12,11 @@ interface TopBarProps {
 }
 
 const NAV_TABS: Array<{ id: AppView; label: string; icon: typeof Map }> = [
-  { id: 'roadmap', label: 'Mapa', icon: Map },
-  { id: 'learn', label: 'Aprender', icon: BookOpen },
-  { id: 'practice', label: 'Práctica', icon: Sparkles },
-  { id: 'lab', label: 'Laboratorio', icon: FlaskConical },
-  { id: 'cheatsheets', label: 'Referencia', icon: Table2 },
+  { id: 'roadmap', label: msg('Mapa'), icon: Map },
+  { id: 'learn', label: msg('Aprender'), icon: BookOpen },
+  { id: 'practice', label: msg('Práctica'), icon: Sparkles },
+  { id: 'lab', label: msg('Laboratorio'), icon: FlaskConical },
+  { id: 'cheatsheets', label: msg('Referencia'), icon: Table2 },
 ]
 
 export function TopBar({
@@ -24,6 +25,9 @@ export function TopBar({
   onOpenSearch,
   onOpenMobileMenu,
 }: TopBarProps) {
+  const t = useT()
+  const locale = useLocaleStore((s) => s.locale)
+  const setLocale = useLocaleStore((s) => s.setLocale)
   const [renderedTheme, setRenderedTheme] = useState<'light' | 'dark'>(() => getRenderedTheme())
 
   useEffect(() => {
@@ -50,7 +54,7 @@ export function TopBar({
           type="button"
           onClick={onOpenMobileMenu}
           className="lg:hidden p-1.5 rounded-md border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-          aria-label="Abrir menú del curso"
+          aria-label={t('Abrir menú del curso')}
         >
           <Menu className="w-4 h-4" />
         </button>
@@ -86,7 +90,7 @@ export function TopBar({
           </span>
         </button>
 
-        <nav className="hidden lg:flex items-center gap-1 ml-3" aria-label="Secciones principales">
+        <nav className="hidden lg:flex items-center gap-1 ml-3" aria-label={t('Secciones principales')}>
           {NAV_TABS.map((tab) => {
             const Icon = tab.icon
             const isActive = activeView === tab.id
@@ -102,34 +106,64 @@ export function TopBar({
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
-                {tab.label}
+                {t(tab.label)}
               </button>
             )
           })}
         </nav>
       </div>
 
-      {/* Right: Search Ctrl+K + Theme Toggle */}
+      {/* Right: Search Ctrl+K + Language + Theme Toggle */}
       <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
           onClick={onOpenSearch}
           className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs text-[var(--text-secondary)] cursor-pointer transition-colors"
-          aria-label="Buscar lecciones y conceptos"
+          aria-label={t('Buscar lecciones y conceptos')}
         >
           <Search className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-          <span className="hidden sm:inline">Buscar lecciones y conceptos…</span>
-          <kbd className="font-mono-tech text-[10px] px-1.5 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)]">
+          <span className="hidden sm:inline">{t('Buscar lecciones y conceptos…')}</span>
+          <kbd className="hidden sm:inline-block font-mono-tech text-[10px] px-1.5 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)]">
             Ctrl K
           </kbd>
         </button>
+
+        <div
+          role="group"
+          aria-label={t('Idioma')}
+          title={t('Idioma')}
+          className="flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5"
+        >
+          <Languages className="w-3.5 h-3.5 mx-1 text-[var(--text-muted)] hidden sm:block" aria-hidden="true" />
+          {LOCALES.map((option) => {
+            const isActive = option.id === locale
+            return (
+              <button
+                key={option.id}
+                type="button"
+                lang={option.id}
+                onClick={() => setLocale(option.id)}
+                aria-pressed={isActive}
+                aria-label={option.name}
+                title={option.name}
+                className={`px-1.5 py-1 rounded-md font-mono-tech text-[10.5px] font-bold transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-[var(--olive-soft)] text-[var(--olive)] border border-[var(--olive-border)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
+                }`}
+              >
+                {option.label}
+              </button>
+            )
+          })}
+        </div>
 
         <button
           type="button"
           onClick={handleToggleTheme}
           className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
-          aria-label={renderedTheme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
-          title={renderedTheme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+          aria-label={renderedTheme === 'dark' ? t('Cambiar a tema claro') : t('Cambiar a tema oscuro')}
+          title={renderedTheme === 'dark' ? t('Cambiar a tema claro') : t('Cambiar a tema oscuro')}
         >
           {renderedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>

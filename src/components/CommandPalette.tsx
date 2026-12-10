@@ -1,6 +1,7 @@
 import { ArrowRight, Lock, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { LESSONS, getModuleById } from '../data/curriculum'
+import { useLessonLocalizer, useLocalizedCurriculum, useT } from '../i18n'
 import { useAppStore } from '../store/useAppStore'
 
 interface CommandPaletteProps {
@@ -26,6 +27,9 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const [query, setQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
   const openLesson = useAppStore((s) => s.openLesson)
+  const t = useT()
+  const localize = useLessonLocalizer()
+  const curriculum = useLocalizedCurriculum()
 
   // Open/close via native showModal() so dialog sits in top layer with focus trap & Esc handling
   useEffect(() => {
@@ -82,9 +86,11 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   const allHits = useMemo<SearchHit[]>(() => {
     const list: SearchHit[] = []
-    for (const lesson of LESSONS) {
-      const mod = getModuleById(lesson.moduleId)
-      const moduleLabel = mod ? `${mod.number} · ${mod.title}` : 'Curso'
+    for (const sourceLesson of LESSONS) {
+      const lesson = localize(sourceLesson)
+      const sourceMod = getModuleById(lesson.moduleId)
+      const mod = sourceMod && curriculum.module(sourceMod)
+      const moduleLabel = mod ? `${mod.number} · ${mod.title}` : t('Curso')
       list.push({
         id: `lesson-${lesson.id}`,
         lessonId: lesson.id,
@@ -103,14 +109,14 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           lessonId: lesson.id,
           stepIndex: i,
           title: `${s.title}`,
-          subtitle: `${lesson.title} · Paso ${i + 1} de ${lesson.steps.length}`,
+          subtitle: `${lesson.title} · ${t('Paso {n} de {total}', { n: i + 1, total: lesson.steps.length })}`,
           moduleLabel,
           available: lesson.available,
         })
       }
     }
     return list
-  }, [])
+  }, [localize, curriculum, t])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -161,7 +167,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-4 py-3">
           <Search className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
           <label htmlFor="cmd-search-input" id="cmd-palette-title" className="sr-only">
-            Buscar lecciones y conceptos
+            {t('Buscar lecciones y conceptos')}
           </label>
           <input
             ref={inputRef}
@@ -173,13 +179,13 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
               setSelectedIndex(0)
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Busca DNS, p95, caché, gRPC, WebSockets, SQL…"
+            placeholder={t('Busca DNS, p95, caché, gRPC, WebSockets, SQL…')}
             className="flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            aria-label="Cerrar buscador"
+            aria-label={t('Cerrar buscador')}
             className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
@@ -190,7 +196,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           {filtered.length === 0 ? (
             <div className="px-4 py-8 text-center text-xs text-[var(--text-muted)]">
-              No se encontraron lecciones o pasos para &ldquo;{query}&rdquo;.
+              {t('No se encontraron lecciones o pasos para «{query}».', { query })}
             </div>
           ) : (
             filtered.map((hit, idx) => {
@@ -241,12 +247,15 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         {/* Footer hints */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-stage)] px-4 py-2 text-[10px] font-mono-tech text-[var(--text-muted)]">
           <div className="flex items-center gap-3">
-            <span>↑↓ mover</span>
-            <span>↵ abrir</span>
-            <span>esc cerrar</span>
+            <span>{t('↑↓ mover')}</span>
+            <span>{t('↵ abrir')}</span>
+            <span>{t('esc cerrar')}</span>
           </div>
           <span>
-            {LESSONS.length} lecciones · {totalSteps} pasos animados activos
+            {t('{lessons} lecciones · {steps} pasos animados activos', {
+              lessons: LESSONS.length,
+              steps: totalSteps,
+            })}
           </span>
         </div>
       </div>

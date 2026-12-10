@@ -11,6 +11,9 @@
         document.querySelector('meta[name="color-scheme"]').content =
           saved === 'dark' || saved === 'light' ? saved : 'light';
       } catch (e) {}
+      try {
+        if (localStorage.getItem('sdlab-locale') === 'en') document.documentElement.lang = 'en';
+      } catch (e) {}
     </script>
     <title>System Design Lab · Arquitectura Interactiva</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

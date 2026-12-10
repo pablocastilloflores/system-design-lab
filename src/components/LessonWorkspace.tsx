@@ -28,8 +28,17 @@ import {
 } from '../data/curriculum'
 import type { ReferenceConfidence, StepTag } from '../data/types'
 import { DEFAULT_SIM_PARAMS, runSimulation } from '../engine/simulator'
+import {
+  hasLessonTranslation,
+  msg,
+  useLessonLocalizer,
+  useLocale,
+  useLocalizedCurriculum,
+  useT,
+} from '../i18n'
 import { useAppStore } from '../store/useAppStore'
 import { shouldIgnoreLessonShortcut } from '../utils/keyboard'
+import { ContentLanguageNotice } from './ContentLanguageNotice'
 import { CourseSidebar } from './CourseSidebar'
 import { IsometricCanvas } from './IsometricCanvas'
 import { RichText } from './RichText'
@@ -64,8 +73,14 @@ export function LessonWorkspace() {
   const updateSimParams = useAppStore((s) => s.updateSimParams)
   const resetSimParams = useAppStore((s) => s.resetSimParams)
 
-  const lesson = getLessonById(activeLessonId)
-  const mod = getModuleById(lesson.moduleId)
+  const t = useT()
+  const locale = useLocale()
+  const localize = useLessonLocalizer()
+  const curriculum = useLocalizedCurriculum()
+
+  const lesson = localize(getLessonById(activeLessonId))
+  const sourceMod = getModuleById(lesson.moduleId)
+  const mod = sourceMod && curriculum.module(sourceMod)
   const safeIndex = Math.min(activeStepIndex, Math.max(0, lesson.steps.length - 1))
   const step = lesson.steps[safeIndex]
 
@@ -73,12 +88,13 @@ export function LessonWorkspace() {
   const currentLessonIdx = availableLessons.findIndex((l) => l.id === lesson.id)
   const nextLesson =
     currentLessonIdx >= 0 && currentLessonIdx < availableLessons.length - 1
-      ? availableLessons[currentLessonIdx + 1]
+      ? localize(availableLessons[currentLessonIdx + 1])
       : null
 
   const prerequisiteLessons = (lesson.prerequisites ?? [])
     .map((id) => availableLessons.find((l) => l.id === id))
     .filter((l): l is NonNullable<typeof l> => !!l)
+    .map(localize)
   const relatedPractice = (lesson.relatedChallengeIds ?? [])
     .map((id) => {
       const sim = PRACTICE_CHALLENGES.find((c) => c.id === id)
@@ -172,26 +188,26 @@ export function LessonWorkspace() {
               <button
                 type="button"
                 onClick={toggleFocusMode}
-                title={focusMode ? 'Mostrar índice del curso' : 'Modo enfoque (ocultar barra lateral)'}
-                aria-label={focusMode ? 'Mostrar índice del curso' : 'Modo enfoque'}
+                title={focusMode ? t('Mostrar índice del curso') : t('Modo enfoque (ocultar barra lateral)')}
+                aria-label={focusMode ? t('Mostrar índice del curso') : t('Modo enfoque')}
                 className="hidden lg:inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--olive)] cursor-pointer"
               >
                 {focusMode ? (
                   <>
                     <PanelLeftOpen className="h-3.5 w-3.5 text-[var(--olive)]" />
-                    Temario
+                    {t('Temario')}
                   </>
                 ) : (
                   <>
                     <PanelLeftClose className="h-3.5 w-3.5" />
-                    Enfoque
+                    {t('Enfoque')}
                   </>
                 )}
               </button>
               <span>
-                {mod ? `${mod.number}. ${mod.title}` : 'Curso'} /{' '}
+                {mod ? `${mod.number}. ${mod.title}` : t('Curso')} /{' '}
                 <span className="text-[var(--text-secondary)]">
-                  Nivel {lesson.levelId} · Lección interactiva
+                  {t('Nivel {n} · Lección interactiva', { n: lesson.levelId })}
                 </span>
               </span>
             </div>
@@ -202,11 +218,11 @@ export function LessonWorkspace() {
                 {lesson.durationMin} min
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-2.5 py-0.5 text-[var(--olive)]">
-                {lesson.difficulty}
+                {t(lesson.difficulty)}
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border border-[var(--lavender-border)] bg-[var(--lavender-soft)] px-2.5 py-0.5 text-[var(--lavender)]">
                 <Layers className="h-3 w-3" />
-                {lesson.steps.length} pasos
+                {t('{n} pasos', { n: lesson.steps.length })}
               </span>
 
               <button
@@ -219,7 +235,7 @@ export function LessonWorkspace() {
                 }`}
               >
                 <Sliders className="h-3 w-3" />
-                {showWhatIf ? 'Simulador activo' : 'Abrir Simulador What-If'}
+                {showWhatIf ? t('Simulador activo') : t('Abrir Simulador What-If')}
               </button>
             </div>
           </div>
@@ -230,6 +246,12 @@ export function LessonWorkspace() {
           <p className="text-sm text-[var(--text-secondary)] max-w-3xl leading-relaxed">
             <RichText text={lesson.summary} />
           </p>
+          {!hasLessonTranslation(locale, lesson.id) && (
+            <ContentLanguageNotice
+              className="max-w-3xl mt-1.5"
+              text={msg('Esta lección todavía no está traducida: se muestra en español. La interfaz ya está en inglés.')}
+            />
+          )}
         </div>
 
         {/* 60fps Isometric 3D Canvas with Integrated Stage HUD (fills maximum viewport height!) */}
@@ -270,10 +292,10 @@ export function LessonWorkspace() {
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 space-y-2.5">
           <div className="flex items-center justify-between text-[11px] font-mono-tech">
             <span className="uppercase tracking-wider text-[var(--text-secondary)]">
-              En esta lección
+              {t('En esta lección')}
             </span>
             <span className="text-[var(--text-muted)]">
-              Paso {safeIndex + 1} de {lesson.steps.length}
+              {t('Paso {n} de {total}', { n: safeIndex + 1, total: lesson.steps.length })}
             </span>
           </div>
 
@@ -326,12 +348,12 @@ export function LessonWorkspace() {
           {/* Step header + tag */}
           <div className="flex items-center justify-between">
             <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-              Paso {safeIndex + 1} / {lesson.steps.length}
+              {t('Paso {n} / {total}', { n: safeIndex + 1, total: lesson.steps.length })}
             </span>
             <span
               className={`rounded-full border px-2.5 py-0.5 text-[10px] font-mono-tech font-semibold ${TAG_STYLE[step.tag]}`}
             >
-              {step.tag}
+              {t(step.tag)}
             </span>
           </div>
 
@@ -344,7 +366,7 @@ export function LessonWorkspace() {
             <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
               <span className="inline-flex items-center gap-1 font-mono-tech uppercase text-[var(--text-muted)]">
                 <BookOpen className="h-3 w-3" />
-                Antes conviene ver:
+                {t('Antes conviene ver:')}
               </span>
               {prerequisiteLessons.map((pre) => (
                 <button
@@ -399,13 +421,13 @@ export function LessonWorkspace() {
           {(step.why || step.whenNotToUse || step.commonMistake) && (
             <div className="space-y-2">
               {step.why && (
-                <DepthNote icon={<CircleHelp className="h-3.5 w-3.5" />} title="¿Por qué existe?" tone="blue" text={step.why} />
+                <DepthNote icon={<CircleHelp className="h-3.5 w-3.5" />} title={t('¿Por qué existe?')} tone="blue" text={step.why} />
               )}
               {step.whenNotToUse && (
-                <DepthNote icon={<Ban className="h-3.5 w-3.5" />} title="Cuándo NO usarlo" tone="amber" text={step.whenNotToUse} />
+                <DepthNote icon={<Ban className="h-3.5 w-3.5" />} title={t('Cuándo NO usarlo')} tone="amber" text={step.whenNotToUse} />
               )}
               {step.commonMistake && (
-                <DepthNote icon={<Bug className="h-3.5 w-3.5" />} title="Error común" tone="coral" text={step.commonMistake} />
+                <DepthNote icon={<Bug className="h-3.5 w-3.5" />} title={t('Error común')} tone="coral" text={step.commonMistake} />
               )}
             </div>
           )}
@@ -444,7 +466,7 @@ export function LessonWorkspace() {
           {!step.recapTable && !step.infoCard && !(step.whatChanged && step.whatChanged.length > 0) && (
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-stage)]/80 p-3.5 space-y-2">
               <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                Piezas activas en este paso
+                {t('Piezas activas en este paso')}
               </div>
               <ul className="space-y-2">
                 {step.nodes
@@ -467,14 +489,14 @@ export function LessonWorkspace() {
                       <p className="text-[11px] text-[var(--text-secondary)] leading-snug">
                         {n.inspector?.role ??
                           (n.kind === 'client'
-                            ? 'Envía las peticiones desde el dispositivo del usuario y muestra la respuesta.'
+                            ? t('Envía las peticiones desde el dispositivo del usuario y muestra la respuesta.')
                             : n.kind === 'db'
-                              ? 'Guarda y consulta los datos permanentes de la aplicación.'
+                              ? t('Guarda y consulta los datos permanentes de la aplicación.')
                               : n.kind === 'cache'
-                                ? 'Responde datos frecuentes desde memoria RAM en milisegundos.'
+                                ? t('Responde datos frecuentes desde memoria RAM en milisegundos.')
                                 : n.kind === 'lb'
-                                  ? 'Reparte el tráfico entrante entre los servidores sanos.'
-                                  : 'Procesa la lógica del sistema y coordina la respuesta.')}
+                                  ? t('Reparte el tráfico entrante entre los servidores sanos.')
+                                  : t('Procesa la lógica del sistema y coordina la respuesta.'))}
                       </p>
                       {n.inspector?.samplePayload && (
                         <div className="font-mono-tech text-[10px] text-[var(--blue)] pt-0.5 break-all">
@@ -491,7 +513,7 @@ export function LessonWorkspace() {
           {step.whatChanged && step.whatChanged.length > 0 && (
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-stage)] p-3 space-y-2">
               <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                Qué cambió en la arquitectura
+                {t('Qué cambió en la arquitectura')}
               </div>
               <ul className="space-y-1.5 text-xs">
                 {step.whatChanged.map((item, idx) => (
@@ -513,7 +535,7 @@ export function LessonWorkspace() {
           {/* Recap Comparison Table */}
           {/* Tablas de 4+ columnas: en el panel lateral (~350 px) se apilan como tarjetas para no desplazarse en horizontal */}
           {step.recapTable && step.recapTable.headers.length > 3 && (
-            <div className="space-y-2" role="list" aria-label="Tabla resumen">
+            <div className="space-y-2" role="list" aria-label={t('Tabla resumen')}>
               {step.recapTable.rows.map((row, rIdx) => (
                 <div
                   key={rIdx}
@@ -585,7 +607,7 @@ export function LessonWorkspace() {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono-tech text-[10px] uppercase tracking-wider font-bold text-[var(--text-primary)]">
-                  Maqueta 3D Viva · Estilo B
+                  {t('Maqueta 3D Viva · Estilo B')}
                 </span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-mono-tech font-bold ${
@@ -597,10 +619,10 @@ export function LessonWorkspace() {
                   }`}
                 >
                   {pilotVisualState === 'down'
-                    ? 'CAÍDO · RESCATE'
+                    ? t('CAÍDO · RESCATE')
                     : pilotVisualState === 'hot'
-                      ? 'SATURADO'
-                      : 'ÓPTIMO'}
+                      ? t('SATURADO')
+                      : t('ÓPTIMO')}
                 </span>
               </div>
 
@@ -608,27 +630,31 @@ export function LessonWorkspace() {
                 <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[#faf6ee] shadow-xs">
                   <img
                     src={pilotSpriteSrc}
-                    alt={`Servidor API en estado ${pilotVisualState}`}
+                    alt={t('Servidor API en estado {state}', { state: pilotVisualState })}
                     className="h-full w-full object-cover transition-all duration-300"
                   />
                 </div>
                 <div className="space-y-1 text-xs min-w-0">
                   <div className="font-semibold text-[var(--text-primary)]">
                     {pilotVisualState === 'down'
-                      ? 'El nodo colapsó bajo el fallo'
+                      ? t('El nodo colapsó bajo el fallo')
                       : pilotVisualState === 'hot'
-                        ? 'Sobrecalentamiento por carga alta'
-                        : 'Infraestructura estabilizada'}
+                        ? t('Sobrecalentamiento por carga alta')
+                        : t('Infraestructura estabilizada')}
                   </div>
                   <p className="text-[11px] text-[var(--text-secondary)] leading-snug">
                     {pilotVisualState === 'down'
-                      ? 'Añade réplicas o quita la caída para devolver energía al rack.'
+                      ? t('Añade réplicas o quita la caída para devolver energía al rack.')
                       : pilotVisualState === 'hot'
-                        ? 'Enciende la caché Redis o escala réplicas para enfriar el sistema.'
-                        : 'p95 fluido, 0% errores y carga equilibrada.'}
+                        ? t('Enciende la caché Redis o escala réplicas para enfriar el sistema.')
+                        : t('p95 fluido, 0% errores y carga equilibrada.')}
                   </p>
                   <div className="font-mono-tech text-[10.5px] text-[var(--text-muted)]">
-                    p95 {simResult.p95LatencyMs} ms · API {simResult.apiCpuPct}% · BD {simResult.dbCpuPct}%
+                    {t('p95 {p95} ms · API {api}% · BD {db}%', {
+                      p95: simResult.p95LatencyMs,
+                      api: simResult.apiCpuPct,
+                      db: simResult.dbCpuPct,
+                    })}
                   </div>
                 </div>
               </div>
@@ -642,13 +668,13 @@ export function LessonWorkspace() {
               className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] overflow-hidden"
             >
               <summary className="cursor-pointer px-3 py-2 text-[11px] font-mono-tech uppercase tracking-wider text-[var(--olive)] flex items-center justify-between">
-                <span>Diorama 3D · Módulo {mod.number}</span>
-                <span className="text-[10px] text-[var(--text-muted)]">Maqueta</span>
+                <span>{t('Diorama 3D · Módulo {n}', { n: mod.number })}</span>
+                <span className="text-[10px] text-[var(--text-muted)]">{t('Maqueta')}</span>
               </summary>
               <div className="border-t border-[var(--border-subtle)] bg-[#faf6ee]">
                 <img
                   src={`/assets/dioramas/${mod.id}.jpg`}
-                  alt={`Diorama 3D del Módulo ${mod.number}: ${mod.title}`}
+                  alt={t('Diorama 3D del Módulo {n}: {title}', { n: mod.number, title: mod.title })}
                   loading="lazy"
                   className="w-full aspect-[16/9] object-cover"
                 />
@@ -676,7 +702,7 @@ export function LessonWorkspace() {
                   ) : (
                     <Target className="h-3.5 w-3.5" />
                   )}
-                  {missionEval.passed ? '¡Mini-misión completada!' : lesson.mission.title}
+                  {missionEval.passed ? t('¡Mini-misión completada!') : lesson.mission.title}
                 </span>
               </div>
               <p className="text-[var(--text-primary)] leading-relaxed">
@@ -692,7 +718,7 @@ export function LessonWorkspace() {
                   className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--amber-border)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-[11px] font-mono-tech font-semibold text-[var(--text-primary)] hover:border-[var(--amber)] cursor-pointer"
                 >
                   <Sliders className="h-3 w-3 text-[var(--amber)]" />
-                  Cargar escenario en el simulador
+                  {t('Cargar escenario en el simulador')}
                 </button>
               )}
             </div>
@@ -703,7 +729,7 @@ export function LessonWorkspace() {
             <div className="rounded-xl border border-[var(--blue-border)] bg-[var(--blue-soft)] p-3.5 text-xs space-y-2">
               <div className="flex items-center gap-1.5 font-mono-tech uppercase font-bold text-[var(--blue)]">
                 <Dumbbell className="h-3.5 w-3.5" />
-                Practica esto
+                {t('Practica esto')}
               </div>
               <div className="flex flex-col gap-1.5">
                 {relatedPractice.map((item) => (
@@ -715,7 +741,7 @@ export function LessonWorkspace() {
                   >
                     <span>
                       <span className="font-mono-tech text-[10px] uppercase text-[var(--text-muted)] mr-1.5">
-                        {item.kind === 'audit' ? 'Auditoría IA' : 'Reto'}
+                        {item.kind === 'audit' ? t('Auditoría IA') : t('Reto')}
                       </span>
                       {item.title}
                     </span>
@@ -734,7 +760,7 @@ export function LessonWorkspace() {
             >
               <summary className="flex cursor-pointer items-center gap-1.5 font-mono-tech uppercase tracking-wider font-semibold text-[var(--text-secondary)]">
                 <Library className="h-3.5 w-3.5" aria-hidden="true" />
-                Fuentes de esta lección ({lesson.references.length})
+                {t('Fuentes de esta lección ({n})', { n: lesson.references.length })}
               </summary>
               <ol className="mt-2.5 space-y-2 list-decimal pl-4">
                 {lesson.references.map((ref) => (
@@ -747,7 +773,7 @@ export function LessonWorkspace() {
                     >
                       {ref.title}
                       <ExternalLink className="ml-1 inline h-3 w-3 align-[-2px]" aria-hidden="true" />
-                      <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                      <span className="sr-only"> {t('(se abre en una pestaña nueva)')}</span>
                     </a>
                     <span className="text-[var(--text-muted)]">
                       {' '}
@@ -755,9 +781,9 @@ export function LessonWorkspace() {
                     </span>
                     <span
                       className={`font-mono-tech text-[10px] uppercase ${CONFIDENCE_STYLE[ref.confidence]}`}
-                      title="Confianza de la fuente"
+                      title={t('Confianza de la fuente')}
                     >
-                      confianza {ref.confidence}
+                      {t('confianza {level}', { level: t(ref.confidence) })}
                     </span>
                     {ref.note && <div className="text-[var(--text-muted)]">{ref.note}</div>}
                   </li>
@@ -775,7 +801,7 @@ export function LessonWorkspace() {
             >
               <div>
                 <div className="text-[10px] font-mono-tech uppercase text-[var(--olive)]">
-                  Siguiente lección
+                  {t('Siguiente lección')}
                 </div>
                 <div className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
                   {nextLesson.title}
@@ -797,7 +823,7 @@ export function LessonWorkspace() {
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] disabled:opacity-40 disabled:cursor-not-allowed hover:border-[var(--text-secondary)] cursor-pointer"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                Atrás
+                {t('Atrás')}
               </button>
 
               <button
@@ -807,23 +833,23 @@ export function LessonWorkspace() {
                 className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--olive-border)] bg-[var(--olive-soft)] px-3 py-2 text-xs font-semibold text-[var(--olive)] disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-105 cursor-pointer"
               >
                 {!isFinalStep
-                  ? `Siguiente: ${lesson.steps[safeIndex + 1].shortTitle}`
-                  : 'Lección completada'}
+                  ? t('Siguiente: {title}', { title: lesson.steps[safeIndex + 1].shortTitle })
+                  : t('Lección completada')}
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
 
             <div className="flex items-center justify-center gap-3 text-[10px] font-mono-tech text-[var(--text-muted)]">
-              <span>← → paso</span>
-              <span>R repetir</span>
-              <span>Space pausar</span>
+              <span>{t('← → paso')}</span>
+              <span>{t('R repetir')}</span>
+              <span>{t('Space pausar')}</span>
             </div>
           </div>
 
           {/* You'll learn auto-checking list */}
           <div className="hidden sm:block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
             <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-              Qué aprenderás
+              {t('Qué aprenderás')}
             </div>
             <ul className="space-y-1.5">
               {lesson.youWillLearn.map((item, idx) => {

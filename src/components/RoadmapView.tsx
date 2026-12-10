@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCircle2, Clock, GraduationCap, Lock, Play, Sparkles } from 'lucide-react'
 import { COURSE_LEVELS, COURSE_MODULES, LESSONS, getAvailableLessons } from '../data/curriculum'
+import { useLessonLocalizer, useLocalizedCurriculum, useT } from '../i18n'
 import { useAppStore } from '../store/useAppStore'
 
 export function RoadmapView() {
@@ -7,6 +8,9 @@ export function RoadmapView() {
   const semesterFocusOnly = useAppStore((s) => s.semesterFocusOnly)
   const setSemesterFocusOnly = useAppStore((s) => s.setSemesterFocusOnly)
   const openLesson = useAppStore((s) => s.openLesson)
+  const t = useT()
+  const localize = useLessonLocalizer()
+  const curriculum = useLocalizedCurriculum()
 
   const available = getAvailableLessons()
   const completedCount = completedLessons.filter((id) =>
@@ -21,15 +25,18 @@ export function RoadmapView() {
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-3 py-1 text-xs font-mono-tech text-[var(--olive)]">
               <Sparkles className="h-3.5 w-3.5" />
-              {COURSE_LEVELS.length} Niveles · {available.length} Lecciones Animadas · 12 Retos 3D · Lab Local $0
+              {t('{levels} Niveles · {lessons} Lecciones Animadas · 12 Retos 3D · Lab Local $0', {
+                levels: COURSE_LEVELS.length,
+                lessons: available.length,
+              })}
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-              Aprende Diseño de Sistemas viendo cómo respira la arquitectura
+              {t('Aprende Diseño de Sistemas viendo cómo respira la arquitectura')}
             </h1>
             <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-              4 niveles progresivos y 9 módulos explicados en términos sencillos, con diagramas
-              isométricos animados paso a paso y un simulador en vivo para probar qué pasa cuando
-              sube el tráfico o cae un servidor.
+              {t(
+                '4 niveles progresivos y 9 módulos explicados en términos sencillos, con diagramas isométricos animados paso a paso y un simulador en vivo para probar qué pasa cuando sube el tráfico o cae un servidor.',
+              )}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
@@ -38,7 +45,7 @@ export function RoadmapView() {
                 className="inline-flex items-center gap-2 rounded-xl border border-[var(--olive-border)] bg-[var(--olive)] px-4 py-2.5 text-sm font-semibold text-[#181613] hover:brightness-110 transition-all cursor-pointer"
               >
                 <Play className="h-4 w-4 fill-current" />
-                Empezar Lección 1
+                {t('Empezar Lección 1')}
               </button>
 
               <button
@@ -51,7 +58,7 @@ export function RoadmapView() {
                 }`}
               >
                 <GraduationCap className="h-4 w-4" />
-                {semesterFocusOnly ? 'Filtro 4.º semestre: ACTIVO' : 'Resaltar ruta 4.º semestre'}
+                {semesterFocusOnly ? t('Filtro 4.º semestre: ACTIVO') : t('Resaltar ruta 4.º semestre')}
               </button>
             </div>
           </div>
@@ -59,7 +66,7 @@ export function RoadmapView() {
           {/* Progress Summary Card */}
           <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-4 min-w-[230px] space-y-3">
             <div className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-              Tu progreso actual
+              {t('Tu progreso actual')}
             </div>
             <div className="flex items-baseline justify-between">
               <span className="font-display text-3xl font-bold text-[var(--olive)]">
@@ -69,7 +76,7 @@ export function RoadmapView() {
                 </span>
               </span>
               <span className="font-mono-tech text-xs text-[var(--text-secondary)]">
-                Nivel 1 listo
+                {t('lecciones completadas')}
               </span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
@@ -81,15 +88,16 @@ export function RoadmapView() {
               />
             </div>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Tu avance se guarda automáticamente en este navegador (sin cuenta, 100% gratis).
+              {t('Tu avance se guarda automáticamente en este navegador (sin cuenta, 100% gratis).')}
             </p>
           </div>
         </section>
 
         {/* 4 Progressive Levels */}
         <div className="space-y-6">
-          {COURSE_LEVELS.map((level) => {
-            const levelModules = COURSE_MODULES.filter((m) => m.levelId === level.id)
+          {COURSE_LEVELS.map((sourceLevel) => {
+            const level = curriculum.level(sourceLevel)
+            const levelModules = COURSE_MODULES.filter((m) => m.levelId === level.id).map(curriculum.module)
 
             return (
               <section
@@ -119,9 +127,9 @@ export function RoadmapView() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {levelModules.map((mod) => {
-                    const modLessons = LESSONS.filter((l) => l.moduleId === mod.id).filter(
-                      (l) => !semesterFocusOnly || l.recommended4thSem,
-                    )
+                    const modLessons = LESSONS.filter((l) => l.moduleId === mod.id)
+                      .filter((l) => !semesterFocusOnly || l.recommended4thSem)
+                      .map(localize)
                     if (semesterFocusOnly && modLessons.length === 0) return null
 
                     return (
@@ -132,7 +140,7 @@ export function RoadmapView() {
                         <div className="relative overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[#faf6ee]">
                           <img
                             src={`/assets/dioramas/${mod.id}.jpg`}
-                            alt={`Diorama 3D del Módulo ${mod.number}: ${mod.title}`}
+                            alt={t('Diorama 3D del Módulo {n}: {title}', { n: mod.number, title: mod.title })}
                             loading="lazy"
                             className="w-full aspect-[16/7] object-cover object-center"
                           />
@@ -140,7 +148,7 @@ export function RoadmapView() {
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <div className="font-mono-tech text-[11px] text-[var(--text-muted)]">
-                              MÓDULO {mod.number}
+                              {t('MÓDULO {n}', { n: mod.number })}
                             </div>
                             <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
                               {mod.title}
@@ -151,7 +159,7 @@ export function RoadmapView() {
                           </div>
                           {mod.recommended4thSem && (
                             <span className="shrink-0 rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-2 py-0.5 text-[10px] font-mono-tech text-[var(--olive)]">
-                              4.º sem
+                              {t('4.º sem')}
                             </span>
                           )}
                         </div>
@@ -192,13 +200,13 @@ export function RoadmapView() {
                                       {lesson.durationMin} min
                                     </span>
                                     <span>·</span>
-                                    <span>{lesson.steps.length} pasos 3D</span>
+                                    <span>{t('{n} pasos 3D', { n: lesson.steps.length })}</span>
                                     <span>·</span>
-                                    <span>{lesson.difficulty}</span>
+                                    <span>{t(lesson.difficulty)}</span>
                                     {lesson.mission && (
                                       <>
                                         <span>·</span>
-                                        <span className="text-[var(--olive)]">Mini-misión</span>
+                                        <span className="text-[var(--olive)]">{t('Mini-misión')}</span>
                                       </>
                                     )}
                                     {!lesson.available && lesson.releaseTag && (

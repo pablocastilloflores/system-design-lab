@@ -4,6 +4,7 @@ import { CommandPalette } from './components/CommandPalette'
 import { CourseSidebar } from './components/CourseSidebar'
 import { TopBar } from './components/TopBar'
 import { getLessonById } from './data/curriculum'
+import { msg, tNow, useLocale, useT } from './i18n'
 import { type AppView, useAppStore } from './store/useAppStore'
 import { buildHashRoute, parseHashRoute } from './utils/hashRouter'
 
@@ -31,7 +32,7 @@ class ViewErrorBoundary extends Component<
   state = { hasError: false, message: '' }
 
   static getDerivedStateFromError(error: Error) {
-    return { hasError: true, message: error?.message || 'Error inesperado al cargar esta vista.' }
+    return { hasError: true, message: error?.message || tNow('Error inesperado al cargar esta vista.') }
   }
 
   componentDidCatch(error: Error, _info: ErrorInfo) {
@@ -55,11 +56,12 @@ class ViewErrorBoundary extends Component<
         <div className="flex flex-1 items-center justify-center p-6">
           <div className="max-w-md rounded-xl border border-[var(--coral-border)] bg-[var(--bg-surface)] p-5 space-y-3 text-center shadow-sm">
             <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
-              Nueva versión desplegada o error al cargar la vista
+              {tNow('Nueva versión desplegada o error al cargar la vista')}
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
-              Si dejaste la pestaña abierta durante un despliegue nuevo en Vercel, recarga para
-              obtener los archivos actualizados.
+              {tNow(
+                'Si dejaste la pestaña abierta durante un despliegue nuevo en Vercel, recarga para obtener los archivos actualizados.',
+              )}
             </p>
             <p className="rounded bg-[var(--bg-stage)] px-2.5 py-1.5 font-mono-tech text-[11px] text-[var(--coral)] break-words">
               {this.state.message}
@@ -69,7 +71,7 @@ class ViewErrorBoundary extends Component<
               onClick={() => window.location.reload()}
               className="inline-flex items-center justify-center rounded-lg border border-[var(--olive-border)] bg-[var(--olive)] px-4 py-2 text-xs font-mono-tech font-bold text-[#fcf9f2] hover:brightness-105 cursor-pointer"
             >
-              Recargar aplicación
+              {tNow('Recargar aplicación')}
             </button>
           </div>
         </div>
@@ -96,11 +98,11 @@ const ReferenceView = lazy(() =>
 )
 
 const MOBILE_TABS: Array<{ id: AppView; label: string }> = [
-  { id: 'roadmap', label: 'Mapa' },
-  { id: 'learn', label: 'Aprender' },
-  { id: 'practice', label: 'Práctica' },
-  { id: 'lab', label: 'Laboratorio' },
-  { id: 'cheatsheets', label: 'Referencia' },
+  { id: 'roadmap', label: msg('Mapa') },
+  { id: 'learn', label: msg('Aprender') },
+  { id: 'practice', label: msg('Práctica') },
+  { id: 'lab', label: msg('Laboratorio') },
+  { id: 'cheatsheets', label: msg('Referencia') },
 ]
 
 export default function App() {
@@ -110,9 +112,17 @@ export default function App() {
   const setView = useAppStore((s) => s.setView)
   const openLesson = useAppStore((s) => s.openLesson)
 
+  const t = useT()
+  const locale = useLocale()
   const [searchOpen, setSearchOpen] = useState(false)
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
   const hydratedHashRef = useRef(false)
+
+  // Idioma de la página (lectores de pantalla, traductor del navegador) y título de la pestaña
+  useEffect(() => {
+    document.documentElement.lang = locale
+    document.title = t('System Design Lab · Arquitectura Interactiva')
+  }, [locale, t])
 
   // Hydrate initial route from URL hash and listen for browser Back/Forward
   useEffect(() => {
@@ -176,28 +186,28 @@ export default function App() {
           <div className="relative z-10 flex h-full flex-col bg-[var(--bg-surface)] border-r border-[var(--border-strong)] shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3 py-2.5">
               <div className="flex flex-wrap gap-1">
-                {MOBILE_TABS.map((t) => (
+                {MOBILE_TABS.map((tab) => (
                   <button
-                    key={t.id}
+                    key={tab.id}
                     type="button"
                     onClick={() => {
-                      setView(t.id)
+                      setView(tab.id)
                       setMobileDrawerOpen(false)
                     }}
                     className={`rounded px-2 py-1 text-[11px] font-mono-tech cursor-pointer ${
-                      activeView === t.id
+                      activeView === tab.id
                         ? 'bg-[var(--olive-soft)] text-[var(--olive)] font-semibold'
                         : 'text-[var(--text-secondary)]'
                     }`}
                   >
-                    {t.label}
+                    {t(tab.label)}
                   </button>
                 ))}
               </div>
               <button
                 type="button"
                 onClick={() => setMobileDrawerOpen(false)}
-                aria-label="Cerrar menú"
+                aria-label={t('Cerrar menú')}
                 className="p-1 text-[var(--text-secondary)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -217,7 +227,7 @@ export default function App() {
             <div
               className="flex flex-1 flex-col gap-4 p-6 max-w-6xl w-full mx-auto animate-pulse"
               aria-busy="true"
-              aria-label="Cargando vista interactiva"
+              aria-label={t('Cargando vista interactiva')}
             >
               <div className="h-7 w-64 rounded-lg bg-[var(--border-subtle)]" />
               <div className="h-4 w-96 max-w-full rounded bg-[var(--border-subtle)]/70" />
