@@ -4,6 +4,7 @@ import { CommandPalette } from './components/CommandPalette'
 import { CourseSidebar } from './components/CourseSidebar'
 import { TopBar } from './components/TopBar'
 import { getLessonById } from './data/curriculum'
+import { msg, tNow, useLocale, useT } from './i18n'
 import { type AppView, useAppStore } from './store/useAppStore'
 import { buildHashRoute, parseHashRoute } from './utils/hashRouter'
 
@@ -31,7 +32,7 @@ class ViewErrorBoundary extends Component<
   state = { hasError: false, message: '' }
 
   static getDerivedStateFromError(error: Error) {
-    return { hasError: true, message: error?.message || 'Error inesperado al cargar esta vista.' }
+    return { hasError: true, message: error?.message || tNow('Error inesperado al cargar esta vista.') }
   }
 
   componentDidCatch(error: Error, _info: ErrorInfo) {
@@ -55,11 +56,12 @@ class ViewErrorBoundary extends Component<
         <div className="flex flex-1 items-center justify-center p-6">
           <div className="max-w-md rounded-xl border border-[var(--coral-border)] bg-[var(--bg-surface)] p-5 space-y-3 text-center shadow-sm">
             <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
-              Nueva versión desplegada o error al cargar la vista
+              {tNow('Nueva versión desplegada o error al cargar la vista')}
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
-              Si dejaste la pestaña abierta durante un despliegue nuevo en Vercel, recarga para
-              obtener los archivos actualizados.
+              {tNow(
+                'Si dejaste la pestaña abierta durante un despliegue nuevo en Vercel, recarga para obtener los archivos actualizados.',
+              )}
             </p>
             <p className="rounded bg-[var(--bg-stage)] px-2.5 py-1.5 font-mono-tech text-[11px] text-[var(--coral)] break-words">
               {this.state.message}
@@ -69,7 +71,7 @@ class ViewErrorBoundary extends Component<
               onClick={() => window.location.reload()}
               className="inline-flex items-center justify-center rounded-lg border border-[var(--olive-border)] bg-[var(--olive)] px-4 py-2 text-xs font-mono-tech font-bold text-[#fcf9f2] hover:brightness-105 cursor-pointer"
             >
-              Recargar aplicación
+              {tNow('Recargar aplicación')}
             </button>
           </div>
         </div>
@@ -97,13 +99,16 @@ const DesignLabView = lazy(() =>
 const ReferenceView = lazy(() =>
   import('./components/SecondaryViews').then((m) => ({ default: m.ReferenceView })),
 )
+const TrailerModal = lazy(() =>
+  import('./components/TrailerModal').then((m) => ({ default: m.TrailerModal })),
+)
 
 const MOBILE_TABS: Array<{ id: AppView; label: string; icon: typeof Map }> = [
-  { id: 'roadmap', label: 'Mapa', icon: Map },
-  { id: 'learn', label: 'Aprender', icon: BookOpen },
-  { id: 'practice', label: 'Práctica', icon: Sparkles },
-  { id: 'lab', label: 'Lab', icon: FlaskConical },
-  { id: 'cheatsheets', label: 'Guías', icon: Table2 },
+  { id: 'roadmap', label: msg('Mapa'), icon: Map },
+  { id: 'learn', label: msg('Aprender'), icon: BookOpen },
+  { id: 'practice', label: msg('Práctica'), icon: Sparkles },
+  { id: 'lab', label: msg('Lab'), icon: FlaskConical },
+  { id: 'cheatsheets', label: msg('Guías'), icon: Table2 },
 ]
 
 export default function App() {
@@ -115,9 +120,18 @@ export default function App() {
   const openModule = useAppStore((s) => s.openModule)
   const openLesson = useAppStore((s) => s.openLesson)
 
+  const t = useT()
+  const locale = useLocale()
   const [searchOpen, setSearchOpen] = useState(false)
+  const [trailerOpen, setTrailerOpen] = useState(true)
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
   const hydratedHashRef = useRef(false)
+
+  // Idioma de la página (lectores de pantalla, traductor del navegador) y título de la pestaña
+  useEffect(() => {
+    document.documentElement.lang = locale
+    document.title = t('System Design Lab · Arquitectura Interactiva')
+  }, [locale, t])
 
   // Hydrate initial route from URL hash and listen for browser Back/Forward
   useEffect(() => {
@@ -177,12 +191,13 @@ export default function App() {
       }`}
     >
       <a href="#contenido-principal" className="skip-link">
-        Saltar al contenido principal
+        {t('Saltar al contenido principal')}
       </a>
       {!isPresentation && (
         <TopBar
           activeView={activeView}
           onSelectView={setView}
+          onOpenTrailer={() => setTrailerOpen(true)}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenMobileMenu={() => setMobileDrawerOpen(true)}
         />
@@ -193,7 +208,7 @@ export default function App() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Índice del curso"
+          aria-label={t('Índice del curso')}
           className="fixed inset-0 z-50 flex lg:hidden"
         >
           <div
@@ -203,28 +218,28 @@ export default function App() {
           <div className="relative z-10 flex h-full flex-col bg-[var(--bg-surface)] border-r border-[var(--border-strong)] shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3 py-2.5">
               <div className="flex flex-wrap gap-1">
-                {MOBILE_TABS.map((t) => (
+                {MOBILE_TABS.map((tab) => (
                   <button
-                    key={t.id}
+                    key={tab.id}
                     type="button"
                     onClick={() => {
-                      setView(t.id)
+                      setView(tab.id)
                       setMobileDrawerOpen(false)
                     }}
                     className={`rounded px-2 py-1 text-[11px] font-mono-tech cursor-pointer ${
-                      activeView === t.id
+                      activeView === tab.id
                         ? 'bg-[var(--olive-soft)] text-[var(--olive)] font-semibold'
                         : 'text-[var(--text-secondary)]'
                     }`}
                   >
-                    {t.label}
+                    {t(tab.label)}
                   </button>
                 ))}
               </div>
               <button
                 type="button"
                 onClick={() => setMobileDrawerOpen(false)}
-                aria-label="Cerrar menú"
+                aria-label={t('Cerrar menú')}
                 className="p-1 text-[var(--text-secondary)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -245,7 +260,7 @@ export default function App() {
               <div
                 className="flex flex-1 flex-col gap-4 p-6 max-w-6xl w-full mx-auto animate-pulse"
                 aria-busy="true"
-                aria-label="Cargando vista interactiva"
+                aria-label={t('Cargando vista interactiva')}
               >
                 <div className="h-7 w-64 rounded-lg bg-[var(--border-subtle)]" />
                 <div className="h-4 w-96 max-w-full rounded bg-[var(--border-subtle)]/70" />
@@ -257,7 +272,9 @@ export default function App() {
             }
           >
             {activeView === 'presentation' && <PresentationView />}
-            {activeView === 'roadmap' && <RoadmapView />}
+            {activeView === 'roadmap' && (
+              <RoadmapView onOpenTrailer={() => setTrailerOpen(true)} />
+            )}
             {activeView === 'learn' && <LessonWorkspace />}
             {activeView === 'cheatsheets' && <ReferenceView />}
             {activeView === 'practice' && <PracticeView />}
@@ -269,7 +286,7 @@ export default function App() {
       {/* Thumb-friendly Fixed Bottom Navigation Bar for Smartphones (< lg) */}
       {!isPresentation && (
         <nav
-          aria-label="Navegación móvil"
+          aria-label={t('Navegación móvil')}
           className="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 lg:hidden border-t border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]"
         >
           <div className="grid grid-cols-5">
@@ -289,7 +306,7 @@ export default function App() {
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{tab.label}</span>
+                  <span className="truncate">{t(tab.label)}</span>
                 </button>
               )
             })}
@@ -299,6 +316,18 @@ export default function App() {
 
       {/* Native <dialog closedby="any"> Search Command Palette */}
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
+
+      {/* Cinema Trailer Modal: opens automatically on page load & when clicking "System Design" */}
+      <Suspense fallback={null}>
+        <TrailerModal
+          open={trailerOpen}
+          onClose={() => setTrailerOpen(false)}
+          onStartCourse={() => {
+            setTrailerOpen(false)
+            openModule('01-fundamentos')
+          }}
+        />
+      </Suspense>
     </div>
   )
 }

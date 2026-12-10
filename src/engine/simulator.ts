@@ -53,12 +53,43 @@ export const DEFAULT_SIM_PARAMS: SimulationParams = {
 export type BottleneckType = 'none' | 'api' | 'database' | 'network' | 'outage'
 export type SystemHealth = 'healthy' | 'degraded' | 'critical'
 
+/**
+ * Texto fuente (español) con variables {nombre}: la interfaz lo traduce con t(source, vars)
+ * (ver src/i18n). Las variables de texto también pasan por t(), así se traducen etiquetas.
+ */
+export interface InsightText {
+  source: string
+  vars?: Record<string, string | number>
+}
+
 export interface WhatChangedInsight {
   title: string
   summary: string
   reason: string
   tip: string
   deltaLatencyMs?: number
+  /** Los mismos textos sin rellenar, para traducirlos en la interfaz. */
+  texts: { title: InsightText; summary: InsightText; reason: InsightText; tip: InsightText }
+}
+
+function fillText({ source, vars }: InsightText): string {
+  if (!vars) return source
+  return source.replace(/\{(\w+)\}/g, (whole, name: string) => (name in vars ? String(vars[name]) : whole))
+}
+
+/** Arma un insight a partir de textos fuente: los campos string quedan en español como siempre. */
+function makeInsight(
+  texts: WhatChangedInsight['texts'],
+  deltaLatencyMs?: number,
+): WhatChangedInsight {
+  return {
+    title: fillText(texts.title),
+    summary: fillText(texts.summary),
+    reason: fillText(texts.reason),
+    tip: fillText(texts.tip),
+    deltaLatencyMs,
+    texts,
+  }
 }
 
 export interface SimulationResult {
@@ -133,13 +164,15 @@ export function runSimulation(
       consistencyRiskPct: 0,
       bottleneck: 'outage',
       health: 'critical',
-      insight: {
-        title: 'Caída total del servicio (Punto único de fallo)',
-        summary: 'El único servidor API se cayó y el 100% de las peticiones fallan.',
-        reason:
-          'Con 1 sola réplica no existe redundancia: cualquier fallo de hardware o despliegue deja a todos los usuarios sin respuesta.',
-        tip: 'Sube las réplicas al menos a 2 para que el balanceador redirija el tráfico al nodo sano.',
-      },
+      insight: makeInsight({
+        title: { source: 'Caída total del servicio (Punto único de fallo)' },
+        summary: { source: 'El único servidor API se cayó y el 100% de las peticiones fallan.' },
+        reason: {
+          source:
+            'Con 1 sola réplica no existe redundancia: cualquier fallo de hardware o despliegue deja a todos los usuarios sin respuesta.',
+        },
+        tip: { source: 'Sube las réplicas al menos a 2 para que el balanceador redirija el tráfico al nodo sano.' },
+      }),
     }
     return outageResult
   }
@@ -380,57 +413,131 @@ function buildInsight(ctx: {
   const { params, p95LatencyMs, apiCpuPct, dbCpuPct, cacheHitRatePct, errorRatePct, healthyReplicas, bottleneck, profileLabel, deltaLatencyMs } = ctx
 
   if (bottleneck === 'database') {
-    return {
-      title: 'Cuello de botella en la Base de Datos',
-      summary: `La BD está al ${dbCpuPct}% de CPU y dispara la latencia p95 a ${p95LatencyMs} ms${errorRatePct > 0 ? ` con ${errorRatePct}% de errores` : ''}.`,
-      reason: params.cacheEnabled
-        ? `Aunque la caché absorbe ${cacheHitRatePct}% de las lecturas, las peticiones restantes superan la capacidad de una sola BD.`
-        : 'Sin caché activa, casi todas las consultas llegan directo al disco/CPU de la base de datos.',
-      tip: params.cacheEnabled
-        ? 'Aumenta el TTL de caché o reduce el tráfico QPS; en Nivel 2 veremos réplicas de lectura y sharding.'
-        : 'Activa la caché (Redis) para responder lecturas repetidas en ~2 ms sin tocar la base de datos.',
+    return makeInsight(
+      {
+        title: { source: 'Cuello de botella en la Base de Datos' },
+        summary:
+          errorRatePct > 0
+            ? {
+                source: 'La BD está al {db}% de CPU y dispara la latencia p95 a {p95} ms con {err}% de errores.',
+                vars: { db: dbCpuPct, p95: p95LatencyMs, err: errorRatePct },
+              }
+            : {
+                source: 'La BD está al {db}% de CPU y dispara la latencia p95 a {p95} ms.',
+                vars: { db: dbCpuPct, p95: p95LatencyMs },
+              },
+        reason: params.cacheEnabled
+          ? {
+              source:
+                'Aunque la caché absorbe {hit}% de las lecturas, las peticiones restantes superan la capacidad de una sola BD.',
+              vars: { hit: cacheHitRatePct },
+            }
+          : { source: 'Sin caché activa, casi todas las consultas llegan directo al disco/CPU de la base de datos.' },
+        tip: params.cacheEnabled
+          ? {
+              source:
+                'Aumenta el TTL de caché o reduce el tráfico QPS; en Nivel 2 veremos réplicas de lectura y sharding.',
+            }
+          : {
+              source:
+                'Activa la caché (Redis) para responder lecturas repetidas en ~2 ms sin tocar la base de datos.',
+            },
+      },
       deltaLatencyMs,
-    }
+    )
   }
 
   if (bottleneck === 'api') {
-    return {
-      title: 'Servidores API saturados',
-      summary: `Cada réplica activa (${healthyReplicas}) corre al ${apiCpuPct}% de CPU con latencia p95 de ${p95LatencyMs} ms.`,
-      reason: params.nodeFailure
-        ? `Al caerse un servidor, las ${healthyReplicas} réplicas restantes tuvieron que absorber todo el tráfico de ${params.qps} QPS.`
-        : `El tráfico actual (${params.qps} QPS) con ${profileLabel} supera la capacidad cómoda de tus servidores API.`,
-      tip: 'Agrega más réplicas detrás del balanceador de carga o cambia a un protocolo más ligero como gRPC.',
+    return makeInsight(
+      {
+        title: { source: 'Servidores API saturados' },
+        summary: {
+          source: 'Cada réplica activa ({replicas}) corre al {api}% de CPU con latencia p95 de {p95} ms.',
+          vars: { replicas: healthyReplicas, api: apiCpuPct, p95: p95LatencyMs },
+        },
+        reason: params.nodeFailure
+          ? {
+              source:
+                'Al caerse un servidor, las {replicas} réplicas restantes tuvieron que absorber todo el tráfico de {qps} QPS.',
+              vars: { replicas: healthyReplicas, qps: params.qps },
+            }
+          : {
+              source:
+                'El tráfico actual ({qps} QPS) con {profile} supera la capacidad cómoda de tus servidores API.',
+              vars: { qps: params.qps, profile: profileLabel },
+            },
+        tip: {
+          source:
+            'Agrega más réplicas detrás del balanceador de carga o cambia a un protocolo más ligero como gRPC.',
+        },
+      },
       deltaLatencyMs,
-    }
+    )
   }
 
   if (params.nodeFailure) {
-    return {
-      title: 'Fallo de nodo absorbido sin caída',
-      summary: `Un servidor se cayó, pero las ${healthyReplicas} réplicas sanas mantienen el servicio vivo (${p95LatencyMs} ms p95).`,
-      reason:
-        'Al tener varias réplicas sin estado detrás de un balanceador de carga, el tráfico se redirige automáticamente.',
-      tip: 'Observa cómo sube la CPU de las réplicas restantes: siempre diseña con margen (N+1) para tolerar caídas.',
+    return makeInsight(
+      {
+        title: { source: 'Fallo de nodo absorbido sin caída' },
+        summary: {
+          source:
+            'Un servidor se cayó, pero las {replicas} réplicas sanas mantienen el servicio vivo ({p95} ms p95).',
+          vars: { replicas: healthyReplicas, p95: p95LatencyMs },
+        },
+        reason: {
+          source:
+            'Al tener varias réplicas sin estado detrás de un balanceador de carga, el tráfico se redirige automáticamente.',
+        },
+        tip: {
+          source:
+            'Observa cómo sube la CPU de las réplicas restantes: siempre diseña con margen (N+1) para tolerar caídas.',
+        },
+      },
       deltaLatencyMs,
-    }
+    )
   }
 
   if (params.cacheEnabled && cacheHitRatePct >= 65) {
-    return {
-      title: `Caché protegiendo la BD (${cacheHitRatePct}% de aciertos)`,
-      summary: `Latencia p95 en ${p95LatencyMs} ms con solo ${dbCpuPct}% de CPU en la base de datos.`,
-      reason: `La memoria RAM responde la mayoría de lecturas en milisegundos, evitando consultas repetidas a disco.`,
-      tip: 'Prueba apagar la caché o subir los QPS para ver en vivo cuándo colapsa la base de datos.',
+    return makeInsight(
+      {
+        title: { source: 'Caché protegiendo la BD ({hit}% de aciertos)', vars: { hit: cacheHitRatePct } },
+        summary: {
+          source: 'Latencia p95 en {p95} ms con solo {db}% de CPU en la base de datos.',
+          vars: { p95: p95LatencyMs, db: dbCpuPct },
+        },
+        reason: {
+          source:
+            'La memoria RAM responde la mayoría de lecturas en milisegundos, evitando consultas repetidas a disco.',
+        },
+        tip: { source: 'Prueba apagar la caché o subir los QPS para ver en vivo cuándo colapsa la base de datos.' },
+      },
       deltaLatencyMs,
-    }
+    )
   }
 
-  return {
-    title: 'Sistema estable y con margen',
-    summary: `Operando con ${profileLabel} a ${p95LatencyMs} ms (p95), API al ${apiCpuPct}% y BD al ${dbCpuPct}%.`,
-    reason: `El tráfico de ${params.qps} QPS está bien distribuido entre ${healthyReplicas} ${healthyReplicas === 1 ? 'servidor' : 'servidores'} sin formar colas largas.`,
-    tip: 'Experimenta subiendo los QPS, cambiando el protocolo o inyectando una caída de nodo para observar la reacción.',
+  return makeInsight(
+    {
+      title: { source: 'Sistema estable y con margen' },
+      summary: {
+        source: 'Operando con {profile} a {p95} ms (p95), API al {api}% y BD al {db}%.',
+        vars: { profile: profileLabel, p95: p95LatencyMs, api: apiCpuPct, db: dbCpuPct },
+      },
+      reason:
+        healthyReplicas === 1
+          ? {
+              source: 'El tráfico de {qps} QPS está bien distribuido entre {replicas} servidor sin formar colas largas.',
+              vars: { qps: params.qps, replicas: healthyReplicas },
+            }
+          : {
+              source:
+                'El tráfico de {qps} QPS está bien distribuido entre {replicas} servidores sin formar colas largas.',
+              vars: { qps: params.qps, replicas: healthyReplicas },
+            },
+      tip: {
+        source:
+          'Experimenta subiendo los QPS, cambiando el protocolo o inyectando una caída de nodo para observar la reacción.',
+      },
+    },
     deltaLatencyMs,
-  }
+  )
 }

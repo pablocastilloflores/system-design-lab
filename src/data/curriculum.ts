@@ -34,7 +34,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
     badge: 'Nivel 4 · Sistemas completos',
     title: 'Diseño completo: 8 casos reales',
     subtitle:
-      'Junta todas las piezas para diseñar desde cero, primero a vista de pájaro (HLD) y luego en detalle (LLD): acortador de enlaces, chat, reservas, feed, notificaciones, pagos, búsqueda por cercanía y un asistente con IA.',
+      'Junta todas las piezas para diseñar desde cero, primero a vista de pájaro (HLD) y luego en detalle (LLD): acortador de enlaces, feed, búsqueda por cercanía, chat, reservas, notificaciones, pagos y, para cerrar, un asistente con IA.',
     recommendedNote: 'Para cuando domines los Niveles 1 a 3',
     moduleIds: ['09-sistemas-completos'],
   },

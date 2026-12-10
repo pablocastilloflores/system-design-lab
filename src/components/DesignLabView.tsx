@@ -16,6 +16,7 @@ import {
 import { useMemo, useState } from 'react'
 import type { ChoreographyHop, DiagramEdge, DiagramNode } from '../data/types'
 import { DEFAULT_SIM_PARAMS, type ProtocolType, runSimulation } from '../engine/simulator'
+import { msg, tSource, useT } from '../i18n'
 import { IsometricCanvas } from './IsometricCanvas'
 
 interface LabConfig {
@@ -44,18 +45,18 @@ const DEFAULT_LAB: LabConfig = {
 
 const PRESETS: Array<{ name: string; desc: string; config: LabConfig }> = [
   {
-    name: 'MVP Básico',
-    desc: '1 API + PostgreSQL sin caché',
+    name: msg('MVP Básico'),
+    desc: msg('1 API + PostgreSQL sin caché'),
     config: { cdn: false, lb: false, cache: false, queue: false, readReplica: false, replicas: 1, qps: 1100, nodeFailure: false, protocol: 'REST' },
   },
   {
-    name: 'Web Escala Media',
-    desc: 'CDN + LB + 3 APIs + Redis',
+    name: msg('Web Escala Media'),
+    desc: msg('CDN + LB + 3 APIs + Redis'),
     config: { cdn: true, lb: true, cache: true, queue: false, readReplica: false, replicas: 3, qps: 1800, nodeFailure: false, protocol: 'REST' },
   },
   {
-    name: 'Alta Escala Resiliente',
-    desc: 'Todo activo + gRPC + Réplica BD',
+    name: msg('Alta Escala Resiliente'),
+    desc: msg('Todo activo + gRPC + Réplica BD'),
     config: { cdn: true, lb: true, cache: true, queue: true, readReplica: true, replicas: 4, qps: 2800, nodeFailure: true, protocol: 'gRPC' },
   },
 ]
@@ -63,50 +64,51 @@ const PRESETS: Array<{ name: string; desc: string; config: LabConfig }> = [
 const LOCAL_LAB_EXPERIMENTS = [
   {
     id: 'race-seat',
-    badge: 'Solo Node 20+ · $0',
-    title: '1. Carrera de concurrencia: 100 compradores vs. 1 asiento',
-    goal: 'Comprueba cómo SELECT → pausa → UPDATE provoca doble venta masiva, mientras que UPDATE ... WHERE state = AVAILABLE RETURNING garantiza exactamente 1 ganador y 99 conflictos HTTP 409.',
+    badge: msg('Solo Node 20+ · $0'),
+    title: msg('1. Carrera de concurrencia: 100 compradores vs. 1 asiento'),
+    goal: msg('Comprueba cómo SELECT → pausa → UPDATE provoca doble venta masiva, mientras que UPDATE ... WHERE state = AVAILABLE RETURNING garantiza exactamente 1 ganador y 99 conflictos HTTP 409.'),
     command: 'node lab-local/scripts/race-seat-test.mjs',
     dockerAlt: 'node lab-local/scripts/race-seat-test.mjs --mode=postgres',
-    verify: 'Invariante: ganadores === 1 y conflictos === 99.',
+    verify: msg('Invariante: ganadores === 1 y conflictos === 99.'),
   },
   {
     id: 'load-bench',
-    badge: 'Solo Node 20+ · Sección 3.2',
-    title: '2. Benchmark HTTP reproducible con ficha auditable',
-    goal: 'Mide carga ofrecida vs. completada, tasa de errores y latencias p50/p95/p99 imprimiendo fecha, CPU, RAM y versión de runtime junto a cada número.',
+    badge: msg('Solo Node 20+ · Sección 3.2'),
+    title: msg('2. Benchmark HTTP reproducible con ficha auditable'),
+    goal: msg('Mide carga ofrecida vs. completada, tasa de errores y latencias p50/p95/p99 imprimiendo fecha, CPU, RAM y versión de runtime junto a cada número.'),
     command: 'node lab-local/scripts/load-bench.mjs --self-test --requests=120 --concurrency=12',
     dockerAlt: 'node lab-local/scripts/load-bench.mjs --url=http://localhost:5173/ --requests=200 --concurrency=20',
-    verify: 'Genera JSON etiquetado como "medición_local_reproducible" (nunca un supuesto sin contexto).',
+    verify: msg('Genera JSON etiquetado como "medición_local_reproducible" (nunca un supuesto sin contexto).'),
   },
   {
     id: 'mock-rag',
-    badge: 'Solo Node 20+ · Sin API keys',
-    title: '3. Adaptador RAG + ACL + Presupuesto de tokens ($0)',
-    goal: 'Demuestra filtrado de permisos por organización antes del LLM, clave de caché aislada (tenant + roles + versión) y rechazo HTTP 429 al agotar el presupuesto de tokens.',
+    badge: msg('Solo Node 20+ · Sin API keys'),
+    title: msg('3. Adaptador RAG + ACL + Presupuesto de tokens ($0)'),
+    goal: msg('Demuestra filtrado de permisos por organización antes del LLM, clave de caché aislada (tenant + roles + versión) y rechazo HTTP 429 al agotar el presupuesto de tokens.'),
     command: 'node lab-local/scripts/mock-rag-adapter.mjs',
-    verify: 'Invariante: 0 filtraciones entre org-alpha y org-beta + HIT en caché aislada + 429 controlado.',
+    verify: msg('Invariante: 0 filtraciones entre org-alpha y org-beta + HIT en caché aislada + 429 controlado.'),
   },
   {
     id: 'pg18-explain',
-    badge: 'Docker ($0) · PostgreSQL 18',
-    title: '4. EXPLAIN (ANALYZE, BUFFERS), Índice Compuesto y PG 18 Skip Scan',
-    goal: 'Carga 200,000 pedidos sintéticos, mide Seq Scan vs. Index Scan con buffers reales, prueba una consulta poco selectiva y comprueba el skip scan de PostgreSQL 18.',
+    badge: msg('Docker ($0) · PostgreSQL 18'),
+    title: msg('4. EXPLAIN (ANALYZE, BUFFERS), Índice Compuesto y PG 18 Skip Scan'),
+    goal: msg('Carga 200,000 pedidos sintéticos, mide Seq Scan vs. Index Scan con buffers reales, prueba una consulta poco selectiva y comprueba el skip scan de PostgreSQL 18.'),
     command: 'docker exec -i sdlab-postgres psql -U sdlab -d sdlab < lab-local/sql/01-indices-explain.sql',
-    verify: 'Compara "Shared Hit/Read Buffers" y "Execution Time" antes y después del índice.',
+    verify: msg('Compara "Shared Hit/Read Buffers" y "Execution Time" antes y después del índice.'),
   },
 ]
 
 const BENCHMARK_METADATA_FIELDS = [
-  'Fecha ISO + commit/versión',
-  'CPU, núcleos, RAM y disco',
-  'Carga ofrecida vs. completada',
-  'Calentamiento (warmup) y concurrencia',
-  'Tasa de errores + p50, p95, p99',
-  'Etiqueta: medición vs. supuesto',
+  msg('Fecha ISO + commit/versión'),
+  msg('CPU, núcleos, RAM y disco'),
+  msg('Carga ofrecida vs. completada'),
+  msg('Calentamiento (warmup) y concurrencia'),
+  msg('Tasa de errores + p50, p95, p99'),
+  msg('Etiqueta: medición vs. supuesto'),
 ]
 
 export function DesignLabView() {
+  const t = useT()
   const [labTab, setLabTab] = useState<'sandbox' | 'local'>('sandbox')
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [cfg, setCfg] = useState<LabConfig>(DEFAULT_LAB)
@@ -157,7 +159,7 @@ export function DesignLabView() {
     const ns: DiagramNode[] = [
       {
         id: 'client',
-        label: 'Clientes',
+        label: t('Clientes'),
         sublabel: `${cfg.qps.toLocaleString()} req/s`,
         kind: 'client',
         x: 95,
@@ -175,14 +177,14 @@ export function DesignLabView() {
       ns.push({
         id: 'cdn',
         label: 'CDN Edge',
-        sublabel: '−20% estáticos',
+        sublabel: t('−20% estáticos'),
         kind: 'cdn',
         x: 245,
         y: 115,
         tone: 'olive',
         status: 'highlighted',
       })
-      es.push({ id: 'e-c-cdn', from: 'client', to: 'cdn', type: 'response', label: 'Estáticos' })
+      es.push({ id: 'e-c-cdn', from: 'client', to: 'cdn', type: 'response', label: t('Estáticos') })
       seq.push({ edgeId: 'e-c-cdn', durationMs: 620, dwellMs: 140, burst: 'ok' })
     }
 
@@ -190,8 +192,8 @@ export function DesignLabView() {
       entryId = 'lb'
       ns.push({
         id: 'lb',
-        label: 'Balanceador',
-        sublabel: `Reparte a ×${cfg.replicas}`,
+        label: t('Balanceador'),
+        sublabel: t('Reparte a ×{n}', { n: cfg.replicas }),
         kind: 'lb',
         x: 265,
         y: 235,
@@ -209,8 +211,8 @@ export function DesignLabView() {
 
     ns.push({
       id: 'api',
-      label: cfg.lb ? `Pool API (×${cfg.replicas})` : '1 Servidor API',
-      sublabel: cfg.nodeFailure ? `${simResult.healthyReplicas} sanos` : 'Lógica negocio',
+      label: cfg.lb ? t('Pool API (×{n})', { n: cfg.replicas }) : t('1 Servidor API'),
+      sublabel: cfg.nodeFailure ? t('{n} sanos', { n: simResult.healthyReplicas }) : t('Lógica negocio'),
       kind: 'api',
       x: 445,
       y: 230,
@@ -221,7 +223,7 @@ export function DesignLabView() {
     if (cfg.cache) {
       ns.push({
         id: 'cache',
-        label: 'Caché Redis',
+        label: t('Caché Redis'),
         sublabel: 'RAM · 2 ms',
         kind: 'cache',
         x: 635,
@@ -229,14 +231,14 @@ export function DesignLabView() {
         tone: 'olive',
         status: 'highlighted',
       })
-      es.push({ id: 'e-api-cache', from: 'api', to: 'cache', type: 'response', label: 'HIT RAM' })
+      es.push({ id: 'e-api-cache', from: 'api', to: 'cache', type: 'response', label: t('HIT RAM') })
       seq.push({ edgeId: 'e-api-cache', durationMs: 580, dwellMs: 180, burst: 'ok' })
     }
 
     ns.push({
       id: 'db',
-      label: cfg.readReplica ? 'BD Líder + Réplica' : 'PostgreSQL',
-      sublabel: cfg.readReplica ? 'Lecturas repartidas' : 'BD única',
+      label: cfg.readReplica ? t('BD Líder + Réplica') : 'PostgreSQL',
+      sublabel: cfg.readReplica ? t('Lecturas repartidas') : t('BD única'),
       kind: 'db',
       x: 650,
       y: 245,
@@ -248,7 +250,7 @@ export function DesignLabView() {
       from: 'api',
       to: 'db',
       type: simResult.dbCpuPct >= 85 ? 'error' : 'request',
-      label: cfg.cache ? 'Solo misses' : '100% SQL',
+      label: cfg.cache ? t('Solo misses') : t('100% SQL'),
       dashed: cfg.cache,
     })
     seq.push({
@@ -262,15 +264,15 @@ export function DesignLabView() {
     if (cfg.queue) {
       ns.push({
         id: 'queue',
-        label: 'Cola Async',
-        sublabel: 'Tareas lentas',
+        label: t('Cola Async'),
+        sublabel: t('Tareas lentas'),
         kind: 'queue',
         x: 615,
         y: 365,
         tone: 'lavender',
         status: 'normal',
       })
-      es.push({ id: 'e-api-q', from: 'api', to: 'queue', type: 'event', label: 'Async', dashed: true })
+      es.push({ id: 'e-api-q', from: 'api', to: 'queue', type: 'event', label: t('Async'), dashed: true })
       seq.push({ edgeId: 'e-api-q', durationMs: 640, dwellMs: 200, parallelWithPrev: true })
     }
 
@@ -280,7 +282,7 @@ export function DesignLabView() {
       from: entryId === 'lb' ? 'lb' : 'api',
       to: 'client',
       type: simResult.errorRatePct > 0 ? 'error' : 'response',
-      label: simResult.errorRatePct > 0 ? `${simResult.errorRatePct}% err` : `${simResult.p95LatencyMs} ms`,
+      label: simResult.errorRatePct > 0 ? t('{n}% err', { n: simResult.errorRatePct }) : `${simResult.p95LatencyMs} ms`,
     })
     seq.push({
       edgeId: 'e-ret',
@@ -290,7 +292,7 @@ export function DesignLabView() {
     })
 
     return { nodes: ns, edges: es, sequence: seq }
-  }, [cfg, simResult])
+  }, [cfg, simResult, t])
 
   const monthlyCostUnits =
     (cfg.lb ? cfg.replicas : 1) * 25 +
@@ -309,14 +311,15 @@ export function DesignLabView() {
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 font-mono-tech text-xs uppercase text-[var(--olive)]">
               <FlaskConical className="h-3.5 w-3.5" />
-              Laboratorio Sandbox Interactivo
+              {t('Laboratorio Sandbox Interactivo')}
             </div>
             <h1 className="font-display text-2xl lg:text-3xl font-bold text-[var(--text-primary)]">
-              Diseña tu propia arquitectura y sométela a prueba de carga
+              {t('Diseña tu propia arquitectura y sométela a prueba de carga')}
             </h1>
             <p className="text-sm text-[var(--text-secondary)]">
-              Activa o quita bloques arquitectónicos, dispara el tráfico (QPS) e inyecta caídas para
-              observar qué componente colapsa primero en 3D.
+              {t(
+                'Activa o quita bloques arquitectónicos, dispara el tráfico (QPS) e inyecta caídas para observar qué componente colapsa primero en 3D.',
+              )}
             </p>
           </div>
 
@@ -333,7 +336,7 @@ export function DesignLabView() {
                 }`}
               >
                 <FlaskConical className="h-3.5 w-3.5" />
-                Sandbox 3D (Simulación)
+                {t('Sandbox 3D (Simulación)')}
               </button>
               <button
                 type="button"
@@ -345,7 +348,7 @@ export function DesignLabView() {
                 }`}
               >
                 <Terminal className="h-3.5 w-3.5" />
-                Lab Local ($0 · Docker/Node)
+                {t('Lab Local ($0 · Docker/Node)')}
               </button>
             </div>
           </div>
@@ -365,9 +368,9 @@ export function DesignLabView() {
                   className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-left hover:border-[var(--olive)] transition-colors cursor-pointer"
                 >
                   <div className="text-xs font-mono-tech font-semibold text-[var(--text-primary)]">
-                    {pr.name}
+                    {t(pr.name)}
                   </div>
-                  <div className="text-[10px] text-[var(--text-muted)]">{pr.desc}</div>
+                  <div className="text-[10px] text-[var(--text-muted)]">{t(pr.desc)}</div>
                 </button>
               ))}
             </div>
@@ -379,7 +382,7 @@ export function DesignLabView() {
             <div className="flex items-center justify-between">
               <h2 className="font-mono-tech text-xs uppercase tracking-wider font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                 <Plus className="h-3.5 w-3.5 text-[var(--olive)]" />
-                Bloques de tu arquitectura
+                {t('Bloques de tu arquitectura')}
               </h2>
               <button
                 type="button"
@@ -387,39 +390,39 @@ export function DesignLabView() {
                 className="inline-flex items-center gap-1 text-[11px] font-mono-tech text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" />
-                Reset
+                {t('Reset')}
               </button>
             </div>
 
             {/* Architecture Block Switches */}
             <div className="space-y-2.5">
               <BlockToggle
-                label="CDN Edge"
-                desc="Reduce ~20% de tráfico estático y baja latencia de red"
+                label={t('CDN Edge')}
+                desc={t('Reduce ~20% de tráfico estático y baja latencia de red')}
                 checked={cfg.cdn}
                 onChange={(cdn) => patch({ cdn })}
               />
               <BlockToggle
-                label="Balanceador de Carga"
-                desc="Permite escalar a múltiples réplicas API y tolerar caídas"
+                label={t('Balanceador de Carga')}
+                desc={t('Permite escalar a múltiples réplicas API y tolerar caídas')}
                 checked={cfg.lb}
                 onChange={(lb) => patch({ lb })}
               />
               <BlockToggle
-                label="Caché Redis (RAM)"
-                desc="Responde ~75% de lecturas en 2 ms protegiendo la BD"
+                label={t('Caché Redis (RAM)')}
+                desc={t('Responde ~75% de lecturas en 2 ms protegiendo la BD')}
                 checked={cfg.cache}
                 onChange={(cache) => patch({ cache })}
               />
               <BlockToggle
-                label="Réplica de Lectura BD"
-                desc="Reparte consultas SQL y alivia la CPU de la BD"
+                label={t('Réplica de Lectura BD')}
+                desc={t('Reparte consultas SQL y alivia la CPU de la BD')}
                 checked={cfg.readReplica}
                 onChange={(readReplica) => patch({ readReplica })}
               />
               <BlockToggle
-                label="Cola de Mensajes (Async)"
-                desc="Desacopla tareas pesadas (emails, PDFs, analítica)"
+                label={t('Cola de Mensajes (Async)')}
+                desc={t('Desacopla tareas pesadas (emails, PDFs, analítica)')}
                 checked={cfg.queue}
                 onChange={(queue) => patch({ queue })}
               />
@@ -429,7 +432,7 @@ export function DesignLabView() {
               {/* QPS Load Slider */}
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs">
-                  <span className="text-[var(--text-secondary)]">Carga simulada (QPS)</span>
+                  <span className="text-[var(--text-secondary)]">{t('Carga simulada (QPS)')}</span>
                   <span className="font-mono-tech font-bold text-[var(--amber)]">
                     {cfg.qps.toLocaleString()} req/s
                   </span>
@@ -440,7 +443,7 @@ export function DesignLabView() {
                   max={4000}
                   step={100}
                   onValueChange={([qps]) => patch({ qps })}
-                  aria-label="Carga simulada QPS"
+                  aria-label={t('Carga simulada QPS')}
                   className="relative flex h-5 w-full touch-none select-none items-center"
                 >
                   <Slider.Track className="relative h-1.5 w-full grow rounded-full bg-[var(--border-subtle)]">
@@ -453,9 +456,9 @@ export function DesignLabView() {
               {/* Replicas Slider */}
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs">
-                  <span className="text-[var(--text-secondary)]">Réplicas API</span>
+                  <span className="text-[var(--text-secondary)]">{t('Réplicas API')}</span>
                   <span className="font-mono-tech font-bold text-[var(--blue)]">
-                    {cfg.lb ? `${cfg.replicas} servidores` : '1 (activa LB para escalar)'}
+                    {cfg.lb ? t('{n} servidores', { n: cfg.replicas }) : t('1 (activa LB para escalar)')}
                   </span>
                 </div>
                 <Slider.Root
@@ -465,7 +468,7 @@ export function DesignLabView() {
                   step={1}
                   disabled={!cfg.lb}
                   onValueChange={([replicas]) => patch({ replicas })}
-                  aria-label="Réplicas API"
+                  aria-label={t('Réplicas API')}
                   className="relative flex h-5 w-full touch-none select-none items-center disabled:opacity-40"
                 >
                   <Slider.Track className="relative h-1.5 w-full grow rounded-full bg-[var(--border-subtle)]">
@@ -478,7 +481,7 @@ export function DesignLabView() {
               {/* Node failure + Protocol */}
               <label className="flex items-center justify-between text-xs cursor-pointer pt-1">
                 <span className={cfg.nodeFailure ? 'text-[var(--coral)] font-semibold' : 'text-[var(--text-primary)]'}>
-                  Inyectar caída de 1 nodo API
+                  {t('Inyectar caída de 1 nodo API')}
                 </span>
                 <Switch.Root
                   checked={cfg.nodeFailure}
@@ -490,7 +493,7 @@ export function DesignLabView() {
               </label>
 
               <div className="space-y-1.5 pt-1">
-                <div className="text-xs text-[var(--text-secondary)]">Protocolo</div>
+                <div className="text-xs text-[var(--text-secondary)]">{t('Protocolo')}</div>
                 <div className="grid grid-cols-2 gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-stage)] p-1">
                   {(['REST', 'gRPC', 'GraphQL', 'WebSocket'] as const).map((p) => (
                     <button
@@ -515,12 +518,12 @@ export function DesignLabView() {
                 className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--amber-border)] bg-[var(--amber)] px-3 py-2 text-xs font-mono-tech font-bold text-[#fcf9f2] hover:brightness-105 cursor-pointer"
               >
                 <Flame className="h-3.5 w-3.5" />
-                Ejecutar prueba de carga ({cfg.qps.toLocaleString()} QPS)
+                {t('Ejecutar prueba de carga ({qps} QPS)', { qps: cfg.qps.toLocaleString() })}
               </button>
 
               <div className="flex items-center justify-between text-[11px] font-mono-tech text-[var(--text-muted)] pt-1 border-t border-[var(--border-subtle)]">
-                <span>Costo estimado relativo</span>
-                <span className="font-bold text-[var(--text-primary)]">${monthlyCostUnits}/mes sim.</span>
+                <span>{t('Costo estimado relativo')}</span>
+                <span className="font-bold text-[var(--text-primary)]">{t('${n}/mes sim.', { n: monthlyCostUnits })}</span>
               </div>
             </div>
           </aside>
@@ -533,7 +536,7 @@ export function DesignLabView() {
               edges={edges}
               sequence={sequence}
               hudPills={[]}
-              diagramNote="Topología viva en 3D · Haz clic en cualquier bloque para ver su rol"
+              diagramNote={t('Topología viva en 3D · Haz clic en cualquier bloque para ver su rol')}
               isPlaying={isPlaying}
               replayCounter={replayCounter}
               onTogglePlay={() => setIsPlaying((p) => !p)}
@@ -560,12 +563,12 @@ export function DesignLabView() {
                 ) : (
                   <CheckCircle2 className="h-4 w-4 text-[var(--olive)]" />
                 )}
-                Diagnóstico de la prueba de carga: {simResult.insight.title}
+                {t('Diagnóstico de la prueba de carga:')} {tSource(t, simResult.insight.texts.title)}
               </div>
-              <p className="text-sm text-[var(--text-primary)]">{simResult.insight.summary}</p>
-              <p className="text-[var(--text-secondary)]">{simResult.insight.reason}</p>
+              <p className="text-sm text-[var(--text-primary)]">{tSource(t, simResult.insight.texts.summary)}</p>
+              <p className="text-[var(--text-secondary)]">{tSource(t, simResult.insight.texts.reason)}</p>
               <p className="text-[var(--text-primary)] font-medium pt-0.5">
-                Siguiente ajuste recomendado: {simResult.insight.tip}
+                {t('Siguiente ajuste recomendado:')} {tSource(t, simResult.insight.texts.tip)}
               </p>
             </div>
           </div>
@@ -576,15 +579,16 @@ export function DesignLabView() {
             {/* Two-layer honesty banner */}
             <div className="rounded-xl border border-[var(--blue-border)] bg-[var(--blue-soft)] p-4 text-sm text-[var(--text-primary)] space-y-1">
               <div className="font-mono-tech text-xs font-bold uppercase text-[var(--blue)]">
-                Capa 2 · Evidencia Real en tu Computadora ($0 · Sin cuentas cloud)
+                {t('Capa 2 · Evidencia Real en tu Computadora ($0 · Sin cuentas cloud)')}
               </div>
               <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-                El Sandbox 3D usa un modelo conceptual para ver causa y efecto en segundos. Aquí en{' '}
+                {t('El Sandbox 3D usa un modelo conceptual para ver causa y efecto en segundos. Aquí en')}{' '}
                 <code className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono-tech text-[11px] text-[var(--text-primary)]">
                   lab-local/
                 </code>{' '}
-                tienes experimentos reales con Node 20+ (cero instalaciones) y Docker opcional
-                (PostgreSQL 18, Redis 7 y OpenTelemetry Collector) para medir tu propio hardware.
+                {t(
+                  'tienes experimentos reales con Node 20+ (cero instalaciones) y Docker opcional (PostgreSQL 18, Redis 7 y OpenTelemetry Collector) para medir tu propio hardware.',
+                )}
               </p>
             </div>
 
@@ -594,20 +598,21 @@ export function DesignLabView() {
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-mono-tech text-xs uppercase font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                     <Container className="h-4 w-4 text-[var(--blue)]" />
-                    Stack Docker Open Source ($0)
+                    {t('Stack Docker Open Source ($0)')}
                   </h2>
                   <span className="rounded bg-[var(--bg-stage)] px-2 py-0.5 text-[10px] font-mono-tech text-[var(--text-muted)]">
                     PG 18 · Redis 7 · OTel
                   </span>
                 </div>
                 <p className="text-xs text-[var(--text-secondary)]">
-                  Levanta base de datos, caché y colector de trazas reales en local. Opcional: los
-                  experimentos 1, 2 y 3 funcionan solo con Node sin Docker.
+                  {t(
+                    'Levanta base de datos, caché y colector de trazas reales en local. Opcional: los experimentos 1, 2 y 3 funcionan solo con Node sin Docker.',
+                  )}
                 </p>
                 <div className="space-y-2">
                   {[
-                    { id: 'docker-up', label: 'Levantar', cmd: 'docker compose -f lab-local/docker-compose.yml up -d' },
-                    { id: 'docker-down', label: 'Limpiar', cmd: 'docker compose -f lab-local/docker-compose.yml down -v' },
+                    { id: 'docker-up', label: t('Levantar'), cmd: 'docker compose -f lab-local/docker-compose.yml up -d' },
+                    { id: 'docker-down', label: t('Limpiar'), cmd: 'docker compose -f lab-local/docker-compose.yml down -v' },
                   ].map((item) => (
                     <div
                       key={item.id}
@@ -624,7 +629,7 @@ export function DesignLabView() {
                         {copiedId === item.id ? (
                           <>
                             <Check className="h-3 w-3 text-[var(--olive)]" />
-                            Copiado
+                            {t('Copiado')}
                           </>
                         ) : (
                           <>
@@ -640,11 +645,12 @@ export function DesignLabView() {
 
               <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 space-y-3">
                 <h2 className="font-mono-tech text-xs uppercase font-bold text-[var(--text-primary)]">
-                  Protocolo de Benchmark Honesto (Sección 3.2)
+                  {t('Protocolo de Benchmark Honesto (Sección 3.2)')}
                 </h2>
                 <p className="text-xs text-[var(--text-secondary)]">
-                  Un número suelto sin contexto engaña. Cada medición guardada debe registrar estos
-                  6 campos para ser reproducible y auditable:
+                  {t(
+                    'Un número suelto sin contexto engaña. Cada medición guardada debe registrar estos 6 campos para ser reproducible y auditable:',
+                  )}
                 </p>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[var(--text-primary)]">
                   {BENCHMARK_METADATA_FIELDS.map((field) => (
@@ -653,7 +659,7 @@ export function DesignLabView() {
                       className="flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--olive)]" />
-                      <span>{field}</span>
+                      <span>{t(field)}</span>
                     </li>
                   ))}
                 </ul>
@@ -669,12 +675,12 @@ export function DesignLabView() {
                 >
                   <div className="space-y-1.5">
                     <span className="inline-block rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-2 py-0.5 text-[10px] font-mono-tech font-semibold text-[var(--olive)]">
-                      {exp.badge}
+                      {t(exp.badge)}
                     </span>
                     <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
-                      {exp.title}
+                      {t(exp.title)}
                     </h3>
-                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{exp.goal}</p>
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{t(exp.goal)}</p>
                   </div>
 
                   <div className="space-y-2">
@@ -690,12 +696,12 @@ export function DesignLabView() {
                         {copiedId === exp.id ? (
                           <>
                             <Check className="h-3 w-3 text-[var(--olive)]" />
-                            Copiado
+                            {t('Copiado')}
                           </>
                         ) : (
                           <>
                             <ClipboardCopy className="h-3 w-3" />
-                            Copiar
+                            {t('Copiar')}
                           </>
                         )}
                       </button>
@@ -711,13 +717,13 @@ export function DesignLabView() {
                           onClick={() => copyCommand(`${exp.id}-alt`, exp.dockerAlt)}
                           className="inline-flex shrink-0 items-center gap-1 text-[10px] font-mono-tech text-[var(--blue)] hover:underline cursor-pointer"
                         >
-                          {copiedId === `${exp.id}-alt` ? 'Copiado ✓' : 'Copiar alt'}
+                          {copiedId === `${exp.id}-alt` ? t('Copiado ✓') : t('Copiar alt')}
                         </button>
                       </div>
                     )}
 
                     <div className="text-[11px] font-mono-tech text-[var(--olive)]">
-                      ✓ {exp.verify}
+                      ✓ {t(exp.verify)}
                     </div>
                   </div>
                 </article>

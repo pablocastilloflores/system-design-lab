@@ -18,6 +18,7 @@ import {
   getAvailableLessons,
   getLessonById,
 } from '../data/curriculum'
+import { useLessonLocalizer, useLocalizedCurriculum, useT } from '../i18n'
 import { useAppStore } from '../store/useAppStore'
 
 export function RoadmapView() {
@@ -32,6 +33,10 @@ export function RoadmapView() {
   const toggleFavoriteLesson = useAppStore((s) => s.toggleFavoriteLesson)
   const importProgress = useAppStore((s) => s.importProgress)
 
+  const t = useT()
+  const localize = useLessonLocalizer()
+  const curriculum = useLocalizedCurriculum()
+
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [backupNotice, setBackupNotice] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -41,7 +46,7 @@ export function RoadmapView() {
     available.some((l) => l.id === id),
   ).length
   const resumeLesson = available.some((l) => l.id === activeLessonId)
-    ? getLessonById(activeLessonId)
+    ? localize(getLessonById(activeLessonId))
     : null
   const hasResumeState =
     !!resumeLesson &&
@@ -66,7 +71,7 @@ export function RoadmapView() {
     a.download = 'system-design-lab-progreso.json'
     a.click()
     URL.revokeObjectURL(url)
-    setBackupNotice('Progreso exportado (.json)')
+    setBackupNotice(t('Progreso exportado (.json)'))
   }
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -92,9 +97,9 @@ export function RoadmapView() {
             ? (parsed.lastStepByLesson as Record<string, number>)
             : undefined,
       })
-      setBackupNotice('Progreso y favoritos restaurados')
+      setBackupNotice(t('Progreso y favoritos restaurados'))
     } catch {
-      setBackupNotice('Archivo JSON no válido')
+      setBackupNotice(t('Archivo JSON no válido'))
     }
   }
 
@@ -106,15 +111,18 @@ export function RoadmapView() {
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-3 py-1 text-xs font-mono-tech text-[var(--olive)]">
               <Sparkles className="h-3.5 w-3.5" />
-              {COURSE_LEVELS.length} Niveles · {available.length} Lecciones Animadas · 12 Retos 3D · Lab Local $0
+              {t('{levels} Niveles · {lessons} Lecciones Animadas · 12 Retos 3D · Lab Local $0', {
+                levels: COURSE_LEVELS.length,
+                lessons: available.length,
+              })}
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-              Aprende Diseño de Sistemas viendo cómo respira la arquitectura
+              {t('Aprende Diseño de Sistemas viendo cómo respira la arquitectura')}
             </h1>
             <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-              4 niveles progresivos y 9 módulos explicados en términos sencillos, con diagramas
-              isométricos animados paso a paso y un simulador en vivo para probar qué pasa cuando
-              sube el tráfico o cae un servidor.
+              {t(
+                '4 niveles progresivos y 9 módulos explicados en términos sencillos, con diagramas isométricos animados paso a paso y un simulador en vivo para probar qué pasa cuando sube el tráfico o cae un servidor.',
+              )}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
@@ -123,7 +131,7 @@ export function RoadmapView() {
                 className="inline-flex items-center gap-2 rounded-xl border border-[var(--olive-border)] bg-[var(--olive)] px-4 py-2.5 text-sm font-semibold text-[#181613] hover:brightness-110 transition-all cursor-pointer"
               >
                 <Play className="h-4 w-4 fill-current" />
-                Empezar Módulo 1
+                {t('Empezar Módulo 1')}
               </button>
 
               <button
@@ -144,7 +152,7 @@ export function RoadmapView() {
                   className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs font-mono-tech text-[var(--text-primary)] hover:border-[var(--olive)] transition-colors cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5 text-[var(--olive)]" />
-                  Continuar: {resumeLesson.title} (Paso {resumeStep + 1})
+                  {t('Continuar: {title} (Paso {n})', { title: resumeLesson.title, n: resumeStep + 1 })}
                 </button>
               )}
 
@@ -159,7 +167,7 @@ export function RoadmapView() {
                   }`}
                 >
                   <Star className={`h-3.5 w-3.5 ${favoritesOnly ? 'fill-current' : ''}`} />
-                  Favoritas ({favoriteLessonIds.length})
+                  {t('Favoritas ({n})', { n: favoriteLessonIds.length })}
                 </button>
               )}
             </div>
@@ -168,7 +176,7 @@ export function RoadmapView() {
           {/* Progress Summary Card */}
           <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-4 min-w-[230px] space-y-3">
             <div className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-              Tu progreso actual
+              {t('Tu progreso actual')}
             </div>
             <div className="flex items-baseline justify-between">
               <span className="font-display text-3xl font-bold text-[var(--olive)]">
@@ -178,7 +186,7 @@ export function RoadmapView() {
                 </span>
               </span>
               <span className="font-mono-tech text-xs text-[var(--text-secondary)]">
-                Nivel 1 listo
+                {t('lecciones completadas')}
               </span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
@@ -190,7 +198,7 @@ export function RoadmapView() {
               />
             </div>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Tu avance y favoritas se guardan en este navegador (sin cuenta, 100% gratis).
+              {t('Tu avance y favoritas se guardan en este navegador (sin cuenta, 100% gratis).')}
             </p>
             <div className="flex items-center gap-2 pt-1 border-t border-[var(--border-subtle)]">
               <button
@@ -199,7 +207,7 @@ export function RoadmapView() {
                 className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-1 text-[10.5px] font-mono-tech text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--olive)] cursor-pointer"
               >
                 <Download className="h-3 w-3" />
-                Exportar
+                {t('Exportar')}
               </button>
               <button
                 type="button"
@@ -207,7 +215,7 @@ export function RoadmapView() {
                 className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-1 text-[10.5px] font-mono-tech text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--olive)] cursor-pointer"
               >
                 <Upload className="h-3 w-3" />
-                Importar
+                {t('Importar')}
               </button>
               <input
                 ref={fileInputRef}
@@ -215,7 +223,7 @@ export function RoadmapView() {
                 accept="application/json"
                 onChange={handleImportFile}
                 className="hidden"
-                aria-label="Importar archivo de progreso JSON"
+                aria-label={t('Importar archivo de progreso JSON')}
               />
             </div>
             {backupNotice && (
@@ -228,8 +236,9 @@ export function RoadmapView() {
 
         {/* 4 Progressive Levels */}
         <div className="space-y-6">
-          {COURSE_LEVELS.map((level) => {
-            const levelModules = COURSE_MODULES.filter((m) => m.levelId === level.id)
+          {COURSE_LEVELS.map((sourceLevel) => {
+            const level = curriculum.level(sourceLevel)
+            const levelModules = COURSE_MODULES.filter((m) => m.levelId === level.id).map(curriculum.module)
 
             return (
               <section
@@ -259,9 +268,9 @@ export function RoadmapView() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {levelModules.map((mod) => {
-                    const modLessons = LESSONS.filter((l) => l.moduleId === mod.id).filter(
-                      (l) => !favoritesOnly || favoriteLessonIds.includes(l.id),
-                    )
+                    const modLessons = LESSONS.filter((l) => l.moduleId === mod.id)
+                      .filter((l) => !favoritesOnly || favoriteLessonIds.includes(l.id))
+                      .map(localize)
                     if (favoritesOnly && modLessons.length === 0) return null
 
                     return (
@@ -277,7 +286,7 @@ export function RoadmapView() {
                           <div className="relative overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[#faf6ee] group-hover:border-[var(--olive)] transition-colors">
                             <img
                               src={`/assets/dioramas/${mod.id}.webp`}
-                              alt={`Diorama 3D del Módulo ${mod.number}: ${mod.title}`}
+                              alt={t('Diorama 3D del Módulo {n}: {title}', { n: mod.number, title: mod.title })}
                               loading="lazy"
                               className="w-full aspect-[16/7] object-cover object-center group-hover:scale-[1.015] transition-transform duration-300"
                             />
@@ -285,7 +294,7 @@ export function RoadmapView() {
                           <div className="flex items-start justify-between gap-2">
                             <div>
                               <div className="font-mono-tech text-[11px] text-[var(--text-muted)]">
-                                MÓDULO {mod.number}
+                                {t('MÓDULO {n}', { n: mod.number })}
                               </div>
                               <h3 className="font-display text-base font-bold text-[var(--text-primary)] group-hover:text-[var(--olive)] transition-colors">
                                 {mod.title}
@@ -338,13 +347,13 @@ export function RoadmapView() {
                                       {lesson.durationMin} min
                                     </span>
                                     <span>·</span>
-                                    <span>{lesson.steps.length} pasos 3D</span>
+                                    <span>{t('{n} pasos 3D', { n: lesson.steps.length })}</span>
                                     <span>·</span>
-                                    <span>{lesson.difficulty}</span>
+                                    <span>{t(lesson.difficulty)}</span>
                                     {lesson.mission && (
                                       <>
                                         <span>·</span>
-                                        <span className="text-[var(--olive)]">Mini-misión</span>
+                                        <span className="text-[var(--olive)]">{t('Mini-misión')}</span>
                                       </>
                                     )}
                                     {!lesson.available && lesson.releaseTag && (
@@ -361,8 +370,8 @@ export function RoadmapView() {
                                     <button
                                       type="button"
                                       onClick={() => toggleFavoriteLesson(lesson.id)}
-                                      aria-label={isFav ? 'Quitar de favoritas' : 'Guardar en favoritas'}
-                                      title={isFav ? 'Quitar de favoritas' : 'Guardar en favoritas'}
+                                      aria-label={isFav ? t('Quitar de favoritas') : t('Guardar en favoritas')}
+                                      title={isFav ? t('Quitar de favoritas') : t('Guardar en favoritas')}
                                       className={`p-1 rounded-md transition-colors cursor-pointer ${
                                         isFav
                                           ? 'text-[var(--amber)] bg-[var(--amber-soft)]'

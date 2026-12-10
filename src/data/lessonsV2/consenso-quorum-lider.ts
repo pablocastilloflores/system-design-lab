@@ -2,7 +2,9 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 04 · Almacenamiento — lección NUEVA: consenso, quórum y elección de líder.
- * Se ubica justo después de `replicacion-sharding-cap` (orden 20) y antes de `objetos-busqueda-media` (orden 30).
+ * Se ubica justo después de `replicacion-sharding-cap` y antes de `newsql-sql-distribuido`.
+ * Centrada en quórum, Raft y fencing: los relojes lógicos (Lamport, vectoriales, HLC, TrueTime) se enseñan en
+ * `newsql-sql-distribuido`, donde se usan. Kubernetes aún no se enseñó (y «orquestador» y «contenedor» son términos de lecciones posteriores): se nombra como «la plataforma que arranca y vigila tus servicios, que verás en Despliegue».
  * Fuentes: ver `references` (visibles para el alumno).
  */
 const lesson: Lesson = {
@@ -13,13 +15,13 @@ const lesson: Lesson = {
   template: 'v2',
   title: 'Consenso, quórum y elección de líder (Raft)',
   summary:
-    'Dos servidores creen ser el líder y ambos aceptan escrituras: el split-brain. Por qué ponerse de acuerdo por red es difícil, cómo el quórum (W + R > N) y Raft lo resuelven con mayorías, términos y un log replicado, cómo leases y fencing tokens frenan al líder «zombi», y cómo ordenar eventos sin confiar en la hora de cada máquina (relojes de Lamport, vectoriales, HLC y TrueTime).',
-  durationMin: 18,
+    'Dos servidores creen ser el líder y ambos aceptan escrituras: el split-brain. Por qué ponerse de acuerdo por red es difícil, cómo el quórum (W + R > N) y Raft lo resuelven con mayorías, términos y un log replicado, y cómo leases y fencing tokens frenan al líder «zombi».',
+  durationMin: 14,
   difficulty: 'Avanzado',
   recommended4thSem: false,
   available: true,
   prerequisites: ['replicacion-sharding-cap'],
-  introducesTerms: ['Split-brain', 'Consenso', 'Quórum', 'Raft', 'Paxos', 'Lease', 'Fencing token', 'etcd', 'ZooKeeper', 'Reloj de Lamport', 'Reloj vectorial', 'TrueTime', 'Commit-wait', 'HLC'],
+  introducesTerms: ['Split-brain', 'Consenso', 'Quórum', 'Raft', 'Paxos', 'Lease', 'Fencing token', 'etcd', 'ZooKeeper'],
   relatedChallengeIds: ['reto-replication-lag', 'reto-az-sesiones'],
   youWillLearn: [
     'Qué es el split-brain y por qué un failover automático ingenuo puede crear dos líderes',
@@ -27,8 +29,6 @@ const lesson: Lesson = {
     'Cómo leer la regla de quórum W + R > N y por qué los clústeres usan 3 o 5 nodos',
     'Cómo elige líder y replica su log Raft (términos, votos, mayoría) y por qué se diseñó para ser entendible',
     'Para qué sirven los leases y los fencing tokens, y cuándo NO necesitas consenso propio',
-    'Por qué no puedes ordenar eventos con la hora de cada máquina y cómo lo resuelven los relojes de Lamport y vectoriales',
-    'Cómo HLC (CockroachDB) y TrueTime con commit-wait (Spanner) dan marcas que respetan la causa y se parecen a la hora real',
   ],
   defaultSim: {
     scenarioKind: 'lag',
@@ -87,7 +87,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Dos líderes aceptan escrituras a la vez: el split-brain',
       paragraphs: [
-        'En la lección anterior viste el esquema Líder + Réplicas: todas las escrituras van a un solo líder. Para no depender de él, configuras failover automático: si una réplica deja de recibir noticias del líder durante unos segundos, se promueve a sí misma como nueva líder.',
+        'En la lección anterior, de replicación, viste el esquema Líder + Réplicas: todas las escrituras van a un solo líder. Para no depender de él, configuras failover automático: si una réplica deja de recibir noticias del líder durante unos segundos, se promueve a sí misma como nueva líder.',
         'Ahora se corta la red entre dos zonas, pero el líder original sigue vivo. La réplica no lo ve y se promueve; los clientes del otro lado siguen escribiendo en el líder viejo. Durante un rato hay DOS líderes aceptando escrituras distintas sobre los mismos datos.',
         'Eso se llama split-brain («cerebro dividido»): dos partes del sistema creen tener la autoridad y cada una construye su propia historia. Cuando la red vuelve, no existe una versión correcta que conservar: ambas tienen escrituras que la otra no tiene.',
       ],
@@ -154,11 +154,16 @@ const lesson: Lesson = {
         'Lo que necesitas es consenso: que varias máquinas acuerden UN solo valor (quién es el líder, qué escritura va en la posición 42 del registro) aunque algunas fallen, y que nunca se desdigan. Suena simple; es uno de los problemas clásicos más difíciles de los sistemas distribuidos.',
         'Primera dificultad, la red asíncrona: un mensaje puede tardar 1 ms o 30 segundos, o perderse. Si el líder no responde, no puedes saber si murió, si está lento o si se cortó el cable. Un timeout solo es una apuesta: «si tarda más de X, lo doy por muerto».',
         'Segunda dificultad, el tiempo: los relojes de cada máquina se desvían y la sincronización por red puede hacerlos saltar hacia atrás. Además, un proceso puede congelarse varios segundos (una pausa del recolector de basura, una VM migrando) y despertar creyendo que nada pasó (Kleppmann, DDIA cap. 8, 2017; cap. 9 en la 2.ª ed., 2026).',
-        'Fischer, Lynch y Paterson demostraron en 1985 que, en una red totalmente asíncrona, ningún algoritmo determinista garantiza llegar a un acuerdo si un solo proceso puede caer. Por eso los algoritmos reales usan timeouts para avanzar, pero nunca dependen de ellos para la seguridad: si dudan, esperan en vez de equivocarse.',
+        'Por eso los algoritmos reales usan timeouts solo para avanzar (por ejemplo, para llamar a una nueva elección), nunca para decidir qué es cierto: si dudan, esperan en vez de equivocarse.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Para saber más',
+        text: 'Fischer, Lynch y Paterson (1985) demostraron que, si los mensajes pueden tardar sin límite y un solo proceso puede caer, ningún algoritmo determinista garantiza llegar siempre a un acuerdo. Es la razón teórica de la regla anterior.',
+      },
       why: 'Muchos sistemas se diseñaron como si la red no fallara. Peter Bailis y Kyle Kingsbury reunieron en «The Network is Reliable» (ACM Queue, 2014) incidentes reales de particiones de red, enlaces caídos y pausas largas en centros de datos y nubes públicas, algunos con datos perdidos o inconsistentes. Esos casos muestran que la duda entre «lento» y «muerto» no es teórica: ocurre en producción.',
       commonMistake:
-        'Decidir quién manda o qué escritura «ganó» comparando la hora del reloj de cada servidor. Un reloj adelantado o una pausa larga basta para que el servidor equivocado crea tener la razón.',
+        'Decidir quién manda o qué escritura «ganó» comparando la hora del reloj de cada servidor. Un reloj adelantado o una pausa larga basta para que el servidor equivocado crea tener la razón. Cómo ordenar eventos sin fiarse de la hora de cada máquina lo verás en la lección siguiente, sobre bases SQL repartidas en muchas máquinas.',
       hudPills: [
         { label: 'Red', value: 'Sin límite de demora', tone: 'amber' },
         { label: 'Relojes', value: 'Se desvían y saltan', tone: 'coral' },
@@ -374,8 +379,8 @@ const lesson: Lesson = {
       tag: 'CLAVE',
       title: 'Dónde usas consenso sin saberlo y cuándo NO necesitas el tuyo',
       paragraphs: [
-        'etcd es un almacén clave-valor que replica sus datos con Raft. Kubernetes guarda en él todo el estado del clúster: cada vez que aplicas un manifiesto, esa escritura pasa por un quórum de etcd. Por eso un clúster de producción se monta con 3 o 5 miembros de etcd, nunca con 2.',
-        'ZooKeeper es el veterano: un servicio de coordinación (candados, elección de líder, configuración) que usa su propio protocolo de consenso, ZAB. Durante años, el broker de eventos que estudiarás en el módulo 07 dependió de él; desde su versión 4.0 (marzo de 2025) ya no lo necesita y usa KRaft, su propio quórum basado en Raft.',
+        'etcd es un almacén clave-valor que replica sus datos con Raft. Lo usan las herramientas que necesitan un registro central que no mienta; por ejemplo, la plataforma que arranca y vigila tus servicios en producción, que verás en Despliegue, guarda ahí todo su estado. Por eso etcd se monta con 3 o 5 miembros, nunca con 2.',
+        'ZooKeeper es el veterano: un servicio de coordinación (candados, elección de líder, configuración) que usa su propio protocolo de consenso, ZAB. Durante años, el broker de eventos que estudiarás en Arquitectura dependió de él; desde su versión 4.0 (marzo de 2025) ya no lo necesita y usa KRaft, su propio quórum basado en Raft.',
         'Herramientas como Patroni hacen lo mismo con PostgreSQL: usan etcd, Consul o ZooKeeper para decidir quién es el primario, en vez de que cada servidor se autopromueva por su cuenta. Es exactamente la pieza que faltaba en el failover ingenuo del paso 1.',
       ],
       why: 'Mike Burrows explicó en el paper de Chubby (OSDI 2006) por qué Google ofreció un servicio de candados en vez de una biblioteca de Paxos: sus desarrolladores a veces no planeaban la alta disponibilidad desde el inicio, un candado conserva la estructura del programa y es una interfaz que ya conocen. GFS y Bigtable lo usaban para elegir a su servidor maestro. etcd y ZooKeeper ofrecen hoy esa misma pieza.',
@@ -384,20 +389,20 @@ const lesson: Lesson = {
       infoCard: {
         title: 'Consenso que ya corre bajo tus pies',
         rows: [
-          { label: 'Kubernetes', value: 'Estado del clúster en etcd (Raft)', highlight: 'good' },
+          { label: 'Plataforma de despliegue', value: 'Guarda su estado en etcd (Raft)', highlight: 'good' },
           { label: 'Broker de eventos', value: 'Apache Kafka 4.0: KRaft, sin ZooKeeper', highlight: 'good' },
           { label: 'PostgreSQL HA', value: 'Patroni + etcd/Consul/ZooKeeper', highlight: 'good' },
           { label: 'Tu app', value: 'Úsalo, no lo implementes', highlight: 'warn' },
         ],
       },
       hudPills: [
-        { label: 'Kubernetes', value: 'etcd (Raft)', tone: 'blue' },
+        { label: 'etcd', value: 'Raft · 3 o 5 miembros', tone: 'blue' },
         { label: 'Regla', value: 'Usa uno gestionado', tone: 'olive' },
       ],
-      diagramNote: 'El plano de control de Kubernetes escribe en un clúster de 3 miembros de etcd; cada cambio necesita mayoría',
+      diagramNote: 'La plataforma de despliegue escribe su estado en un clúster de 3 miembros de etcd; cada cambio necesita mayoría',
       changedNodeIds: ['etcd'],
       nodes: [
-        { id: 'k8s', label: 'Kubernetes', sublabel: 'kubectl apply', kind: 'api', x: 130, y: 220, tone: 'blue', status: 'normal' },
+        { id: 'k8s', label: 'Plataforma', sublabel: 'Guarda su estado', kind: 'api', x: 130, y: 220, tone: 'blue', status: 'normal' },
         {
           id: 'etcd',
           label: 'etcd × 3',
@@ -409,14 +414,14 @@ const lesson: Lesson = {
           status: 'highlighted',
           badge: 'MAYORÍA 2/3',
           inspector: {
-            role: 'Almacén clave-valor replicado con Raft donde Kubernetes guarda todo el estado del clúster.',
+            role: 'Almacén clave-valor replicado con Raft donde la plataforma de despliegue guarda todo su estado.',
             analogy: 'El libro de actas de un comité: nada queda escrito sin la firma de la mayoría.',
           },
         },
         {
           id: 'kraft',
           label: 'KRaft',
-          sublabel: 'Broker de eventos (mód. 07)',
+          sublabel: 'Broker de eventos',
           kind: 'queue',
           x: 660,
           y: 110,
@@ -441,164 +446,13 @@ const lesson: Lesson = {
     },
     // ---------------------------------------------------------------------
     {
-      id: 'cns-7',
-      shortTitle: 'Relojes lógicos',
-      tag: 'TÉCNICA',
-      title: 'Relojes lógicos: ordenar por causa, no por la hora de cada máquina',
-      paragraphs: [
-        'Volvamos al reloj. El servidor 1 registra un retiro a las 10:00:00.120 y el servidor 2 un depósito a las 10:00:00.100. ¿Cuál pasó primero? No lo sabes: si el reloj del servidor 1 va 50 ms adelantado, el orden real es el inverso. NTP corrige los relojes, pero en internet deja errores de decenas de milisegundos y puede hacerlos saltar hacia atrás. La hora local sirve para mostrarla, no para ordenar eventos de máquinas distintas.',
-        'Leslie Lamport (1978) propuso medir la causa en vez del tiempo. Cada proceso lleva un contador: lo sube en cada evento y lo adjunta a cada mensaje; quien recibe toma el máximo entre el suyo y el recibido, y suma 1. Así, si A pudo causar B («A pasó antes que B»), el reloj de Lamport de A es menor que el de B. Desempatando con el id del nodo, todos obtienen el mismo orden total. El término de Raft es un pariente de esta idea.',
-        'El límite: que el contador de A sea menor no prueba que A causó B; pueden ser concurrentes. El reloj vectorial lo detecta: cada nodo guarda un contador POR nodo, como [A:2, B:1, C:0]. Si un vector es menor o igual en todas las posiciones, ese evento pasó antes; si cada uno gana en alguna, son concurrentes y hay un conflicto real que resolver. Dynamo (2007) los usaba para detectar versiones en conflicto del carrito.',
-      ],
-      why: 'Lamport definió la relación «pasó antes» y los relojes lógicos en «Time, Clocks, and the Ordering of Events in a Distributed System» (Communications of the ACM, 1978). Los relojes vectoriales los formalizaron por separado Fidge y Mattern en 1988, sobre ideas que ya se usaban para detectar conflictos entre copias. Kleppmann y Riccomini los tratan en DDIA 2.ª ed. (2026), cap. 10.',
-      whenNotToUse:
-        'Un reloj vectorial crece con el número de nodos (o de clientes que escriben): con miles, cada versión arrastra un vector enorme. Y ningún reloj lógico sabe la hora real: no te dice si una escritura ocurrió «hace 5 segundos» ni sirve para pedir «los datos tal como estaban a las 10:00».',
-      commonMistake:
-        'Usar el contador de Lamport para decidir que dos escrituras NO chocaron. Un número menor solo dice «pudo pasar antes»; para saber si fueron concurrentes necesitas un reloj vectorial o una regla explícita de conflicto.',
-      hudPills: [
-        { label: 'Al recibir', value: 'max(propio, recibido) + 1', tone: 'blue' },
-        { label: 'Concurrencia', value: 'Solo la ve el vectorial', tone: 'amber' },
-      ],
-      diagramNote: 'Cada mensaje lleva su contador; quien lo recibe salta al máximo + 1, así la causa siempre tiene un número menor',
-      changedNodeIds: ['b', 'c'],
-      nodes: [
-        {
-          id: 'a',
-          label: 'Nodo A',
-          sublabel: 'Lamport = 5',
-          kind: 'service',
-          x: 130,
-          y: 220,
-          tone: 'blue',
-          status: 'normal',
-          inspector: {
-            role: 'Escribe un evento y adjunta su contador (5) al mensaje que envía.',
-            samplePayload: 'msg(retiro, lamport=5, vector=[A:5, B:0, C:0])',
-          },
-        },
-        {
-          id: 'b',
-          label: 'Nodo B',
-          sublabel: 'Tenía 3 → max(3, 5) + 1 = 6',
-          kind: 'service',
-          x: 420,
-          y: 110,
-          tone: 'olive',
-          status: 'highlighted',
-          inspector: {
-            role: 'Su reloj iba atrás: al recibir el 5 salta a 6, así su evento queda después del de A.',
-            analogy: 'Llegas a una reunión con la nota «van en el punto 5»: tu siguiente punto será el 6, no el 4.',
-          },
-        },
-        {
-          id: 'c',
-          label: 'Nodo C',
-          sublabel: 'Tenía 2 → max(2, 6) + 1 = 7',
-          kind: 'service',
-          x: 660,
-          y: 300,
-          tone: 'lavender',
-          status: 'highlighted',
-          badge: 'VECTOR [5, 4, 3]',
-          inspector: {
-            role: 'Con el vector sabe exactamente qué vio de cada nodo: 5 eventos de A, 4 de B y 3 propios.',
-          },
-        },
-      ],
-      edges: [
-        { id: 'e1', from: 'a', to: 'b', type: 'event', label: 'msg (L = 5)' },
-        { id: 'e2', from: 'b', to: 'c', type: 'event', label: 'msg (L = 6)' },
-      ],
-      sequence: [
-        { edgeId: 'e1', durationMs: 700, dwellMs: 220, burst: 'ok' },
-        { edgeId: 'e2', durationMs: 700, dwellMs: 320, burst: 'ok' },
-      ],
-    },
-    // ---------------------------------------------------------------------
-    {
-      id: 'cns-8',
-      shortTitle: 'HLC y TrueTime',
-      tag: 'TÉCNICA',
-      title: 'HLC y TrueTime: marcas que respetan la causa y se parecen a la hora real',
-      paragraphs: [
-        'Una base de datos distribuida quiere las dos cosas: un orden que respete la causa y marcas cercanas a la hora real, para poder leer «los datos tal como estaban a las 10:00». Hay dos caminos: medir y pagar la incertidumbre del reloj físico (TrueTime), o mezclar la hora física con un contador lógico (HLC).',
-        'TrueTime, el servicio de tiempo de Spanner (la base de datos global de Google, OSDI 2012), no devuelve una hora sino un intervalo [más temprano, más tarde] que garantiza contener la hora real. Se apoya en servidores de tiempo con receptores GPS y relojes atómicos en cada centro de datos; el artículo reporta una incertidumbre que oscila entre 1 y 7 ms, unos 4 ms la mayor parte del tiempo.',
-        'Commit-wait: antes de hacer visible una transacción con marca t, Spanner espera hasta que TrueTime asegure que t ya pasó en cualquier reloj (en promedio, al menos el doble de la incertidumbre). Así, si una transacción terminó antes de que otra empezara, su marca es menor: el orden de las marcas coincide con el orden real, la linealizabilidad que viste con CAP. El precio son unos milisegundos de espera por escritura.',
-        'HLC (Hybrid Logical Clock, Kulkarni et al., 2014) toma el otro camino: cada marca combina la hora física de NTP con un contador que desempata y respeta el «pasó antes», como un reloj de Lamport. Cabe en 64 bits y no se aleja de la hora física más que el error de sincronización. CockroachDB lo usa sin relojes atómicos: si una lectura encuentra un valor dentro del margen de incertidumbre, mueve su marca y puede reintentar.',
-      ],
-      why: 'Corbett et al. (Spanner, OSDI 2012) mostraron que, si conoces el tamaño de tu incertidumbre, basta esperarla para ordenar transacciones en todo el planeta. Kulkarni, Demirbas y otros (HLC, OPODIS 2014) buscaron un orden causal parecido con relojes comunes; su artículo cita a CockroachDB como implementación abierta de las ideas de Spanner que usa HLC.',
-      whenNotToUse:
-        'Con una sola base de datos no necesitas ninguno de los dos: su secuencia o su LSN ya ordenan todo. Y TrueTime no se imita con NTP común: si tu incertidumbre es de cientos de milisegundos, el commit-wait se vuelve igual de largo en cada escritura.',
-      commonMistake:
-        'Creer que TrueTime «sincroniza los relojes a la perfección». No elimina la incertidumbre: la mide y la paga esperando. Si tus marcas vienen de relojes sin un límite de error conocido, no puedes asumir que la marca mayor fue la última escritura.',
-      infoCard: {
-        title: 'Dos caminos para ordenar en todo el planeta',
-        rows: [
-          { label: 'TrueTime (Spanner)', value: 'GPS + relojes atómicos · intervalo de 1 a 7 ms', highlight: 'good' },
-          { label: 'Precio de TrueTime', value: 'Commit-wait en cada escritura', highlight: 'warn' },
-          { label: 'HLC (CockroachDB)', value: 'NTP común + contador lógico', highlight: 'good' },
-          { label: 'Precio de HLC', value: 'Reintentos si un valor cae en la incertidumbre', highlight: 'warn' },
-        ],
-      },
-      hudPills: [
-        { label: 'TrueTime', value: '[t − ε, t + ε]', tone: 'blue' },
-        { label: 'Commit-wait', value: '≥ 2ε antes de mostrar', tone: 'amber' },
-      ],
-      diagramNote: 'El líder pide la hora a TrueTime, recibe un intervalo y espera a que pase antes de mostrar la escritura',
-      changedNodeIds: ['leader'],
-      nodes: [
-        {
-          id: 'tt',
-          label: 'TrueTime',
-          sublabel: 'GPS + relojes atómicos',
-          kind: 'service',
-          x: 130,
-          y: 220,
-          tone: 'blue',
-          status: 'normal',
-          inspector: {
-            role: 'Devuelve un intervalo que contiene la hora real, no un instante exacto.',
-            samplePayload: 'TT.now() → [10:00:00.000, 10:00:00.008]',
-          },
-        },
-        {
-          id: 'leader',
-          label: 'Líder de Spanner',
-          sublabel: 'Marca t = 10:00:00.008',
-          kind: 'db',
-          x: 410,
-          y: 220,
-          tone: 'amber',
-          status: 'highlighted',
-          badge: 'COMMIT-WAIT',
-          inspector: {
-            role: 'Asigna la marca y espera hasta que TrueTime garantice que esa hora ya pasó; recién entonces confirma.',
-            analogy: 'Si tu reloj puede ir hasta 4 minutos mal, esperas a que incluso en el peor caso ya sean las 10 antes de jurarlo.',
-          },
-        },
-        { id: 'client', label: 'Cliente', sublabel: 'Ve la escritura confirmada', kind: 'client', x: 660, y: 120, tone: 'olive', status: 'normal' },
-        { id: 'hlc', label: 'Nodo con HLC', sublabel: '(hora física, contador)', kind: 'db', x: 660, y: 320, tone: 'lavender', status: 'normal' },
-      ],
-      edges: [
-        { id: 'e1', from: 'tt', to: 'leader', type: 'response', label: 'Intervalo [t − ε, t + ε]' },
-        { id: 'e2', from: 'leader', to: 'client', type: 'response', label: 'OK tras la espera' },
-        { id: 'e3', from: 'leader', to: 'hlc', type: 'event', label: 'Otro camino: sin espera fija', dashed: true },
-      ],
-      sequence: [
-        { edgeId: 'e1', durationMs: 650, dwellMs: 200 },
-        { edgeId: 'e2', durationMs: 900, dwellMs: 300, burst: 'ok' },
-        { edgeId: 'e3', durationMs: 650, dwellMs: 260 },
-      ],
-    },
-    // ---------------------------------------------------------------------
-    {
       id: 'cns-9',
       shortTitle: 'Resumen',
       tag: 'RESUMEN',
       title: 'Resumen: mayorías, términos y tokens contra el split-brain',
       paragraphs: [
         'Un failover que decide por timeout sin mayoría puede crear dos líderes. El consenso lo evita con quórums de mayoría (número impar de nodos), un líder por término y escrituras confirmadas solo cuando la mayoría las tiene. Para candados con vencimiento, exige fencing tokens. Y casi siempre, usa un sistema que ya lo resuelve.',
-        'Para ordenar eventos entre máquinas, no compares la hora local: los relojes de Lamport y vectoriales ordenan por causa, y HLC o TrueTime añaden una marca cercana a la hora real, con reintentos o con una espera explícita.',
+        'Falta una pieza: ordenar eventos entre máquinas sin fiarse de la hora de cada una. La verás en la lección siguiente, junto con las bases SQL que reparten sus datos en muchos grupos de consenso pequeños.',
       ],
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Límite o costo', 'Fuente'],
@@ -608,9 +462,7 @@ const lesson: Lesson = {
           ['Mayoría con N impar', 'Solo un lado de la partición avanza', '3 nodos toleran 1 caída; 5 toleran 2', 'etcd FAQ'],
           ['Raft', 'Un líder por término; commit por mayoría', 'Toda escritura pasa por un líder y espera a la mayoría', 'Ongaro y Ousterhout, USENIX ATC (2014); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 10'],
           ['Lease + fencing token', 'Frena al dueño pausado («zombi»)', 'El almacenamiento debe verificar el token', 'Kleppmann, «How to do distributed locking» (2016); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 9'],
-          ['etcd / ZooKeeper / KRaft', 'Consenso ya probado en producción', 'Operarlo tiene costo: prefiere uno gestionado', 'Docs de Kubernetes y etcd; anuncio de la versión 4.0 con KRaft (Apache, 2025)'],
-          ['Reloj de Lamport / reloj vectorial', 'Ordenar por causa, no por la hora de cada máquina', 'Lamport no detecta concurrencia; el vectorial crece con los nodos', 'Lamport, Communications of the ACM (1978); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 10'],
-          ['HLC / TrueTime', 'Marcas que respetan la causa y se parecen a la hora real', 'HLC: reintentos por incertidumbre; TrueTime: GPS, relojes atómicos y commit-wait', 'Kulkarni et al., OPODIS (2014); Corbett et al., OSDI (2012)'],
+          ['etcd / ZooKeeper / KRaft', 'Consenso ya probado en producción', 'Operarlo tiene costo: prefiere uno gestionado', 'Docs de etcd; anuncio de la versión 4.0 con KRaft (Apache, 2025)'],
         ],
       },
       hudPills: [{ label: 'Fórmula', value: 'Mayoría + término + token', tone: 'olive' }],
@@ -638,7 +490,6 @@ const lesson: Lesson = {
     { title: 'Apache Kafka 4.0.0 Release Announcement', publisher: 'Apache Software Foundation', year: 2025, url: 'https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/', confidence: 'alta', note: 'Primera versión mayor sin ZooKeeper: KRaft por defecto.' },
     { title: 'October 21 post-incident analysis', publisher: 'GitHub Blog', year: 2018, url: 'https://github.blog/news-insights/company-news/oct21-post-incident-analysis/', confidence: 'media', note: '43 s sin red, primarios promovidos en otra costa y 24 h de degradación.' },
     { title: 'How to do distributed locking', publisher: 'M. Kleppmann', year: 2016, url: 'https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html', confidence: 'media', note: 'Pausas de GC, leases y fencing tokens.' },
-    { title: 'Spanner: Google\'s Globally-Distributed Database', publisher: 'USENIX OSDI (J. Corbett et al.)', year: 2012, url: 'https://www.usenix.org/conference/osdi12/technical-sessions/presentation/corbett', confidence: 'alta', note: 'TrueTime: intervalo de incertidumbre de 1 a 7 ms (GPS y relojes atómicos) y commit-wait.' },
     { title: 'Impossibility of Distributed Consensus with One Faulty Process', publisher: 'Journal of the ACM (M. Fischer, N. Lynch y M. Paterson)', year: 1985, url: 'https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf', confidence: 'alta', note: 'Resultado FLP: en una red asíncrona, si un proceso puede caer, no hay acuerdo garantizado.' },
   ],
 }

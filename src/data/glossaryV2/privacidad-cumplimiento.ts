@@ -2,8 +2,8 @@ import type { GlossaryExtension } from '../glossary'
 
 /**
  * Términos nuevos de la lección v2 «Privacidad y cumplimiento».
- * `Reglamento de IA`, `Sistema de IA de alto riesgo` y `GPAI` se movieron aquí desde la lección de agentes de IA,
- * que ahora remite a esta lección (va antes en el recorrido).
+ * `Reglamento de IA`, `Sistema de IA de alto riesgo` y `GPAI` volvieron a la lección de agentes de IA (va después,
+ * cuando el alumno ya sabe qué es un modelo de lenguaje): sus entradas viven en glossaryV2/agentes-ia-mcp-ejecucion-durable.ts.
  */
 const ext: GlossaryExtension = {
   entries: {
@@ -47,21 +47,6 @@ const ext: GlossaryExtension = {
       simple:
         'Servicio que genera, guarda, rota y destruye claves de cifrado, y registra quién las usa. Las claves no salen en claro: la aplicación le pide cifrar o descifrar. Ejemplos: AWS KMS, Google Cloud KMS, Azure Key Vault o HashiCorp Vault.',
     },
-    'Reglamento de IA': {
-      term: 'Reglamento de IA de la UE (EU AI Act)',
-      simple:
-        'Reglamento (UE) 2024/1689: la ley europea que regula los sistemas de IA según su nivel de riesgo (prácticas prohibidas, alto riesgo, transparencia y riesgo mínimo). Aplica también a empresas de fuera de la UE si su sistema se ofrece o su salida se usa en la Unión. Sus fechas se ajustaron con el Reglamento (UE) 2026/1744.',
-    },
-    'Sistema de IA de alto riesgo': {
-      term: 'Sistema de IA de alto riesgo',
-      simple:
-        'En el Reglamento de IA de la UE, un sistema que se usa en áreas sensibles del anexo III (empleo, educación, crédito, biometría, justicia…) o que es componente de seguridad de un producto regulado. Debe cumplir requisitos de gestión de riesgos, datos, documentación, registro de eventos, supervisión humana y robustez.',
-    },
-    GPAI: {
-      term: 'GPAI (modelo de IA de uso general)',
-      simple:
-        'Modelo entrenado con grandes volúmenes de datos que sirve para muchas tareas distintas y se integra en otros sistemas (por ejemplo, un modelo de lenguaje grande). Su proveedor tiene obligaciones propias en el Reglamento de IA de la UE: documentación, información para quien construye encima, política de derechos de autor y resumen de los datos de entrenamiento.',
-    },
   },
   aliases: {
     'minimización de datos': 'Minimización de datos',
@@ -87,18 +72,6 @@ const ext: GlossaryExtension = {
     'borrado criptográfico': 'Crypto-shredding',
     'Borrado criptográfico': 'Crypto-shredding',
     'Key Management Service': 'KMS',
-    'EU AI Act': 'Reglamento de IA',
-    'AI Act': 'Reglamento de IA',
-    'Reglamento de IA de la UE': 'Reglamento de IA',
-    'sistema de IA de alto riesgo': 'Sistema de IA de alto riesgo',
-    'sistemas de IA de alto riesgo': 'Sistema de IA de alto riesgo',
-    'Sistemas de IA de alto riesgo': 'Sistema de IA de alto riesgo',
-    'modelo de IA de propósito general': 'GPAI',
-    'Modelo de IA de propósito general': 'GPAI',
-    'modelos de IA de propósito general': 'GPAI',
-    'modelo de IA de uso general': 'GPAI',
-    'modelos de IA de uso general': 'GPAI',
-    'Modelos de IA de uso general': 'GPAI',
   },
 }
 

@@ -2,7 +2,7 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 05 · Fiabilidad — lección NUEVA: chaos engineering y resiliencia.
- * Se ubica después de `observabilidad-opentelemetry` (orden 20) y cierra el módulo antes de 06-arquitectura.
+ * Se ubica después de `multi-region-recuperacion-desastres` (orden 15) y cierra el módulo antes de 06-arquitectura.
  * Fuentes: ver `references` (visibles para el alumno).
  * Citadas en prosa sin entrada propia: Netflix Tech Blog «SPS: the Pulse of Netflix Streaming» (2015), Basiri et al.
  * IEEE Software (2016), Azure Chaos Studio (GA nov. 2023), páginas CNCF de Chaos Mesh y LitmusChaos, DDIA 2.ª ed. cap. 9.
