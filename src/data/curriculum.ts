@@ -8,7 +8,7 @@ export const COURSE_LEVELS: CourseLevel[] = [
     title: 'Fundamentos y Comunicación',
     subtitle:
       'Entiende en términos sencillos cómo viaja una petición desde cualquier cliente (web, app móvil, CLI u otro servicio) hasta la base de datos y cómo conversan los servicios entre sí.',
-    recommendedNote: 'Ideal para empezar en 4.º semestre',
+    recommendedNote: 'Ideal para empezar desde cero',
     moduleIds: ['01-fundamentos', '02-comunicacion'],
   },
   {

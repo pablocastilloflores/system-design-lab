@@ -1,11 +1,9 @@
-import { ArrowRight, CheckCircle2, Clock, GraduationCap, Lock, Play, Sparkles } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Clock, Lock, Play, Sparkles } from 'lucide-react'
 import { COURSE_LEVELS, COURSE_MODULES, LESSONS, getAvailableLessons } from '../data/curriculum'
 import { useAppStore } from '../store/useAppStore'
 
 export function RoadmapView() {
   const completedLessons = useAppStore((s) => s.completedLessons)
-  const semesterFocusOnly = useAppStore((s) => s.semesterFocusOnly)
-  const setSemesterFocusOnly = useAppStore((s) => s.setSemesterFocusOnly)
   const openModule = useAppStore((s) => s.openModule)
   const openLesson = useAppStore((s) => s.openLesson)
 
@@ -40,19 +38,6 @@ export function RoadmapView() {
               >
                 <Play className="h-4 w-4 fill-current" />
                 Empezar Módulo 1
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSemesterFocusOnly(!semesterFocusOnly)}
-                className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-mono-tech transition-colors cursor-pointer ${
-                  semesterFocusOnly
-                    ? 'border-[var(--amber-border)] bg-[var(--amber-soft)] text-[var(--amber)] font-semibold'
-                    : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <GraduationCap className="h-4 w-4" />
-                {semesterFocusOnly ? 'Filtro 4.º semestre: ACTIVO' : 'Resaltar ruta 4.º semestre'}
               </button>
             </div>
           </div>
@@ -120,10 +105,7 @@ export function RoadmapView() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {levelModules.map((mod) => {
-                    const modLessons = LESSONS.filter((l) => l.moduleId === mod.id).filter(
-                      (l) => !semesterFocusOnly || l.recommended4thSem,
-                    )
-                    if (semesterFocusOnly && modLessons.length === 0) return null
+                    const modLessons = LESSONS.filter((l) => l.moduleId === mod.id)
 
                     return (
                       <div
@@ -155,11 +137,6 @@ export function RoadmapView() {
                                 {mod.shortDesc}
                               </p>
                             </div>
-                            {mod.recommended4thSem && (
-                              <span className="shrink-0 rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-2 py-0.5 text-[10px] font-mono-tech text-[var(--olive)]">
-                                4.º sem
-                              </span>
-                            )}
                           </div>
                         </button>
 

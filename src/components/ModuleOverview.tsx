@@ -93,11 +93,6 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
               <BookOpen className="h-3 w-3" />
               {doneInMod}/{availableInMod.length} completadas
             </span>
-            {mod.recommended4thSem && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--lavender-border)] bg-[var(--lavender-soft)] px-2.5 py-0.5 text-[var(--lavender)]">
-                4.º semestre
-              </span>
-            )}
           </div>
         </div>
 
