@@ -229,7 +229,7 @@ export function TrailerModal({ open, onClose, onStartCourse }: TrailerModalProps
             poster="/media/poster.webp"
             playsInline
             controls={!needsSoundClick}
-            preload="metadata"
+            preload="none"
             onTimeUpdate={handleTimeUpdate}
             onEnded={() => setHasEnded(true)}
             onPlay={() => {
@@ -238,8 +238,12 @@ export function TrailerModal({ open, onClose, onStartCourse }: TrailerModalProps
             }}
             className="h-full w-full object-contain"
           >
-            <source src="/media/trailer.webm" type="video/webm" />
-            <source src="/media/trailer.mp4" type="video/mp4" />
+            {open && (
+              <>
+                <source src="/media/trailer.webm" type="video/webm" />
+                <source src="/media/trailer.mp4" type="video/mp4" />
+              </>
+            )}
           </video>
 
           {/* Clean 1-click sound-unlock overlay if browser blocked unmuted autoplay on page load */}

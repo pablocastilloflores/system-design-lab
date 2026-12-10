@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo } from 'react'
 import { AI_AUDIT_CASES, PRACTICE_CHALLENGES } from '../data/challenges'
+import { LLD_BLUEPRINTS } from '../data/lldBlueprints'
 import {
   getAvailableLessons,
   getLessonById,
@@ -40,6 +41,7 @@ import { shouldIgnoreLessonShortcut } from '../utils/keyboard'
 import { ContentLanguageNotice } from './ContentLanguageNotice'
 import { CourseSidebar } from './CourseSidebar'
 import { IsometricCanvas } from './IsometricCanvas'
+import { LldBlueprintCard } from './LldBlueprintCard'
 import { ModuleOverview } from './ModuleOverview'
 import { RichText } from './RichText'
 import { WhatIfPanel } from './WhatIfPanel'
@@ -710,6 +712,11 @@ export function LessonWorkspace() {
                 </div>
               </div>
             </div>
+          )}
+
+          {/* Artefactos LLD de Producción para los 8 casos reales del Módulo 09 */}
+          {LLD_BLUEPRINTS[lesson.id] && (
+            <LldBlueprintCard blueprint={LLD_BLUEPRINTS[lesson.id]} />
           )}
 
           {/* Active-Recall Mini-Mission on Final Step */}

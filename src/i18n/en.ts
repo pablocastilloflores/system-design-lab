@@ -426,4 +426,7 @@ export const EN: Record<string, string> = {
   "Diorama 3D ampliado del Módulo {n}: {title}": "Enlarged 3D diorama of Module {n}: {title}",
   "Cerrar vista ampliada": "Close enlarged view",
   "Cerrar": "Close",
+  "Artefactos LLD de Producción": "Production LLD Artifacts",
+  "Whiteboard Libre (Auditor SPOF)": "Free Whiteboard (SPOF Auditor)",
+  "Presentación 2.5D": "2.5D Showcase",
 }

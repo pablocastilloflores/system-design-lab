@@ -123,7 +123,7 @@ export default function App() {
   const t = useT()
   const locale = useLocale()
   const [searchOpen, setSearchOpen] = useState(false)
-  const [trailerOpen, setTrailerOpen] = useState(true)
+  const [trailerOpen, setTrailerOpen] = useState(false)
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
   const hydratedHashRef = useRef(false)
 
@@ -317,17 +317,19 @@ export default function App() {
       {/* Native <dialog closedby="any"> Search Command Palette */}
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
 
-      {/* Cinema Trailer Modal: opens automatically on page load & when clicking "System Design" */}
-      <Suspense fallback={null}>
-        <TrailerModal
-          open={trailerOpen}
-          onClose={() => setTrailerOpen(false)}
-          onStartCourse={() => {
-            setTrailerOpen(false)
-            openModule('01-fundamentos')
-          }}
-        />
-      </Suspense>
+      {/* Cinema Trailer Modal: loaded strictly on demand (0 MB video transfer on page load) */}
+      {trailerOpen && (
+        <Suspense fallback={null}>
+          <TrailerModal
+            open={trailerOpen}
+            onClose={() => setTrailerOpen(false)}
+            onStartCourse={() => {
+              setTrailerOpen(false)
+              openModule('01-fundamentos')
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

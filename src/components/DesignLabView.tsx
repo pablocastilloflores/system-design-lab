@@ -11,6 +11,7 @@ import {
   FlaskConical,
   Plus,
   RotateCcw,
+  ShieldCheck,
   Terminal,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -18,6 +19,7 @@ import type { ChoreographyHop, DiagramEdge, DiagramNode } from '../data/types'
 import { DEFAULT_SIM_PARAMS, type ProtocolType, runSimulation } from '../engine/simulator'
 import { msg, tSource, useT } from '../i18n'
 import { IsometricCanvas } from './IsometricCanvas'
+import { WhiteboardAuditorTab } from './WhiteboardAuditorTab'
 
 interface LabConfig {
   cdn: boolean
@@ -109,7 +111,7 @@ const BENCHMARK_METADATA_FIELDS = [
 
 export function DesignLabView() {
   const t = useT()
-  const [labTab, setLabTab] = useState<'sandbox' | 'local'>('sandbox')
+  const [labTab, setLabTab] = useState<'sandbox' | 'whiteboard' | 'local'>('sandbox')
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [cfg, setCfg] = useState<LabConfig>(DEFAULT_LAB)
   const [isPlaying, setIsPlaying] = useState(true)
@@ -340,6 +342,18 @@ export function DesignLabView() {
               </button>
               <button
                 type="button"
+                onClick={() => setLabTab('whiteboard')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-mono-tech font-semibold transition-colors cursor-pointer ${
+                  labTab === 'whiteboard'
+                    ? 'bg-[var(--lavender-soft)] text-[var(--lavender)] border border-[var(--lavender-border)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent'
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                {t('Whiteboard Libre (Auditor SPOF)')}
+              </button>
+              <button
+                type="button"
                 onClick={() => setLabTab('local')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-mono-tech font-semibold transition-colors cursor-pointer ${
                   labTab === 'local'
@@ -354,7 +368,9 @@ export function DesignLabView() {
           </div>
         </div>
 
-        {labTab === 'sandbox' ? (
+        {labTab === 'whiteboard' ? (
+          <WhiteboardAuditorTab />
+        ) : labTab === 'sandbox' ? (
           <>
             <div className="flex flex-wrap gap-2">
               {PRESETS.map((pr) => (
