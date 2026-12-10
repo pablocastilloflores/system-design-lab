@@ -14,6 +14,7 @@ import {
   PanelLeftOpen,
   Sliders,
   Sparkles,
+  Star,
   Target,
   Trophy,
 } from 'lucide-react'
@@ -52,11 +53,13 @@ export function LessonWorkspace() {
   const showWhatIf = useAppStore((s) => s.showWhatIf)
   const focusMode = useAppStore((s) => s.focusMode)
   const completedSteps = useAppStore((s) => s.completedSteps)
+  const favoriteLessonIds = useAppStore((s) => s.favoriteLessonIds)
   const simParams = useAppStore((s) => s.simParams)
 
   const setStepIndex = useAppStore((s) => s.setStepIndex)
   const openModule = useAppStore((s) => s.openModule)
   const openLesson = useAppStore((s) => s.openLesson)
+  const toggleFavoriteLesson = useAppStore((s) => s.toggleFavoriteLesson)
   const openPractice = useAppStore((s) => s.openPractice)
   const togglePlay = useAppStore((s) => s.togglePlay)
   const triggerReplay = useAppStore((s) => s.triggerReplay)
@@ -158,10 +161,10 @@ export function LessonWorkspace() {
         : 'normal'
   const pilotSpriteSrc =
     pilotVisualState === 'down'
-      ? '/assets/piloto/api-down.jpg'
+      ? '/assets/sprites/api-down.webp'
       : pilotVisualState === 'hot'
-        ? '/assets/piloto/api-hot.jpg'
-        : '/assets/piloto/api-normal.jpg'
+        ? '/assets/sprites/api-hot.webp'
+        : '/assets/sprites/api-normal.webp'
 
   const handleLaunchMission = () => {
     if (!lesson.mission) return
@@ -234,6 +237,27 @@ export function LessonWorkspace() {
                 <Layers className="h-3 w-3" />
                 {lesson.steps.length} pasos
               </span>
+
+              <button
+                type="button"
+                onClick={() => toggleFavoriteLesson(lesson.id)}
+                aria-pressed={favoriteLessonIds.includes(lesson.id)}
+                title={
+                  favoriteLessonIds.includes(lesson.id)
+                    ? 'Quitar de favoritas'
+                    : 'Guardar lección en favoritas'
+                }
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-mono-tech transition-colors cursor-pointer ${
+                  favoriteLessonIds.includes(lesson.id)
+                    ? 'border-[var(--amber-border)] bg-[var(--amber-soft)] text-[var(--amber)] font-semibold'
+                    : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--amber)]'
+                }`}
+              >
+                <Star
+                  className={`h-3 w-3 ${favoriteLessonIds.includes(lesson.id) ? 'fill-current' : ''}`}
+                />
+                {favoriteLessonIds.includes(lesson.id) ? 'Favorita' : 'Guardar'}
+              </button>
 
               <button
                 type="button"

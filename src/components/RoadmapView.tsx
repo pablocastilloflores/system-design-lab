@@ -1,16 +1,101 @@
-import { ArrowRight, CheckCircle2, Clock, Lock, Play, Sparkles } from 'lucide-react'
-import { COURSE_LEVELS, COURSE_MODULES, LESSONS, getAvailableLessons } from '../data/curriculum'
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Download,
+  Lock,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Star,
+  Upload,
+} from 'lucide-react'
+import { useRef, useState } from 'react'
+import {
+  COURSE_LEVELS,
+  COURSE_MODULES,
+  LESSONS,
+  getAvailableLessons,
+  getLessonById,
+} from '../data/curriculum'
 import { useAppStore } from '../store/useAppStore'
 
 export function RoadmapView() {
   const completedLessons = useAppStore((s) => s.completedLessons)
+  const completedSteps = useAppStore((s) => s.completedSteps)
+  const favoriteLessonIds = useAppStore((s) => s.favoriteLessonIds)
+  const lastStepByLesson = useAppStore((s) => s.lastStepByLesson)
+  const activeLessonId = useAppStore((s) => s.activeLessonId)
   const openModule = useAppStore((s) => s.openModule)
   const openLesson = useAppStore((s) => s.openLesson)
+  const toggleFavoriteLesson = useAppStore((s) => s.toggleFavoriteLesson)
+  const importProgress = useAppStore((s) => s.importProgress)
+
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const [backupNotice, setBackupNotice] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   const available = getAvailableLessons()
   const completedCount = completedLessons.filter((id) =>
     available.some((l) => l.id === id),
   ).length
+  const resumeLesson = available.some((l) => l.id === activeLessonId)
+    ? getLessonById(activeLessonId)
+    : null
+  const hasResumeState =
+    !!resumeLesson &&
+    (Object.keys(lastStepByLesson).length > 0 || completedCount > 0)
+  const resumeStep = resumeLesson ? (lastStepByLesson[resumeLesson.id] ?? 0) : 0
+
+  const handleExportProgress = () => {
+    const payload = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      completedLessons,
+      completedSteps,
+      favoriteLessonIds,
+      lastStepByLesson,
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json',
+    })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'system-design-lab-progreso.json'
+    a.click()
+    URL.revokeObjectURL(url)
+    setBackupNotice('Progreso exportado (.json)')
+  }
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      const text = await file.text()
+      const parsed = JSON.parse(text) as Record<string, unknown>
+      importProgress({
+        completedLessons: Array.isArray(parsed.completedLessons)
+          ? (parsed.completedLessons as string[])
+          : undefined,
+        completedSteps:
+          parsed.completedSteps && typeof parsed.completedSteps === 'object'
+            ? (parsed.completedSteps as Record<string, number[]>)
+            : undefined,
+        favoriteLessonIds: Array.isArray(parsed.favoriteLessonIds)
+          ? (parsed.favoriteLessonIds as string[])
+          : undefined,
+        lastStepByLesson:
+          parsed.lastStepByLesson && typeof parsed.lastStepByLesson === 'object'
+            ? (parsed.lastStepByLesson as Record<string, number>)
+            : undefined,
+      })
+      setBackupNotice('Progreso y favoritos restaurados')
+    } catch {
+      setBackupNotice('Archivo JSON no válido')
+    }
+  }
 
   return (
     <main className="flex-1 overflow-y-auto">
@@ -39,6 +124,34 @@ export function RoadmapView() {
                 <Play className="h-4 w-4 fill-current" />
                 Empezar Módulo 1
               </button>
+
+              {hasResumeState && resumeLesson && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    openLesson(resumeLesson.id, resumeStep, resumeLesson.defaultSim)
+                  }
+                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs font-mono-tech text-[var(--text-primary)] hover:border-[var(--olive)] transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 text-[var(--olive)]" />
+                  Continuar: {resumeLesson.title} (Paso {resumeStep + 1})
+                </button>
+              )}
+
+              {favoriteLessonIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setFavoritesOnly((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-mono-tech transition-colors cursor-pointer ${
+                    favoritesOnly
+                      ? 'border-[var(--amber-border)] bg-[var(--amber-soft)] text-[var(--amber)] font-semibold'
+                      : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Star className={`h-3.5 w-3.5 ${favoritesOnly ? 'fill-current' : ''}`} />
+                  Favoritas ({favoriteLessonIds.length})
+                </button>
+              )}
             </div>
           </div>
 
@@ -67,8 +180,39 @@ export function RoadmapView() {
               />
             </div>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Tu avance se guarda automáticamente en este navegador (sin cuenta, 100% gratis).
+              Tu avance y favoritas se guardan en este navegador (sin cuenta, 100% gratis).
             </p>
+            <div className="flex items-center gap-2 pt-1 border-t border-[var(--border-subtle)]">
+              <button
+                type="button"
+                onClick={handleExportProgress}
+                className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-1 text-[10.5px] font-mono-tech text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--olive)] cursor-pointer"
+              >
+                <Download className="h-3 w-3" />
+                Exportar
+              </button>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-1 text-[10.5px] font-mono-tech text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--olive)] cursor-pointer"
+              >
+                <Upload className="h-3 w-3" />
+                Importar
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json"
+                onChange={handleImportFile}
+                className="hidden"
+                aria-label="Importar archivo de progreso JSON"
+              />
+            </div>
+            {backupNotice && (
+              <div className="text-[10.5px] font-mono-tech text-[var(--olive)]">
+                {backupNotice}
+              </div>
+            )}
           </div>
         </section>
 
@@ -105,7 +249,10 @@ export function RoadmapView() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {levelModules.map((mod) => {
-                    const modLessons = LESSONS.filter((l) => l.moduleId === mod.id)
+                    const modLessons = LESSONS.filter((l) => l.moduleId === mod.id).filter(
+                      (l) => !favoritesOnly || favoriteLessonIds.includes(l.id),
+                    )
+                    if (favoritesOnly && modLessons.length === 0) return null
 
                     return (
                       <div
@@ -119,7 +266,7 @@ export function RoadmapView() {
                         >
                           <div className="relative overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[#faf6ee] group-hover:border-[var(--olive)] transition-colors">
                             <img
-                              src={`/assets/dioramas/${mod.id}.jpg`}
+                              src={`/assets/dioramas/${mod.id}.webp`}
                               alt={`Diorama 3D del Módulo ${mod.number}: ${mod.title}`}
                               loading="lazy"
                               className="w-full aspect-[16/7] object-cover object-center group-hover:scale-[1.015] transition-transform duration-300"
@@ -143,22 +290,27 @@ export function RoadmapView() {
                         <div className="space-y-2">
                           {modLessons.map((lesson) => {
                             const isDone = completedLessons.includes(lesson.id)
+                            const isFav = favoriteLessonIds.includes(lesson.id)
                             return (
-                              <button
+                              <div
                                 key={lesson.id}
-                                type="button"
-                                disabled={!lesson.available}
-                                onClick={() => {
-                                  if (!lesson.available) return
-                                  openLesson(lesson.id, 0, lesson.defaultSim)
-                                }}
-                                className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left transition-all ${
+                                className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left transition-all ${
                                   lesson.available
-                                    ? 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--olive)] cursor-pointer'
-                                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/45 opacity-65 cursor-not-allowed'
+                                    ? 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--olive)]'
+                                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/45 opacity-65'
                                 }`}
                               >
-                                <div className="min-w-0 space-y-1">
+                                <button
+                                  type="button"
+                                  disabled={!lesson.available}
+                                  onClick={() => {
+                                    if (!lesson.available) return
+                                    openLesson(lesson.id, undefined, lesson.defaultSim)
+                                  }}
+                                  className={`min-w-0 flex-1 space-y-1 text-left ${
+                                    lesson.available ? 'cursor-pointer' : 'cursor-not-allowed'
+                                  }`}
+                                >
                                   <div className="flex items-center gap-2">
                                     <span className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] truncate">
                                       {lesson.title}
@@ -192,14 +344,31 @@ export function RoadmapView() {
                                       </>
                                     )}
                                   </div>
-                                </div>
+                                </button>
 
-                                {lesson.available ? (
-                                  <ArrowRight className="h-4 w-4 text-[var(--olive)] shrink-0" />
-                                ) : (
-                                  <Lock className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
-                                )}
-                              </button>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  {lesson.available && (
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleFavoriteLesson(lesson.id)}
+                                      aria-label={isFav ? 'Quitar de favoritas' : 'Guardar en favoritas'}
+                                      title={isFav ? 'Quitar de favoritas' : 'Guardar en favoritas'}
+                                      className={`p-1 rounded-md transition-colors cursor-pointer ${
+                                        isFav
+                                          ? 'text-[var(--amber)] bg-[var(--amber-soft)]'
+                                          : 'text-[var(--text-muted)] hover:text-[var(--amber)] hover:bg-[var(--bg-elevated)]'
+                                      }`}
+                                    >
+                                      <Star className={`h-3.5 w-3.5 ${isFav ? 'fill-current' : ''}`} />
+                                    </button>
+                                  )}
+                                  {lesson.available ? (
+                                    <ArrowRight className="h-4 w-4 text-[var(--olive)] shrink-0" />
+                                  ) : (
+                                    <Lock className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
+                                  )}
+                                </div>
+                              </div>
                             )
                           })}
                         </div>

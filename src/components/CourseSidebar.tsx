@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronDown, ChevronRight, Folder, Lock } from 'lucide-react'
+import { CheckCircle2, ChevronDown, ChevronRight, Folder, Lock, Star } from 'lucide-react'
 import { useState } from 'react'
 import { COURSE_LEVELS, COURSE_MODULES, LESSONS, getAvailableLessons } from '../data/curriculum'
 import { useAppStore } from '../store/useAppStore'
@@ -20,8 +20,13 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
   const activeModuleId = useAppStore((s) => s.activeModuleId)
   const activeLessonId = useAppStore((s) => s.activeLessonId)
   const completedLessons = useAppStore((s) => s.completedLessons)
+  const favoriteLessonIds = useAppStore((s) => s.favoriteLessonIds)
   const openModule = useAppStore((s) => s.openModule)
   const openLesson = useAppStore((s) => s.openLesson)
+
+  const favoriteLessons = favoriteLessonIds
+    .map((id) => LESSONS.find((l) => l.id === id && l.available))
+    .filter((l): l is NonNullable<typeof l> => !!l)
 
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({
     '01-fundamentos': true,
@@ -58,6 +63,43 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
             {availableCount} activas · {LESSONS.length} total
           </span>
         </div>
+
+        {favoriteLessons.length > 0 && (
+          <div className="space-y-1 rounded-lg border border-[var(--amber-border)] bg-[var(--amber-soft)]/50 p-2">
+            <div className="flex items-center justify-between px-1 text-[10px] font-mono-tech uppercase tracking-wider font-semibold text-[var(--amber)]">
+              <span className="inline-flex items-center gap-1">
+                <Star className="h-3 w-3 fill-current" />
+                Favoritas
+              </span>
+              <span>{favoriteLessons.length}</span>
+            </div>
+            <div className="space-y-0.5">
+              {favoriteLessons.map((fav) => {
+                const isActive = !activeModuleId && fav.id === activeLessonId
+                return (
+                  <button
+                    key={fav.id}
+                    type="button"
+                    onClick={() => {
+                      openLesson(fav.id, undefined, fav.defaultSim)
+                      onSelectLesson?.()
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1 text-left text-xs transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[var(--olive-soft)] text-[var(--olive)] border border-[var(--olive-border)] font-medium'
+                        : 'text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
+                    }`}
+                  >
+                    <span className="truncate">{fav.title}</span>
+                    {completedLessons.includes(fav.id) && (
+                      <CheckCircle2 className="h-3 w-3 shrink-0 text-[var(--olive)]" />
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
 
         {COURSE_LEVELS.map((level) => {
           const levelModules = COURSE_MODULES.filter((m) => m.levelId === level.id)
@@ -114,7 +156,7 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
                               disabled={!lesson.available}
                               onClick={() => {
                                 if (!lesson.available) return
-                                openLesson(lesson.id, 0, lesson.defaultSim)
+                                openLesson(lesson.id, undefined, lesson.defaultSim)
                                 onSelectLesson?.()
                               }}
                               className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors ${

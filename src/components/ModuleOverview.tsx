@@ -10,6 +10,7 @@ import {
   PanelLeftOpen,
   Play,
   Sparkles,
+  Star,
   X,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -22,8 +23,10 @@ interface ModuleOverviewProps {
 
 export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
   const completedLessons = useAppStore((s) => s.completedLessons)
+  const favoriteLessonIds = useAppStore((s) => s.favoriteLessonIds)
   const focusMode = useAppStore((s) => s.focusMode)
   const toggleFocusMode = useAppStore((s) => s.toggleFocusMode)
+  const toggleFavoriteLesson = useAppStore((s) => s.toggleFavoriteLesson)
   const openLesson = useAppStore((s) => s.openLesson)
 
   const [lightboxOpen, setLightboxOpen] = useState(false)
@@ -141,7 +144,7 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
               {nextLesson && (
                 <button
                   type="button"
-                  onClick={() => openLesson(nextLesson.id, 0, nextLesson.defaultSim)}
+                  onClick={() => openLesson(nextLesson.id, undefined, nextLesson.defaultSim)}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--olive-border)] bg-[var(--olive)] px-5 py-2.5 text-sm font-semibold text-[#181613] hover:brightness-110 transition-all cursor-pointer"
                 >
                   <Play className="h-4 w-4 fill-current" />
@@ -154,7 +157,7 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
           {/* Right Diorama Stage: crisp supersampled 16:9 presentation, zero awkward seams */}
           <div className="relative group bg-[#ebe5da] flex items-center justify-center overflow-hidden min-h-[260px] max-h-[470px]">
             <img
-              src={`/assets/dioramas/${mod.id}.jpg`}
+              src={`/assets/dioramas/${mod.id}.webp`}
               alt={`Diorama 3D del Módulo ${mod.number}: ${mod.title}`}
               className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.015]"
             />
@@ -184,22 +187,27 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {modLessons.map((lesson, idx) => {
               const isDone = completedLessons.includes(lesson.id)
+              const isFav = favoriteLessonIds.includes(lesson.id)
               return (
-                <button
+                <div
                   key={lesson.id}
-                  type="button"
-                  disabled={!lesson.available}
-                  onClick={() => {
-                    if (!lesson.available) return
-                    openLesson(lesson.id, 0, lesson.defaultSim)
-                  }}
-                  className={`flex w-full items-start justify-between gap-3 rounded-xl border p-4 text-left transition-all ${
+                  className={`flex w-full items-start justify-between gap-2 rounded-xl border p-4 text-left transition-all ${
                     lesson.available
-                      ? 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--olive)] hover:shadow-xs cursor-pointer'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 opacity-60 cursor-not-allowed'
+                      ? 'border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--olive)] hover:shadow-xs'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 opacity-60'
                   }`}
                 >
-                  <div className="min-w-0 space-y-1.5">
+                  <button
+                    type="button"
+                    disabled={!lesson.available}
+                    onClick={() => {
+                      if (!lesson.available) return
+                      openLesson(lesson.id, undefined, lesson.defaultSim)
+                    }}
+                    className={`min-w-0 flex-1 space-y-1.5 text-left ${
+                      lesson.available ? 'cursor-pointer' : 'cursor-not-allowed'
+                    }`}
+                  >
                     <div className="flex items-center gap-2">
                       <span className="font-mono-tech text-[11px] font-bold text-[var(--text-muted)]">
                         {String(idx + 1).padStart(2, '0')}
@@ -227,15 +235,30 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
                       <span>·</span>
                       <span>{lesson.difficulty}</span>
                     </div>
-                  </div>
-                  <div className="shrink-0 pt-0.5 text-[var(--text-muted)]">
+                  </button>
+                  <div className="flex flex-col items-center gap-2 shrink-0 pt-0.5 text-[var(--text-muted)]">
+                    {lesson.available && (
+                      <button
+                        type="button"
+                        onClick={() => toggleFavoriteLesson(lesson.id)}
+                        aria-label={isFav ? 'Quitar de favoritas' : 'Guardar en favoritas'}
+                        title={isFav ? 'Quitar de favoritas' : 'Guardar en favoritas'}
+                        className={`p-1 rounded-md transition-colors cursor-pointer ${
+                          isFav
+                            ? 'text-[var(--amber)] bg-[var(--amber-soft)]'
+                            : 'text-[var(--text-muted)] hover:text-[var(--amber)] hover:bg-[var(--bg-elevated)]'
+                        }`}
+                      >
+                        <Star className={`h-3.5 w-3.5 ${isFav ? 'fill-current' : ''}`} />
+                      </button>
+                    )}
                     {lesson.available ? (
                       <ArrowRight className="h-4 w-4" />
                     ) : (
                       <Lock className="h-4 w-4" />
                     )}
                   </div>
-                </button>
+                </div>
               )
             })}
           </div>
@@ -253,7 +276,7 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
       >
         <div className="relative">
           <img
-            src={`/assets/dioramas/${mod.id}.jpg`}
+            src={`/assets/dioramas/${mod.id}.webp`}
             alt={`Diorama 3D ampliado del Módulo ${mod.number}: ${mod.title}`}
             className="block max-w-[90vw] max-h-[84vh] w-auto h-auto object-contain"
           />
