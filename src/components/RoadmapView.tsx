@@ -26,6 +26,7 @@ export function RoadmapView() {
   const favoriteLessonIds = useAppStore((s) => s.favoriteLessonIds)
   const lastStepByLesson = useAppStore((s) => s.lastStepByLesson)
   const activeLessonId = useAppStore((s) => s.activeLessonId)
+  const setView = useAppStore((s) => s.setView)
   const openModule = useAppStore((s) => s.openModule)
   const openLesson = useAppStore((s) => s.openLesson)
   const toggleFavoriteLesson = useAppStore((s) => s.toggleFavoriteLesson)
@@ -123,6 +124,15 @@ export function RoadmapView() {
               >
                 <Play className="h-4 w-4 fill-current" />
                 Empezar Módulo 1
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setView('presentation')}
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs font-mono-tech font-semibold text-[var(--text-primary)] hover:border-[var(--olive)] transition-colors cursor-pointer"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[var(--olive)]" />
+                Presentación 2.5D
               </button>
 
               {hasResumeState && resumeLesson && (

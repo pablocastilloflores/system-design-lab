@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { DEFAULT_SIM_PARAMS, type SimParams } from '../engine/simulator'
 
-export type AppView = 'roadmap' | 'learn' | 'practice' | 'lab' | 'cheatsheets'
+export type AppView = 'presentation' | 'roadmap' | 'learn' | 'practice' | 'lab' | 'cheatsheets'
 
 interface AppState {
   activeView: AppView

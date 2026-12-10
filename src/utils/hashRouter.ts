@@ -15,6 +15,7 @@ export function parseHashRoute(hash: string): ParsedHashRoute | null {
   const parts = cleaned.split('/').filter(Boolean)
   const first = parts[0]
 
+  if (first === 'presentacion' || first === 'inicio') return { view: 'presentation' }
   if (first === 'mapa') return { view: 'roadmap' }
   if (first === 'practica') return { view: 'practice' }
   if (first === 'laboratorio') return { view: 'lab' }
@@ -44,6 +45,7 @@ export function buildHashRoute(
   stepIndex: number,
   moduleId?: string | null,
 ): string {
+  if (view === 'presentation') return '#/presentacion'
   if (view === 'roadmap') return '#/mapa'
   if (view === 'practice') return '#/practica'
   if (view === 'lab') return '#/laboratorio'

@@ -79,6 +79,9 @@ class ViewErrorBoundary extends Component<
   }
 }
 
+const PresentationView = lazy(() =>
+  import('./components/PresentationView').then((m) => ({ default: m.PresentationView })),
+)
 const RoadmapView = lazy(() =>
   import('./components/RoadmapView').then((m) => ({ default: m.RoadmapView })),
 )
@@ -163,17 +166,27 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [mobileDrawerOpen])
 
+  const isPresentation = activeView === 'presentation'
+
   return (
-    <div className="flex min-h-[100dvh] lg:[@media(min-height:640px)]:h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-16 lg:pb-0 lg:[@media(min-height:640px)]:overflow-hidden">
+    <div
+      className={`flex min-h-[100dvh] flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] ${
+        isPresentation
+          ? ''
+          : 'lg:[@media(min-height:640px)]:h-screen pb-16 lg:pb-0 lg:[@media(min-height:640px)]:overflow-hidden'
+      }`}
+    >
       <a href="#contenido-principal" className="skip-link">
         Saltar al contenido principal
       </a>
-      <TopBar
-        activeView={activeView}
-        onSelectView={setView}
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenMobileMenu={() => setMobileDrawerOpen(true)}
-      />
+      {!isPresentation && (
+        <TopBar
+          activeView={activeView}
+          onSelectView={setView}
+          onOpenSearch={() => setSearchOpen(true)}
+          onOpenMobileMenu={() => setMobileDrawerOpen(true)}
+        />
+      )}
 
       {/* Mobile / Compact Slide-Over Course Drawer */}
       {mobileDrawerOpen && (
@@ -243,6 +256,7 @@ export default function App() {
               </div>
             }
           >
+            {activeView === 'presentation' && <PresentationView />}
             {activeView === 'roadmap' && <RoadmapView />}
             {activeView === 'learn' && <LessonWorkspace />}
             {activeView === 'cheatsheets' && <ReferenceView />}
@@ -253,33 +267,35 @@ export default function App() {
       </div>
 
       {/* Thumb-friendly Fixed Bottom Navigation Bar for Smartphones (< lg) */}
-      <nav
-        aria-label="Navegación móvil"
-        className="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 lg:hidden border-t border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]"
-      >
-        <div className="grid grid-cols-5">
-          {MOBILE_TABS.map((tab) => {
-            const Icon = tab.icon
-            const isActive = activeView === tab.id
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setView(tab.id)}
-                aria-current={isActive ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 min-h-[54px] px-1 text-[10.5px] font-mono-tech transition-colors cursor-pointer ${
-                  isActive
-                    ? 'text-[var(--olive)] font-semibold bg-[var(--olive-soft)]/60'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">{tab.label}</span>
-              </button>
-            )
-          })}
-        </div>
-      </nav>
+      {!isPresentation && (
+        <nav
+          aria-label="Navegación móvil"
+          className="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 lg:hidden border-t border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="grid grid-cols-5">
+            {MOBILE_TABS.map((tab) => {
+              const Icon = tab.icon
+              const isActive = activeView === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setView(tab.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`flex flex-col items-center justify-center gap-0.5 min-h-[54px] px-1 text-[10.5px] font-mono-tech transition-colors cursor-pointer ${
+                    isActive
+                      ? 'text-[var(--olive)] font-semibold bg-[var(--olive-soft)]/60'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{tab.label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </nav>
+      )}
 
       {/* Native <dialog closedby="any"> Search Command Palette */}
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
