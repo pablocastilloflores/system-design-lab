@@ -2,7 +2,9 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 04 · Almacenamiento: lección NUEVA (corta): NewSQL y SQL distribuido.
- * Se ubica justo después de `consenso-quorum-lider` (orden 25) y antes de `objetos-busqueda-media` (orden 30).
+ * Se ubica justo después de `consenso-quorum-lider` y cierra el módulo 04.
+ * Enseña los relojes lógicos (Lamport, vectoriales) y HLC/TrueTime (pasos nsq-relojes y nsq-truetime), movidos desde
+ * `consenso-quorum-lider` porque aquí es donde se usan para ordenar transacciones.
  * Fuentes: ver `references` (visibles para el alumno). Datos verificados en diciembre de 2026.
  */
 const lesson: Lesson = {
@@ -13,18 +15,29 @@ const lesson: Lesson = {
   template: 'v2',
   title: 'NewSQL y SQL distribuido (Spanner, CockroachDB, Aurora DSQL)',
   summary:
-    'Tu PostgreSQL ya no aguanta las escrituras y el sharding manual rompe las transacciones. Qué prometen las bases NewSQL (SQL y ACID sobre muchos nodos), cómo lo logran con rangos replicados que tienen su propio grupo de Raft o Paxos, transacciones distribuidas y marcas de HLC o TrueTime, y qué cuestan: latencia de consenso, claves calientes, reintentos 40001 y la pregunta de si de verdad lo necesitas.',
-  durationMin: 12,
+    'Tu PostgreSQL ya no aguanta las escrituras y el sharding manual rompe las transacciones. Qué prometen las bases NewSQL (SQL y ACID sobre muchos nodos), cómo lo logran con rangos replicados que tienen su propio grupo de Raft o Paxos, transacciones distribuidas y un orden que no se fía de la hora de cada máquina (relojes de Lamport y vectoriales, HLC y TrueTime), y qué cuestan: latencia de consenso, claves calientes, reintentos 40001 y la pregunta de si de verdad lo necesitas.',
+  durationMin: 17,
   difficulty: 'Avanzado',
   recommended4thSem: false,
   available: true,
   prerequisites: ['sql-vs-nosql-indices', 'replicacion-sharding-cap', 'consenso-quorum-lider'],
-  introducesTerms: ['Transacción distribuida', 'NewSQL', 'Rango replicado'],
+  introducesTerms: [
+    'Transacción distribuida',
+    'NewSQL',
+    'Rango replicado',
+    'Reloj de Lamport',
+    'Reloj vectorial',
+    'TrueTime',
+    'Commit-wait',
+    'HLC',
+  ],
   relatedChallengeIds: ['audit-newsql-reintento-40001'],
   youWillLearn: [
     'Por qué las réplicas no escalan las escrituras y qué se pierde con el sharding manual',
     'Qué es NewSQL (SQL distribuido) y quiénes son Spanner, CockroachDB, YugabyteDB, TiDB y Aurora DSQL',
     'Cómo los rangos replicados reparten los datos en muchos grupos pequeños de Raft o Paxos',
+    'Por qué no puedes ordenar eventos con la hora de cada máquina y cómo lo resuelven los relojes de Lamport y vectoriales',
+    'Cómo HLC (CockroachDB) y TrueTime con commit-wait (Spanner) dan marcas que respetan la causa y se parecen a la hora real',
     'Cómo una transacción que cruza rangos sigue siendo atómica y cómo HLC, TrueTime o un reloj central la ordenan',
     'Por qué el error 40001 es normal y la aplicación debe repetir la transacción completa',
     'Los límites: latencia de consenso entre regiones, claves primarias crecientes que crean un rango caliente y costo',
@@ -246,13 +259,164 @@ const lesson: Lesson = {
     },
     // ---------------------------------------------------------------------
     {
+      id: 'nsq-relojes',
+      shortTitle: 'Relojes lógicos',
+      tag: 'TÉCNICA',
+      title: 'Relojes lógicos: ordenar por causa, no por la hora de cada máquina',
+      paragraphs: [
+        'Una base repartida en rangos necesita ordenar sus transacciones. ¿Sirve la hora? El servidor 1 registra un retiro a las 10:00:00.120 y el servidor 2 un depósito a las 10:00:00.100. ¿Cuál pasó primero? No lo sabes: si el reloj del servidor 1 va 50 ms adelantado, el orden real es el inverso. NTP corrige los relojes, pero en internet deja errores de decenas de milisegundos y puede hacerlos saltar hacia atrás. La hora local sirve para mostrarla, no para ordenar eventos de máquinas distintas.',
+        'Leslie Lamport (1978) propuso medir la causa en vez del tiempo. Cada proceso lleva un contador: lo sube en cada evento y lo adjunta a cada mensaje; quien recibe toma el máximo entre el suyo y el recibido, y suma 1. Así, si A pudo causar B («A pasó antes que B»), el reloj de Lamport de A es menor que el de B. Desempatando con el id del nodo, todos obtienen el mismo orden total. El término de Raft es un pariente de esta idea.',
+        'El límite: que el contador de A sea menor no prueba que A causó B; pueden ser concurrentes. El reloj vectorial lo detecta: cada nodo guarda un contador POR nodo, como [A:2, B:1, C:0]. Si un vector es menor o igual en todas las posiciones, ese evento pasó antes; si cada uno gana en alguna, son concurrentes y hay un conflicto real que resolver. Dynamo (2007) los usaba para detectar versiones en conflicto del carrito.',
+      ],
+      why: 'Lamport definió la relación «pasó antes» y los relojes lógicos en «Time, Clocks, and the Ordering of Events in a Distributed System» (Communications of the ACM, 1978). Los relojes vectoriales los formalizaron por separado Fidge y Mattern en 1988, sobre ideas que ya se usaban para detectar conflictos entre copias. Kleppmann y Riccomini los tratan en DDIA 2.ª ed. (2026), cap. 10.',
+      whenNotToUse:
+        'Un reloj vectorial crece con el número de nodos (o de clientes que escriben): con miles, cada versión arrastra un vector enorme. Y ningún reloj lógico sabe la hora real: no te dice si una escritura ocurrió «hace 5 segundos» ni sirve para pedir «los datos tal como estaban a las 10:00».',
+      commonMistake:
+        'Usar el contador de Lamport para decidir que dos escrituras NO chocaron. Un número menor solo dice «pudo pasar antes»; para saber si fueron concurrentes necesitas un reloj vectorial o una regla explícita de conflicto.',
+      hudPills: [
+        { label: 'Al recibir', value: 'max(propio, recibido) + 1', tone: 'blue' },
+        { label: 'Concurrencia', value: 'Solo la ve el vectorial', tone: 'amber' },
+      ],
+      diagramNote: 'Cada mensaje lleva su contador; quien lo recibe salta al máximo + 1, así la causa siempre tiene un número menor',
+      changedNodeIds: ['b', 'c'],
+      nodes: [
+        {
+          id: 'a',
+          label: 'Nodo A',
+          sublabel: 'Lamport = 5',
+          kind: 'service',
+          x: 130,
+          y: 220,
+          tone: 'blue',
+          status: 'normal',
+          inspector: {
+            role: 'Escribe un evento y adjunta su contador (5) al mensaje que envía.',
+            samplePayload: 'msg(retiro, lamport=5, vector=[A:5, B:0, C:0])',
+          },
+        },
+        {
+          id: 'b',
+          label: 'Nodo B',
+          sublabel: 'Tenía 3 → max(3, 5) + 1 = 6',
+          kind: 'service',
+          x: 420,
+          y: 110,
+          tone: 'olive',
+          status: 'highlighted',
+          inspector: {
+            role: 'Su reloj iba atrás: al recibir el 5 salta a 6, así su evento queda después del de A.',
+            analogy: 'Llegas a una reunión con la nota «van en el punto 5»: tu siguiente punto será el 6, no el 4.',
+          },
+        },
+        {
+          id: 'c',
+          label: 'Nodo C',
+          sublabel: 'Tenía 2 → max(2, 6) + 1 = 7',
+          kind: 'service',
+          x: 660,
+          y: 300,
+          tone: 'lavender',
+          status: 'highlighted',
+          badge: 'VECTOR [5, 4, 3]',
+          inspector: {
+            role: 'Con el vector sabe exactamente qué vio de cada nodo: 5 eventos de A, 4 de B y 3 propios.',
+          },
+        },
+      ],
+      edges: [
+        { id: 'e1', from: 'a', to: 'b', type: 'event', label: 'msg (L = 5)' },
+        { id: 'e2', from: 'b', to: 'c', type: 'event', label: 'msg (L = 6)' },
+      ],
+      sequence: [
+        { edgeId: 'e1', durationMs: 700, dwellMs: 220, burst: 'ok' },
+        { edgeId: 'e2', durationMs: 700, dwellMs: 320, burst: 'ok' },
+      ],
+    },
+    // ---------------------------------------------------------------------
+    {
+      id: 'nsq-truetime',
+      shortTitle: 'HLC y TrueTime',
+      tag: 'TÉCNICA',
+      title: 'HLC y TrueTime: marcas que respetan la causa y se parecen a la hora real',
+      paragraphs: [
+        'Una base de datos distribuida quiere las dos cosas: un orden que respete la causa y marcas cercanas a la hora real, para poder leer «los datos tal como estaban a las 10:00». Hay dos caminos: medir y pagar la incertidumbre del reloj físico (TrueTime), o mezclar la hora física con un contador lógico (HLC).',
+        'TrueTime, el servicio de tiempo de Spanner (la base de datos global de Google, OSDI 2012), no devuelve una hora sino un intervalo [más temprano, más tarde] que garantiza contener la hora real. Se apoya en servidores de tiempo con receptores GPS y relojes atómicos en cada centro de datos; el artículo reporta una incertidumbre que oscila entre 1 y 7 ms, unos 4 ms la mayor parte del tiempo.',
+        'Commit-wait: antes de hacer visible una transacción con marca t, Spanner espera hasta que TrueTime asegure que t ya pasó en cualquier reloj (en promedio, al menos el doble de la incertidumbre). Así, si una transacción terminó antes de que otra empezara, su marca es menor: el orden de las marcas coincide con el orden real, la linealizabilidad que viste con CAP. El precio son unos milisegundos de espera por escritura.',
+        'HLC (Hybrid Logical Clock, Kulkarni et al., 2014) toma el otro camino: cada marca combina la hora física de NTP con un contador que desempata y respeta el «pasó antes», como un reloj de Lamport. Cabe en 64 bits y no se aleja de la hora física más que el error de sincronización. CockroachDB lo usa sin relojes atómicos: si una lectura encuentra un valor dentro del margen de incertidumbre, mueve su marca y puede reintentar.',
+      ],
+      why: 'Corbett et al. (Spanner, OSDI 2012) mostraron que, si conoces el tamaño de tu incertidumbre, basta esperarla para ordenar transacciones en todo el planeta. Kulkarni, Demirbas y otros (HLC, OPODIS 2014) buscaron un orden causal parecido con relojes comunes; su artículo cita a CockroachDB como implementación abierta de las ideas de Spanner que usa HLC.',
+      whenNotToUse:
+        'Con una sola base de datos no necesitas ninguno de los dos: su secuencia o su LSN ya ordenan todo. Y TrueTime no se imita con NTP común: si tu incertidumbre es de cientos de milisegundos, el commit-wait se vuelve igual de largo en cada escritura.',
+      commonMistake:
+        'Creer que TrueTime «sincroniza los relojes a la perfección». No elimina la incertidumbre: la mide y la paga esperando. Si tus marcas vienen de relojes sin un límite de error conocido, no puedes asumir que la marca mayor fue la última escritura.',
+      infoCard: {
+        title: 'Dos caminos para ordenar en todo el planeta',
+        rows: [
+          { label: 'TrueTime (Spanner)', value: 'GPS + relojes atómicos · intervalo de 1 a 7 ms', highlight: 'good' },
+          { label: 'Precio de TrueTime', value: 'Commit-wait en cada escritura', highlight: 'warn' },
+          { label: 'HLC (CockroachDB)', value: 'NTP común + contador lógico', highlight: 'good' },
+          { label: 'Precio de HLC', value: 'Reintentos si un valor cae en la incertidumbre', highlight: 'warn' },
+        ],
+      },
+      hudPills: [
+        { label: 'TrueTime', value: '[t − ε, t + ε]', tone: 'blue' },
+        { label: 'Commit-wait', value: '≥ 2ε antes de mostrar', tone: 'amber' },
+      ],
+      diagramNote: 'El líder pide la hora a TrueTime, recibe un intervalo y espera a que pase antes de mostrar la escritura',
+      changedNodeIds: ['leader'],
+      nodes: [
+        {
+          id: 'tt',
+          label: 'TrueTime',
+          sublabel: 'GPS + relojes atómicos',
+          kind: 'service',
+          x: 130,
+          y: 220,
+          tone: 'blue',
+          status: 'normal',
+          inspector: {
+            role: 'Devuelve un intervalo que contiene la hora real, no un instante exacto.',
+            samplePayload: 'TT.now() → [10:00:00.000, 10:00:00.008]',
+          },
+        },
+        {
+          id: 'leader',
+          label: 'Líder de Spanner',
+          sublabel: 'Marca t = 10:00:00.008',
+          kind: 'db',
+          x: 410,
+          y: 220,
+          tone: 'amber',
+          status: 'highlighted',
+          badge: 'COMMIT-WAIT',
+          inspector: {
+            role: 'Asigna la marca y espera hasta que TrueTime garantice que esa hora ya pasó; recién entonces confirma.',
+            analogy: 'Si tu reloj puede ir hasta 4 minutos mal, esperas a que incluso en el peor caso ya sean las 10 antes de jurarlo.',
+          },
+        },
+        { id: 'client', label: 'Cliente', sublabel: 'Ve la escritura confirmada', kind: 'client', x: 660, y: 120, tone: 'olive', status: 'normal' },
+        { id: 'hlc', label: 'Nodo con HLC', sublabel: '(hora física, contador)', kind: 'db', x: 660, y: 320, tone: 'lavender', status: 'normal' },
+      ],
+      edges: [
+        { id: 'e1', from: 'tt', to: 'leader', type: 'response', label: 'Intervalo [t − ε, t + ε]' },
+        { id: 'e2', from: 'leader', to: 'client', type: 'response', label: 'OK tras la espera' },
+        { id: 'e3', from: 'leader', to: 'hlc', type: 'event', label: 'Otro camino: sin espera fija', dashed: true },
+      ],
+      sequence: [
+        { edgeId: 'e1', durationMs: 650, dwellMs: 200 },
+        { edgeId: 'e2', durationMs: 900, dwellMs: 300, burst: 'ok' },
+        { edgeId: 'e3', durationMs: 650, dwellMs: 260 },
+      ],
+    },
+    // ---------------------------------------------------------------------
+    {
       id: 'nsq-4',
       shortTitle: 'Transacciones y relojes',
       tag: 'TÉCNICA',
       title: 'Transacciones que cruzan rangos y el reloj que las ordena',
       paragraphs: [
         'Una transferencia de la cuenta 0042 (rango 1) a la 5120 (rango 2) toca dos grupos de Raft. CockroachDB escribe en cada rango una versión provisional (write intent) y guarda el estado de la transacción en un único registro. Cuando ese registro pasa a «confirmada», todas las versiones provisionales valen a la vez; si aborta, se descartan todas. Es atómica aunque viva en varias máquinas.',
-        'Falta el orden: cada transacción necesita una marca de tiempo que todos los nodos comparen igual. CockroachDB y YugabyteDB la toman de su HLC; Spanner, de TrueTime con commit-wait; TiDB, de un servicio central que reparte marcas crecientes (TSO, timestamp oracle). Con esas marcas y MVCC, una lectura ve una foto coherente de todos los rangos en un mismo instante.',
+        'Falta el orden: cada transacción necesita una marca de tiempo que todos los nodos comparen igual, como las de los dos pasos anteriores. CockroachDB y YugabyteDB la toman de su HLC; Spanner, de TrueTime con commit-wait; TiDB, de un servicio central que reparte marcas crecientes (TSO, timestamp oracle). Con esas marcas y MVCC, una lectura ve una foto coherente de todos los rangos en un mismo instante.',
         'CockroachDB usa por defecto el aislamiento SERIALIZABLE. Si dos transacciones chocan, o una lectura encuentra un valor dentro de la incertidumbre del reloj, la base intenta reintentar por dentro; si no puede, aborta una y devuelve un error de reintento con código SQLSTATE 40001. Aurora DSQL usa control optimista: detecta el conflicto al confirmar y devuelve el mismo código. En ambos casos, reintentar es trabajo de tu aplicación.',
       ],
       why: 'Coordinar varios grupos de consenso cuesta rondas extra. La documentación de CockroachDB («Transaction Layer») explica que su protocolo Parallel Commits reduce a la mitad la latencia de confirmación, de dos rondas de consenso a una. Aun así, ninguna confirmación puede ser más rápida que una ronda de consenso.',
@@ -367,7 +531,7 @@ const lesson: Lesson = {
       tag: 'RESUMEN',
       title: 'Resumen: SQL que escala escrituras, con letra pequeña',
       paragraphs: [
-        'NewSQL, o SQL distribuido, es SQL con transacciones ACID sobre muchos nodos: la base parte los datos en rangos replicados, cada uno con su propio grupo de Raft o Paxos, hace atómicas las transacciones distribuidas con un registro de transacción y las ordena con HLC, TrueTime o un reloj central.',
+        'NewSQL, o SQL distribuido, es SQL con transacciones ACID sobre muchos nodos: la base parte los datos en rangos replicados, cada uno con su propio grupo de Raft o Paxos, hace atómicas las transacciones distribuidas con un registro de transacción y las ordena con HLC, TrueTime o un reloj central. Nunca compares la hora local de dos máquinas: los relojes de Lamport y vectoriales ordenan por causa, y HLC o TrueTime añaden una marca cercana a la hora real.',
         'Lo pagas con latencia de consenso en cada escritura (mucha más entre regiones), con errores 40001 que tu aplicación debe reintentar y con costo. Elige claves que repartan las escrituras, repite la transacción completa ante un conflicto y no migres si un PostgreSQL con réplicas te alcanza.',
       ],
       recapTable: {
@@ -377,7 +541,8 @@ const lesson: Lesson = {
           ['NewSQL / SQL distribuido', 'SQL y ACID con escala horizontal', 'Mínimo 3 nodos y más costo', 'Pavlo y Aslett, SIGMOD Record (2016)'],
           ['Rango replicado (Raft o Paxos por rango)', 'Escrituras en paralelo y failover por rango', 'Cada escritura espera a la mayoría de su rango', 'Corbett et al., OSDI (2012); docs de arquitectura de CockroachDB'],
           ['Registro de transacción + versiones provisionales', 'Atomicidad entre rangos', 'Rondas extra de consenso', 'Cockroach Labs, «Transaction Layer»; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 8'],
-          ['HLC / TrueTime / reloj central (TSO)', 'Un orden global para las transacciones', 'Reintentos por incertidumbre, commit-wait o un servicio central', 'Corbett et al., OSDI (2012); Cockroach Labs, «Transaction Layer»'],
+          ['Reloj de Lamport / reloj vectorial', 'Ordenar por causa, no por la hora de cada máquina', 'Lamport no detecta concurrencia; el vectorial crece con los nodos', 'Lamport, Communications of the ACM (1978); Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 10'],
+          ['HLC / TrueTime / reloj central (TSO)', 'Un orden global para las transacciones', 'Reintentos por incertidumbre, commit-wait o un servicio central', 'Corbett et al., OSDI (2012); Kulkarni et al., OPODIS (2014); Cockroach Labs, «Transaction Layer»'],
           ['Error 40001', 'Avisa de un conflicto sin romper la consistencia', 'La app debe repetir la transacción completa', 'Docs de CockroachDB y de Aurora DSQL'],
           ['Clave primaria que siempre crece', 'Nada: concentra las inserciones', 'Un rango caliente; usa UUID o índice con hash', 'Cockroach Labs, «Understand Hotspots»'],
           ['Aurora DSQL', 'SQL distribuido gestionado que escribe en varias regiones', 'Control optimista: más reintentos', 'AWS, anuncio de disponibilidad general (2025)'],
@@ -403,12 +568,13 @@ const lesson: Lesson = {
     },
   ],
   references: [
-    { title: 'Spanner: Google\'s Globally-Distributed Database', publisher: 'USENIX OSDI (J. Corbett et al.)', year: 2012, url: 'https://www.usenix.org/conference/osdi12/technical-sessions/presentation/corbett', confidence: 'alta', note: 'Un grupo de Paxos por tablet, TrueTime y el caso F1: más de dos años para el último reparto manual de MySQL.' },
+    { title: 'Spanner: Google\'s Globally-Distributed Database', publisher: 'USENIX OSDI (J. Corbett et al.)', year: 2012, url: 'https://www.usenix.org/conference/osdi12/technical-sessions/presentation/corbett', confidence: 'alta', note: 'Un grupo de Paxos por tablet, TrueTime (intervalo de incertidumbre de 1 a 7 ms, GPS y relojes atómicos) con commit-wait, y el caso F1: más de dos años para el último reparto manual de MySQL.' },
+    { title: 'Time, Clocks, and the Ordering of Events in a Distributed System', publisher: 'Communications of the ACM (L. Lamport)', year: 1978, url: 'https://doi.org/10.1145/359545.359563', confidence: 'alta', note: 'Relación «pasó antes» y relojes lógicos.' },
     { title: 'What\'s Really New with NewSQL?', publisher: 'SIGMOD Record (A. Pavlo y M. Aslett)', year: 2016, url: 'https://sigmodrecord.org/publications/sigmodRecord/1606/pdfs/07_forum_Pavlo.pdf', confidence: 'alta', note: 'Definición de NewSQL; el término se usó por primera vez en un informe de 2011.' },
     { title: 'Transaction Layer', publisher: 'Cockroach Labs (documentación de CockroachDB)', year: 2026, url: 'https://docs.cockroachlabs.com/docs/stable/architecture/transaction-layer', confidence: 'alta', note: 'Marcas HLC, write intents, registro de transacción, Parallel Commits y SERIALIZABLE por defecto.' },
     { title: 'Understand Hotspots', publisher: 'Cockroach Labs (documentación de CockroachDB)', year: 2026, url: 'https://docs.cockroachlabs.com/docs/stable/understand-hotspots', confidence: 'alta', note: 'Claves SERIAL o TIMESTAMP que concentran las escrituras en la cola del índice; UUID e índices hash-sharded.' },
     { title: 'Amazon Aurora DSQL is now generally available', publisher: 'AWS What\'s New', year: 2025, url: 'https://aws.amazon.com/about-aws/whats-new/2025/05/amazon-aurora-dsql-generally-available/', confidence: 'alta', note: 'Disponibilidad general el 27 de mayo de 2025: SQL distribuido sin servidor, con escrituras en varias regiones y consistencia fuerte entre regiones.' },
-    { title: 'Designing Data-Intensive Applications, 2nd Edition', publisher: 'O\'Reilly (M. Kleppmann y C. Riccomini)', year: 2026, url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/', confidence: 'media', note: 'Cap. 8: transacciones distribuidas, incluidas las internas de una base de datos.' },
+    { title: 'Designing Data-Intensive Applications, 2nd Edition', publisher: 'O\'Reilly (M. Kleppmann y C. Riccomini)', year: 2026, url: 'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058/', confidence: 'media', note: 'Cap. 8: transacciones distribuidas, incluidas las internas de una base de datos; cap. 10: relojes lógicos y vectoriales.' },
   ],
 }
 

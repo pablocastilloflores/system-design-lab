@@ -10,7 +10,7 @@ const lesson: Lesson = {
   id: 'caso-news-feed-timeline',
   moduleId: '09-sistemas-completos',
   levelId: 4,
-  orderInModule: 40,
+  orderInModule: 20,
   template: 'v2',
   title: 'Caso completo: HLD/LLD · News feed / timeline',
   summary:

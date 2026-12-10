@@ -3,13 +3,17 @@ import type { Lesson } from '../types'
 /**
  * Módulo 07 · Arquitectura — lección NUEVA: agentes de IA, MCP y ejecución durable.
  * Se ubica justo después de `ai-system-design-rag-finops` (orden 20). Un concepto principal por paso:
- * problema → bucle del agente → MCP → seguridad → supervisión humana → ejecución durable → gateway → resumen.
- * El paso del Reglamento de IA de la UE (y sus términos) se movió a `privacidad-cumplimiento` (módulo Seguridad, antes
- * en el recorrido); aquí solo queda una remisión en el paso 5 y en el resumen. No es asesoría legal.
- * Fuentes: ver `references` (visibles para el alumno).
+ * problema → bucle del agente y MCP → seguridad → supervisión humana → ejecución durable → gateway →
+ * Reglamento de IA de la UE → resumen (8 pasos: el bucle y MCP se fusionaron para hacer sitio al Reglamento).
+ * El paso del Reglamento de IA (y sus términos y fuentes) volvió aquí desde `privacidad-cumplimiento`: aquí el alumno
+ * ya sabe qué es un modelo de lenguaje, y la supervisión humana (art. 14) y el registro (art. 12) se apoyan en la
+ * aprobación y el historial durable de los pasos 4 y 5. Privacidad solo conserva un aviso que remite aquí.
+ * No es asesoría legal. Fuentes: ver `references` (visibles para el alumno).
  * También consultadas: Simon Willison, «The lethal trifecta for AI agents» (16 jun. 2025); Thoughtworks
  * Technology Radar vol. 35 (nov. 2026); Restate docs, «Durable agents»; DDIA 2.ª ed., cap. 5; OpenTelemetry (agentes);
- * Reglamento (UE) 2026/1744 («Digital Omnibus on AI», eur-lex.europa.eu/eli/reg/2026/1744/oj).
+ * White & Case y Cooley (jul. 2026) sobre el Reglamento (UE) 2026/1744: DOUE 24-7-2026, en vigor 27-7-2026; anexo III
+ * 2-12-2027; anexo I 2-8-2028; nuevas prohibiciones y marcado de sistemas previos al 2-8-2026: 2-12-2026.
+ * Supuesto: resume el texto vigente al 8-12-2026; las fechas del Reglamento de IA pueden volver a cambiar.
  */
 const lesson: Lesson = {
   id: 'agentes-ia-mcp-ejecucion-durable',
@@ -19,12 +23,12 @@ const lesson: Lesson = {
   template: 'v2',
   title: 'Agentes de IA: herramientas, MCP y ejecución durable',
   summary:
-    'Cuando el LLM deja de solo responder y empieza a actuar (llamar APIs, escribir datos), cada error se vuelve un efecto real. Cómo acotar el bucle del agente, conectar herramientas con MCP, contener la inyección indirecta, pedir aprobación según el riesgo, reanudar tras una caída sin repetir acciones y enrutar modelos con un gateway.',
-  durationMin: 16,
+    'Cuando el LLM deja de solo responder y empieza a actuar (llamar APIs, escribir datos), cada error se vuelve un efecto real. Cómo acotar el bucle del agente, conectar herramientas con MCP, contener la inyección indirecta, pedir aprobación según el riesgo, reanudar tras una caída sin repetir acciones, enrutar modelos con un gateway y qué pide el Reglamento de IA de la UE cuando el agente atiende a personas.',
+  durationMin: 18,
   difficulty: 'Avanzado',
   recommended4thSem: false,
   available: true,
-  prerequisites: ['ai-system-design-rag-finops', 'sagas-transacciones-distribuidas', 'autenticacion-autorizacion'],
+  prerequisites: ['ai-system-design-rag-finops', 'sagas-transacciones-distribuidas', 'autenticacion-autorizacion', 'privacidad-cumplimiento'],
   introducesTerms: [
     'Agente de IA',
     'Agencia excesiva',
@@ -38,6 +42,9 @@ const lesson: Lesson = {
     'Gateway de modelos',
     'SLM',
     'Evaluación de trayectorias',
+    'Reglamento de IA',
+    'Sistema de IA de alto riesgo',
+    'GPAI',
   ],
   relatedChallengeIds: ['audit-agente-trio-letal', 'audit-agente-bucle-reembolso', 'audit-rag-cache-leak', 'audit-retry-400', 'reto-rag-finops'],
   youWillLearn: [
@@ -47,6 +54,7 @@ const lesson: Lesson = {
     'Cómo contener la inyección indirecta: sandbox, permisos mínimos por herramienta y romper el trío letal',
     'Cuándo pedir aprobación humana, por qué cada acción debe ser idempotente y cómo reanudar con ejecución durable',
     'Para qué sirve un gateway de modelos: enrutar, poner límites, cambiar de proveedor y evaluar trayectorias',
+    'Qué pide el Reglamento de IA de la UE a un agente: aviso (art. 50), alto riesgo según el uso y por qué la aprobación y el historial son su base técnica',
   ],
   defaultSim: {
     qps: 700,
@@ -170,38 +178,49 @@ const lesson: Lesson = {
     },
 
     // -----------------------------------------------------------------------
-    // 2. TÉCNICA: el bucle del agente
+    // 2. TÉCNICA: el bucle del agente y de dónde salen sus herramientas (MCP)
     // -----------------------------------------------------------------------
     {
       id: 'agt-2',
-      shortTitle: 'El bucle',
+      shortTitle: 'Bucle y MCP',
       tag: 'TÉCNICA',
-      title: 'El bucle del agente: razonar, elegir herramienta, observar… y parar',
+      title: 'El bucle del agente y sus herramientas: razonar, llamar, observar… y parar',
       paragraphs: [
-        'Por dentro, un agente es un bucle sencillo. Tu código le envía al LLM la tarea y la lista de herramientas disponibles (nombre, descripción, parámetros). El modelo razona y responde de dos formas: con texto final o con una llamada a herramienta, por ejemplo «buscar_pedido(id=4521)».',
-        'El modelo no ejecuta nada: devuelve una petición estructurada. Tu runtime la valida, la ejecuta con sus propios permisos y le devuelve el resultado al modelo como observación. Con esa información nueva, el modelo decide el siguiente paso, y así hasta terminar.',
-        'Ese ciclo razonar → elegir herramienta → observar puede no terminar nunca: el modelo reintenta una búsqueda vacía, alterna entre dos herramientas o se distrae. Cada vuelta reenvía todo el historial, así que el costo de cada paso crece con la longitud de la conversación.',
+        'Por dentro, un agente es un bucle sencillo. Tu código le envía al LLM la tarea y la lista de herramientas disponibles (nombre, descripción, parámetros). El modelo no ejecuta nada: responde con texto final o con una petición estructurada para usar una herramienta (llamada a herramienta), por ejemplo «buscar_pedido(id=4521)». Tu runtime la valida, la ejecuta con sus propios permisos y le devuelve el resultado como observación.',
+        'Con esa información nueva, el modelo decide el siguiente paso, y así hasta terminar. Ese ciclo razonar → elegir herramienta → observar puede no terminar nunca: el modelo reintenta una búsqueda vacía o alterna entre dos herramientas. Y cada vuelta reenvía todo el historial, así que el costo de cada paso crece con la longitud de la conversación.',
         'Por eso el bucle lleva límites en código, no en el prompt: un máximo de pasos por tarea, un presupuesto de tokens (el mismo tope por organización de la lección de RAG, ahora también por tarea) y un tiempo máximo. Al tocar un límite, el agente se detiene y escala a una persona.',
+        '¿Y de dónde salen las herramientas? Sin un estándar, N aplicaciones de IA por M sistemas son N×M conectores, cada uno con su formato. Un enchufe común, MCP (Model Context Protocol), publicado por Anthropic en noviembre de 2024 como protocolo abierto, lo reduce a N + M: la aplicación con el LLM (el host) abre un cliente por cada servidor MCP, y cada servidor expone un sistema (tickets, una base de datos) como herramientas, recursos y prompts.',
+        'Pero un servidor de terceros es código que tú no escribiste. Su descripción de herramientas llega al prompt y puede traer instrucciones ocultas, y si lo conectas con una credencial de administrador, el agente hereda ese poder. La especificación vigente (2026-07-28) lo advierte: las herramientas equivalen a ejecución arbitraria de código.',
       ],
       why: 'La guía «Building effective agents» de Anthropic (dic. 2024) distingue los workflows (el código fija el camino) de los agentes (el modelo dirige su propio proceso). Recomienda que el agente obtenga «ground truth» del entorno en cada paso y que incluya condiciones de parada, como un máximo de iteraciones, para no perder el control.',
       whenNotToUse:
-        'Si los pasos se conocen de antemano («clasifica el ticket, busca el pedido, redacta la respuesta»), no necesitas un agente: un flujo fijo en código que llama al LLM en cada paso es más barato, más predecible y más fácil de probar. La misma guía recomienda empezar por la solución más simple y sumar autonomía solo cuando haga falta.',
+        'Si los pasos se conocen de antemano («clasifica el ticket, busca el pedido, redacta la respuesta»), no necesitas un agente: un flujo fijo en código que llama al LLM en cada paso es más barato, más predecible y más fácil de probar. Y si tus tres funciones internas solo las usa tu aplicación, llámalas directo desde el runtime: MCP rinde cuando varias aplicaciones comparten herramientas.',
       commonMistake:
         'Lanzar el bucle con un «while (true)» y confiar en que el modelo diga cuándo terminó. Un agente sin tope de pasos ni de tokens puede quemar el presupuesto mensual en una noche: es el Unbounded Consumption de la lección anterior, ahora disparado por tu propio sistema.',
       callout: {
-        kind: 'idea',
-        title: 'Las herramientas también se diseñan',
-        text: 'La guía de Anthropic pide dedicar a la interfaz entre agente y herramientas el mismo cuidado que a una interfaz para personas: nombres claros, descripciones con ejemplos y parámetros que hagan difícil equivocarse (por ejemplo, exigir el id del pedido y no «el último pedido»).',
+        kind: 'warning',
+        title: 'Un servidor MCP no es confiable por tener estrellas',
+        text: 'Antes de conectar un servidor MCP de la comunidad, revisa su código o su origen, fija la versión y dale una credencial propia, de solo lectura si basta. Y no confíes en la descripción que el propio servidor da de sus herramientas: es texto que llega directo al prompt.',
+      },
+      infoCard: {
+        title: 'Fuente: especificación MCP 2026-07-28 (modelcontextprotocol.io)',
+        rows: [
+          { label: 'Transporte', value: 'JSON-RPC 2.0; núcleo sin estado' },
+          { label: 'Servidor ofrece', value: 'Herramientas · recursos · prompts', highlight: 'good' },
+          { label: 'Advertencia', value: 'Descripciones de herramientas: no confiables', highlight: 'bad' },
+          { label: 'Consentimiento', value: 'El host pide permiso antes de invocar', highlight: 'warn' },
+        ],
       },
       hudPills: [
         { label: 'Ciclo', value: 'Razonar → herramienta → observar', tone: 'blue' },
         { label: 'Límites', value: 'Pasos · tokens · tiempo', tone: 'coral' },
+        { label: 'Integraciones', value: 'N×M → N+M', tone: 'olive' },
       ],
-      changedNodeIds: ['runtime'],
+      changedNodeIds: ['runtime', 'srvB'],
       nodes: [
         {
           id: 'runtime',
-          label: 'Runtime del agente',
+          label: 'Runtime + cliente MCP',
           sublabel: 'Máx. 10 pasos',
           kind: 'api',
           x: 120,
@@ -217,100 +236,33 @@ const lesson: Lesson = {
           sublabel: 'Razona y elige',
           kind: 'llm',
           x: 385,
-          y: 125,
+          y: 110,
           tone: 'lavender',
           status: 'normal',
           inspector: { role: 'Devuelve texto final o una petición estructurada de herramienta.', samplePayload: '{ "tool": "buscar_pedido", "args": { "id": 4521 } }' },
         },
         {
-          id: 'tool',
-          label: 'Herramienta',
-          sublabel: 'buscar_pedido()',
-          kind: 'service',
-          x: 635,
-          y: 265,
-          tone: 'olive',
-          status: 'normal',
-          inspector: { role: 'Función real que ejecuta tu runtime con sus propios permisos.' },
-        },
-      ],
-      edges: [
-        { id: 'e1', from: 'runtime', to: 'llm', type: 'request', label: 'Tarea + herramientas' },
-        { id: 'e2', from: 'llm', to: 'runtime', type: 'response', label: 'Llama buscar_pedido' },
-        { id: 'e3', from: 'runtime', to: 'tool', type: 'request', label: 'Ejecuta' },
-        { id: 'e4', from: 'tool', to: 'runtime', type: 'response', label: 'Observación' },
-      ],
-      sequence: [
-        { edgeId: 'e1', durationMs: 650, dwellMs: 140 },
-        { edgeId: 'e2', durationMs: 650, dwellMs: 140 },
-        { edgeId: 'e3', durationMs: 650, dwellMs: 140 },
-        { edgeId: 'e4', durationMs: 650, dwellMs: 320, burst: 'ok' },
-      ],
-    },
-
-    // -----------------------------------------------------------------------
-    // 3. TÉCNICA: Model Context Protocol
-    // -----------------------------------------------------------------------
-    {
-      id: 'agt-3',
-      shortTitle: 'MCP',
-      tag: 'TÉCNICA',
-      title: 'MCP: un enchufe estándar entre agentes y herramientas',
-      paragraphs: [
-        'Sin un estándar, cada aplicación de IA programa su propia integración con cada sistema: N aplicaciones por M herramientas son N×M conectores, cada uno con su formato. MCP (Model Context Protocol), publicado por Anthropic en noviembre de 2024 como protocolo abierto, lo reduce a N + M: cada lado implementa el protocolo una vez.',
-        'Usa mensajes JSON-RPC 2.0 entre tres roles. El host es la aplicación con el LLM (un IDE, un chat). Dentro del host, un cliente MCP mantiene la conexión con cada servidor. El servidor MCP expone capacidades de un sistema (tickets, una base de datos, un repositorio).',
-        'Un servidor ofrece tres cosas: herramientas (funciones que el modelo puede pedir ejecutar), recursos (datos de contexto para leer) y prompts (plantillas que elige el usuario). La versión vigente de la especificación es la 2026-07-28 (publicada el 28 de julio de 2026), que hizo el núcleo del protocolo sin estado.',
-        'Riesgos: un servidor de terceros es código que tú no escribiste. Su descripción de herramientas llega al prompt y puede traer instrucciones ocultas, y si lo conectas con una credencial de administrador, el agente hereda ese poder. La especificación lo advierte: las herramientas equivalen a ejecución arbitraria de código.',
-      ],
-      why: 'La especificación reconoce su inspiración en el Language Server Protocol, que resolvió el mismo problema entre editores de código y lenguajes de programación: antes, cada editor necesitaba un plugin por lenguaje; con un protocolo común, cada lenguaje implementa un servidor y funciona en todos los editores.',
-      whenNotToUse:
-        'Si tu aplicación usa un solo modelo y tres funciones internas que nadie más va a reutilizar, llamar a esas funciones directamente desde tu runtime es más simple que montar servidores MCP. El protocolo rinde cuando varias aplicaciones comparten herramientas o cuando quieres usar servidores ya existentes.',
-      commonMistake:
-        'Instalar un servidor MCP de la comunidad «porque tiene muchas estrellas» y darle un token con todos los permisos. Revisa su código o su origen, fija la versión, dale una credencial propia y de solo lectura si basta, y no confíes en la descripción que el propio servidor da de sus herramientas.',
-      infoCard: {
-        title: 'Fuente: especificación MCP 2026-07-28 (modelcontextprotocol.io)',
-        rows: [
-          { label: 'Transporte', value: 'JSON-RPC 2.0; núcleo sin estado' },
-          { label: 'Servidor ofrece', value: 'Herramientas · recursos · prompts', highlight: 'good' },
-          { label: 'Advertencia', value: 'Descripciones de herramientas: no confiables', highlight: 'bad' },
-          { label: 'Consentimiento', value: 'El host pide permiso antes de invocar', highlight: 'warn' },
-        ],
-      },
-      hudPills: [
-        { label: 'Integraciones', value: 'N×M → N+M', tone: 'olive' },
-        { label: 'Versión vigente', value: 'MCP 2026-07-28', tone: 'blue' },
-      ],
-      changedNodeIds: ['host', 'srvB'],
-      nodes: [
-        {
-          id: 'host',
-          label: 'Host + clientes MCP',
-          sublabel: 'App con el LLM',
-          kind: 'api',
-          x: 150,
-          y: 220,
-          tone: 'blue',
-          status: 'highlighted',
-          inspector: { role: 'La aplicación de IA; abre un cliente MCP por cada servidor y pide consentimiento antes de invocar herramientas.' },
-        },
-        {
           id: 'srvA',
           label: 'Servidor MCP',
-          sublabel: 'Tickets (interno)',
+          sublabel: 'Pedidos (interno)',
           kind: 'service',
-          x: 520,
-          y: 120,
+          x: 650,
+          y: 160,
           tone: 'olive',
           status: 'normal',
-          inspector: { role: 'Expone herramientas y recursos de tu sistema de tickets con una credencial de mínimos permisos.', samplePayload: '{ "jsonrpc": "2.0", "method": "tools/call", "params": { "name": "crear_ticket" } }' },
+          inspector: {
+            role: 'Expone las herramientas de tu sistema de pedidos con una credencial de mínimos permisos.',
+            samplePayload: '{ "jsonrpc": "2.0", "method": "tools/call", "params": { "name": "buscar_pedido" } }',
+            analogy: 'Como un puerto USB: cualquier aparato que cumpla el estándar se conecta sin un cable hecho a medida.',
+          },
         },
         {
           id: 'srvB',
           label: 'Servidor MCP',
           sublabel: 'De la comunidad',
           kind: 'service',
-          x: 520,
-          y: 320,
+          x: 650,
+          y: 350,
           tone: 'coral',
           status: 'hot',
           badge: 'NO CONFIABLE',
@@ -318,22 +270,26 @@ const lesson: Lesson = {
         },
       ],
       edges: [
-        { id: 'e1', from: 'host', to: 'srvA', type: 'request', label: 'tools/call' },
-        { id: 'e2', from: 'srvA', to: 'host', type: 'response', label: 'Resultado' },
-        { id: 'e3', from: 'srvB', to: 'host', type: 'error', label: 'Descripción trampa' },
+        { id: 'e1', from: 'runtime', to: 'llm', type: 'request', label: 'Tarea + herramientas' },
+        { id: 'e2', from: 'llm', to: 'runtime', type: 'response', label: 'Llama buscar_pedido' },
+        { id: 'e3', from: 'runtime', to: 'srvA', type: 'request', label: 'tools/call' },
+        { id: 'e4', from: 'srvA', to: 'runtime', type: 'response', label: 'Observación' },
+        { id: 'e5', from: 'srvB', to: 'runtime', type: 'error', label: 'Descripción trampa' },
       ],
       sequence: [
         { edgeId: 'e1', durationMs: 650, dwellMs: 140 },
-        { edgeId: 'e2', durationMs: 650, dwellMs: 160, burst: 'ok' },
-        { edgeId: 'e3', durationMs: 700, dwellMs: 360, burst: 'fail' },
+        { edgeId: 'e2', durationMs: 650, dwellMs: 140 },
+        { edgeId: 'e3', durationMs: 650, dwellMs: 140 },
+        { edgeId: 'e4', durationMs: 650, dwellMs: 200, burst: 'ok' },
+        { edgeId: 'e5', durationMs: 700, dwellMs: 360, burst: 'fail' },
       ],
     },
 
     // -----------------------------------------------------------------------
-    // 4. CLAVE: seguridad — sandbox, permisos mínimos, inyección indirecta y trío letal
+    // 3. CLAVE: seguridad — sandbox, permisos mínimos, inyección indirecta y trío letal
     // -----------------------------------------------------------------------
     {
-      id: 'agt-4',
+      id: 'agt-3',
       shortTitle: 'Seguridad',
       tag: 'CLAVE',
       title: 'Seguridad: caja cerrada, permisos mínimos y el trío letal',
@@ -420,10 +376,10 @@ const lesson: Lesson = {
     },
 
     // -----------------------------------------------------------------------
-    // 5. CLAVE: supervisión humana por nivel de riesgo, idempotencia y compensaciones
+    // 4. CLAVE: supervisión humana por nivel de riesgo, idempotencia y compensaciones
     // -----------------------------------------------------------------------
     {
-      id: 'agt-5',
+      id: 'agt-4',
       shortTitle: 'Aprobación',
       tag: 'CLAVE',
       title: 'Humano en el bucle según el riesgo, acciones idempotentes y compensaciones',
@@ -441,7 +397,7 @@ const lesson: Lesson = {
       callout: {
         kind: 'idea',
         title: 'Cuando la ley también pide supervisión',
-        text: 'Si el agente atiende a personas en la UE, el Reglamento de IA de la UE le exige avisar que es una IA (art. 50) y, si su uso cae en un área de alto riesgo como empleo o crédito, supervisión humana y registro de eventos; lo viste en la lección de privacidad y cumplimiento. La aprobación de este paso y el historial del siguiente son la base técnica, no el cumplimiento completo.',
+        text: 'Si el agente se usa en un área sensible, como empleo o crédito, la ley europea también pide supervisión humana y registro de eventos: lo verás en el paso del Reglamento de IA, al final de esta lección. La aprobación de este paso y el historial del siguiente son su base técnica, no el cumplimiento completo.',
       },
       hudPills: [
         { label: 'Bajo riesgo', value: 'Automático + registro', tone: 'olive' },
@@ -510,10 +466,10 @@ const lesson: Lesson = {
     },
 
     // -----------------------------------------------------------------------
-    // 6. SOLUCIÓN: ejecución durable
+    // 5. SOLUCIÓN: ejecución durable
     // -----------------------------------------------------------------------
     {
-      id: 'agt-6',
+      id: 'agt-5',
       shortTitle: 'Ejecución durable',
       tag: 'SOLUCIÓN',
       title: 'Ejecución durable: reanudar tras una caída sin repetir efectos',
@@ -607,10 +563,10 @@ const lesson: Lesson = {
     },
 
     // -----------------------------------------------------------------------
-    // 7. TÉCNICA: gateway de modelos, enrutamiento, fallback y trayectorias
+    // 6. TÉCNICA: gateway de modelos, enrutamiento, fallback y trayectorias
     // -----------------------------------------------------------------------
     {
-      id: 'agt-7',
+      id: 'agt-6',
       shortTitle: 'Gateway',
       tag: 'TÉCNICA',
       title: 'Gateway de modelos: enrutar, limitar, cambiar de proveedor y observar',
@@ -702,6 +658,113 @@ const lesson: Lesson = {
     },
 
     // -----------------------------------------------------------------------
+    // 7. CLAVE: Reglamento de IA de la UE (vuelve desde `privacidad-cumplimiento`). Atado a la aprobación (paso 4),
+    //    al historial durable (paso 5) y a las trazas del gateway (paso 6). No es asesoría legal.
+    // -----------------------------------------------------------------------
+    {
+      id: 'agt-7',
+      shortTitle: 'Reglamento de IA',
+      tag: 'CLAVE',
+      title: 'Lo que pide la ley: el Reglamento de IA de la UE',
+      paragraphs: [
+        'Si tu agente atiende a personas en la Unión Europea, a las reglas técnicas se suma una ley. El Reglamento de IA de la UE (Reglamento (UE) 2024/1689) aplica a quien ofrece sistemas de IA en el mercado europeo, esté o no establecido allí, y también cuando la salida del sistema se usa en la UE. No reemplaza al RGPD de la lección de privacidad y cumplimiento: si el agente trata datos personales, aplican los dos.',
+        'Ordena las obligaciones por nivel de riesgo. Arriba, lo prohibido (art. 5), como la puntuación social o inferir emociones en el trabajo o la escuela. Debajo, los sistemas de IA de alto riesgo. Luego, la transparencia (art. 50, desde el 2 de agosto de 2026): avisar a la persona que habla con una IA, salvo que sea obvio, y marcar el texto, audio, imagen o video sintético en un formato legible por máquina. El resto, de riesgo mínimo, no tiene requisitos específicos.',
+        'El alto riesgo depende del uso, no del modelo: las áreas del anexo III (empleo, educación, crédito, biometría, infraestructura crítica, justicia…) o ser componente de seguridad de un producto regulado (anexo I). Entre sus requisitos (arts. 9 a 15) hay dos que ya construiste: supervisión humana (art. 14), que se apoya en la aprobación por nivel de riesgo, y registro automático de eventos (art. 12), que se apoya en el historial durable y las trazas del gateway.',
+        'Esas obligaciones llegan más tarde de lo previsto: tras el ajuste de 2026 (Reglamento (UE) 2026/1744), rigen desde el 2 de diciembre de 2027 para el anexo III y desde el 2 de agosto de 2028 para el anexo I. Y si integras por API un modelo de IA de uso general (los modelos grandes que otros entrenan), sus obligaciones propias (art. 53) son de su proveedor; las de tu sistema siguen siendo tuyas.',
+      ],
+      why: 'El reglamento declara un enfoque basado en el riesgo (considerando 26): el tipo y el contenido de las obligaciones se ajustan a la intensidad y el alcance del riesgo que puede generar cada sistema. Por eso el mismo agente puede no tener requisitos específicos al contestar dudas de envíos y quedar en alto riesgo si se usa para filtrar candidatos o evaluar un crédito.',
+      whenNotToUse:
+        'No sobredimensiones el cumplimiento: un agente que busca en los manuales internos no se vuelve de alto riesgo por usar IA, y montarle todo el aparato de los arts. 9 a 15 es costo sin beneficio. Lo que sí le toca es el aviso del art. 50 si conversa con personas. El nivel lo marca el propósito del sistema, no la tecnología.',
+      commonMistake:
+        'Clasificar el modelo en vez del caso de uso, y hacerlo una sola vez. El mismo agente que tramita devoluciones pasa a alto riesgo si lo reutilizas para filtrar postulantes a un empleo (anexo III). Clasifica cada uso antes de lanzarlo y vuelve a hacerlo cada vez que cambie su propósito. Y no confundas la base técnica (aprobación e historial) con el cumplimiento completo.',
+      callout: {
+        kind: 'warning',
+        title: 'Esto no es asesoría legal',
+        text: 'Este paso resume, con fines didácticos, el texto vigente al 8 de diciembre de 2026. Las fechas ya cambiaron una vez y pueden volver a cambiar. Antes de lanzar, confírmalas en EUR-Lex y en el AI Act Service Desk de la Comisión Europea, y deja la clasificación final de tu sistema en manos de tu equipo legal.',
+      },
+      infoCard: {
+        title: 'Calendario (Reglamento (UE) 2026/1744, vigente a dic. 2026)',
+        rows: [
+          { label: 'Ajuste «Digital Omnibus»', value: 'Publicado 24 jul. 2026 · en vigor 27 jul. 2026' },
+          { label: 'Prohibiciones (art. 5)', value: '2 feb. 2025 · nuevas: 2 dic. 2026', highlight: 'bad' },
+          { label: 'Modelos de uso general (art. 53)', value: '2 ago. 2025' },
+          { label: 'Transparencia (art. 50)', value: '2 ago. 2026 · marcado de sistemas previos: 2 dic. 2026', highlight: 'warn' },
+          { label: 'Alto riesgo, anexo III', value: '2 dic. 2027 (antes 2 ago. 2026)' },
+          { label: 'Alto riesgo, anexo I', value: '2 ago. 2028 (antes 2 ago. 2027)' },
+        ],
+      },
+      hudPills: [
+        { label: 'Art. 50', value: 'Avisar + marcar salida', tone: 'amber' },
+        { label: 'Alto riesgo', value: 'Por uso, no por modelo', tone: 'coral' },
+        { label: 'Arts. 12 y 14', value: 'Historial + aprobación', tone: 'olive' },
+      ],
+      changedNodeIds: ['transp', 'hist'],
+      nodes: [
+        { id: 'agent', label: 'Agente de soporte', sublabel: 'Atiende a personas', kind: 'llm', x: 120, y: 220, tone: 'lavender', status: 'normal' },
+        {
+          id: 'transp',
+          label: 'Transparencia',
+          sublabel: 'Art. 50',
+          kind: 'api',
+          x: 385,
+          y: 110,
+          tone: 'amber',
+          status: 'highlighted',
+          badge: 'AVISO',
+          inspector: { role: 'Avisa que es una IA y marca en formato legible por máquina la salida sintética.', samplePayload: '«Estás hablando con un asistente de IA»' },
+        },
+        {
+          id: 'user',
+          label: 'Persona en la UE',
+          sublabel: 'Sabe que es una IA',
+          kind: 'client',
+          x: 650,
+          y: 110,
+          tone: 'olive',
+          status: 'normal',
+          inspector: { role: 'Persona cuyo uso del sistema hace aplicable el reglamento.' },
+        },
+        {
+          id: 'highrisk',
+          label: 'Uso de alto riesgo',
+          sublabel: 'Anexo III',
+          kind: 'service',
+          x: 385,
+          y: 330,
+          tone: 'coral',
+          status: 'normal',
+          inspector: {
+            role: 'Solo si el uso cae en el anexo III (empleo, crédito, educación…): requisitos de los arts. 9 a 15 desde el 2 dic. 2027.',
+            analogy: 'Como la licencia de conducir: la misma persona necesita una más exigente para llevar un bus escolar que para su auto. Cuenta para qué se usa, no el motor.',
+          },
+        },
+        {
+          id: 'hist',
+          label: 'Aprobación + historial',
+          sublabel: 'Arts. 14 y 12',
+          kind: 'db',
+          x: 650,
+          y: 330,
+          tone: 'olive',
+          status: 'highlighted',
+          inspector: { role: 'La aprobación humana y el historial durable de los pasos anteriores: la base técnica de la supervisión y el registro que pide la ley.' },
+        },
+      ],
+      edges: [
+        { id: 'e1', from: 'agent', to: 'transp', type: 'request', label: 'Toda conversación' },
+        { id: 'e2', from: 'transp', to: 'user', type: 'response', label: 'Aviso + marcado' },
+        { id: 'e3', from: 'agent', to: 'highrisk', type: 'event', label: '¿Filtra candidatos?', dashed: true },
+        { id: 'e4', from: 'highrisk', to: 'hist', type: 'request', label: 'Supervisión + registro' },
+      ],
+      sequence: [
+        { edgeId: 'e1', durationMs: 650, dwellMs: 140 },
+        { edgeId: 'e2', durationMs: 650, dwellMs: 200, burst: 'ok' },
+        { edgeId: 'e3', durationMs: 700, dwellMs: 160 },
+        { edgeId: 'e4', durationMs: 700, dwellMs: 360, burst: 'ok' },
+      ],
+    },
+
+    // -----------------------------------------------------------------------
     // 8. RESUMEN
     // -----------------------------------------------------------------------
     {
@@ -720,7 +783,7 @@ const lesson: Lesson = {
           ['Acciones de alto impacto', 'Aprobación humana por nivel de riesgo, Idempotency-Key y compensación definida', 'Excessive Agency, LLM03:2026 (OWASP, 2026)'],
           ['Tareas largas', 'Ejecución durable: historial de pasos, replay y Activities idempotentes', 'Temporal y Restate en Trial (Radar vol. 35, 2026); docs Temporal; Kleppmann y Riccomini, DDIA 2.ª ed. (2026), cap. 5'],
           ['Costo y calidad', 'Gateway: SLM para lo simple, fallback evaluado, trazas y evaluación de trayectorias', 'Small language models en Trial (Radar vol. 35, 2026)'],
-          ['Usuarios en la UE', 'Avisa que es una IA, marca la salida sintética y clasifica cada uso por riesgo, como en la lección de privacidad y cumplimiento', 'Reglamento de IA de la UE (2024/1689), art. 50 y anexo III; calendario del Reglamento (UE) 2026/1744'],
+          ['Usuarios en la UE', 'Avisa que es una IA y marca la salida sintética; clasifica cada uso por riesgo y, si es alto, apoya la supervisión y el registro en la aprobación y el historial', 'Reglamento de IA de la UE (2024/1689), arts. 12, 14 y 50 y anexo III; calendario del Reglamento (UE) 2026/1744'],
         ],
       },
       infoCard: {
@@ -804,7 +867,15 @@ const lesson: Lesson = {
       year: 2024,
       url: 'https://eur-lex.europa.eu/eli/reg/2024/1689/oj',
       confidence: 'alta',
-      note: 'Art. 50, alto riesgo y calendario.',
+      note: 'Niveles de riesgo, arts. 12, 14 y 50, anexo III y modelos de uso general (art. 53).',
+    },
+    {
+      title: 'Regulation (EU) 2026/1744 (Digital Omnibus on AI)',
+      publisher: 'Unión Europea, EUR-Lex',
+      year: 2026,
+      url: 'https://eur-lex.europa.eu/eli/reg/2026/1744/oj',
+      confidence: 'alta',
+      note: 'Calendario vigente: anexo III en dic. 2027, anexo I en ago. 2028, nuevas prohibiciones.',
     },
   ],
 }

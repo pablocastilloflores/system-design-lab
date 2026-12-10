@@ -5,7 +5,7 @@ const ext: GlossaryExtension = {
     'Traza distribuida': {
       term: 'Traza distribuida (Distributed trace)',
       simple:
-        'Registro del viaje completo de UNA petición a través de todos los servicios que toca, con el tiempo que pasó en cada tramo.',
+        'Registro del viaje completo de UNA petición a través de todas las piezas que toca (balanceador, API, base de datos, servicios externos), con el tiempo que pasó en cada tramo.',
     },
     Span: {
       term: 'Span (tramo de una traza)',

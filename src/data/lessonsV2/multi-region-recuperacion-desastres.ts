@@ -2,7 +2,8 @@ import type { Lesson } from '../types'
 
 /**
  * Módulo 05 · Fiabilidad — lección NUEVA: multi-región y recuperación ante desastres (DR).
- * Se ubica entre `rate-limiting-retries` (orden 10) y `observabilidad-opentelemetry` (orden 20).
+ * Se ubica entre `observabilidad-opentelemetry` (orden 13) y `chaos-engineering-resiliencia` (orden 25): se apoya en el SLO
+ * y en las alertas por síntomas de observabilidad sin volver a explicarlos.
  * Fuentes: ver `references` (visibles para el alumno).
  * DDIA: cap. 5 en la 1.ª ed. (2017), cap. 6 en la 2.ª (2026).
  */
@@ -19,7 +20,7 @@ const lesson: Lesson = {
   difficulty: 'Avanzado',
   recommended4thSem: false,
   available: true,
-  prerequisites: ['balanceo-de-carga', 'replicacion-sharding-cap', 'consenso-quorum-lider'],
+  prerequisites: ['balanceo-de-carga', 'replicacion-sharding-cap', 'consenso-quorum-lider', 'observabilidad-opentelemetry'],
   introducesTerms: [
     'DR',
     'Multi-región',
@@ -154,7 +155,7 @@ const lesson: Lesson = {
       paragraphs: [
         'El RPO (Recovery Point Objective) es la pérdida de datos máxima aceptable, medida en tiempo: cuánto puede pasar entre el último punto de recuperación y el desastre. El RTO (Recovery Time Objective) es la demora máxima aceptable entre la interrupción del servicio y su restauración (AWS, whitepaper de DR, 2021).',
         'Ejemplo: respaldas la base de datos cada noche a las 02:00 y el desastre ocurre a las 18:00. Vuelves a la copia de las 02:00 y pierdes 16 horas de pedidos; en el peor caso, casi 24. Ese es tu RPO real. Si descargar, restaurar y verificar esa copia te toma 6 horas, tu RTO real es de unas 6 horas.',
-        'No los elige ingeniería sino el negocio. Una tienda online quizá tolere una hora caída, pero no perder pedidos ya cobrados: RPO de minutos. Un panel interno de reportes tolera un día de ambos. Cada minuto que le quitas al RPO o al RTO se paga con infraestructura y operación.',
+        'Como el SLO que viste en la lección de observabilidad, no los elige ingeniería sino el negocio. Una tienda online quizá tolere una hora caída, pero no perder pedidos ya cobrados: RPO de minutos. Un panel interno de reportes tolera un día de ambos. Cada minuto que le quitas al RPO o al RTO se paga con infraestructura y operación.',
       ],
       why: 'Sin cifras acordadas, nadie sabe qué estrategia pagar: el equipo sobredimensiona por miedo o descubre durante el incidente que «perder el día» era inaceptable. Por eso AWS define ambos objetivos como algo que fija la organización a partir del impacto en el negocio.',
       hudPills: [
@@ -329,7 +330,7 @@ const lesson: Lesson = {
       ],
       why: 'El postmortem de GitLab señala que el procedimiento de respaldo no se probaba porque nadie era su responsable. Se comprometieron a probar automáticamente la restauración y a asignar un dueño de la durabilidad de los datos. AWS lo resume así: la única recuperación que funciona es la que pruebas con frecuencia.',
       commonMistake:
-        'Vigilar que el trabajo de respaldo «terminó bien» en vez de que el archivo tenga datos y se pueda restaurar. Un respaldo de 0 bytes también termina sin errores. Y practica el failover completo de región, no solo la restauración: los caminos que nunca se recorren se oxidan.',
+        'Vigilar que el trabajo de respaldo «terminó bien» en vez de que el archivo tenga datos y se pueda restaurar. Un respaldo de 0 bytes también termina sin errores. Aplica lo que viste en observabilidad: vigila el resultado que importa (una copia que se puede restaurar), no una señal indirecta, y comprueba que alguien recibe la alerta; en GitLab nadie la recibía. Y practica el failover completo de región, no solo la restauración: los caminos que nunca se recorren se oxidan.',
       hudPills: [
         { label: 'Respaldos', value: 'Vacíos sin que nadie lo notara', tone: 'coral' },
         { label: 'Simulacro', value: 'Mide RPO y RTO reales', tone: 'olive' },
@@ -428,6 +429,7 @@ const lesson: Lesson = {
       title: 'Resumen: fija RPO y RTO, elige la estrategia más barata que los cumpla y ensáyala',
       paragraphs: [
         'Las réplicas protegen de máquinas caídas; los respaldos, de errores humanos. Acuerda con el negocio el RPO y el RTO, elige la estrategia de DR más barata que los cumpla y mide en simulacros si de verdad los cumples. Solo si no alcanza, sube a multi-región y asume sus conflictos y su costo.',
+        'Falta comprobar que todas las defensas del módulo funcionan de verdad. En la siguiente lección las pondrás a prueba provocando fallos a propósito, con el daño acotado.',
       ],
       recapTable: {
         headers: ['Estrategia o práctica', 'RPO / RTO', 'Costo y complejidad', 'Fuente'],
