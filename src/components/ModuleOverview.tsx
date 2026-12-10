@@ -5,11 +5,14 @@ import {
   Clock,
   Layers,
   Lock,
+  Maximize2,
   PanelLeftClose,
   PanelLeftOpen,
   Play,
   Sparkles,
+  X,
 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { COURSE_LEVELS, LESSONS, getModuleById } from '../data/curriculum'
 import { useAppStore } from '../store/useAppStore'
 
@@ -23,6 +26,19 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
   const toggleFocusMode = useAppStore((s) => s.toggleFocusMode)
   const openLesson = useAppStore((s) => s.openLesson)
 
+  const [lightboxOpen, setLightboxOpen] = useState(false)
+  const dialogRef = useRef<HTMLDialogElement | null>(null)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (lightboxOpen) {
+      if (!dialog.open) dialog.showModal()
+    } else if (dialog.open) {
+      dialog.close()
+    }
+  }, [lightboxOpen])
+
   const mod = getModuleById(moduleId)
   if (!mod) return null
 
@@ -30,13 +46,16 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
   const modLessons = LESSONS.filter((l) => l.moduleId === mod.id)
   const availableInMod = modLessons.filter((l) => l.available)
   const doneInMod = availableInMod.filter((l) => completedLessons.includes(l.id)).length
+  const progressPct = availableInMod.length
+    ? Math.round((doneInMod / availableInMod.length) * 100)
+    : 0
   const totalMinutes = availableInMod.reduce((acc, l) => acc + l.durationMin, 0)
   const nextLesson =
     availableInMod.find((l) => !completedLessons.includes(l.id)) ?? availableInMod[0]
 
   return (
-    <main className="flex-1 min-w-0 lg:overflow-y-auto p-3.5 lg:p-5">
-      <div className="w-full space-y-5">
+    <main className="flex-1 min-w-0 lg:overflow-y-auto p-4 lg:p-6">
+      <div className="mx-auto w-full max-w-[1440px] space-y-6">
         {/* Top Breadcrumb + Focus Toggle */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-mono-tech text-xs text-[var(--text-muted)]">
@@ -82,41 +101,53 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
           </div>
         </div>
 
-        {/* Hero 3D Diorama + Module Overview (full width, zero cropping) */}
-        <section className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-sm">
-          <div className="relative w-full bg-[#faf6ee] border-b border-[var(--border-subtle)]">
-            <img
-              src={`/assets/dioramas/${mod.id}.jpg`}
-              alt={`Diorama 3D del Módulo ${mod.number}: ${mod.title}`}
-              className="block w-full h-auto"
-            />
-          </div>
+        {/* Split-Hero Editorial Card: 40% Overview + 60% Crisp 1:1 Diorama Stage (always above the fold) */}
+        <section className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-sm grid grid-cols-1 xl:grid-cols-[minmax(340px,40%)_1fr]">
+          {/* Left Editorial Column */}
+          <div className="p-6 lg:p-7 flex flex-col justify-between gap-6 border-b xl:border-b-0 xl:border-r border-[var(--border-subtle)]">
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-2.5 py-0.5 text-[11px] font-mono-tech font-semibold text-[var(--olive)]">
+                <Sparkles className="h-3 w-3" />
+                MÓDULO {mod.number} · VISIÓN GENERAL
+              </div>
 
-          <div className="p-5 lg:p-6 space-y-4">
-            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-              <div className="space-y-2 max-w-2xl">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-2.5 py-0.5 text-[11px] font-mono-tech font-semibold text-[var(--olive)]">
-                  <Sparkles className="h-3 w-3" />
-                  MÓDULO {mod.number} · PORTADA VISUAL
-                </div>
-                <h1 className="font-display text-2xl lg:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-                  {mod.title}
-                </h1>
-                <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-                  {mod.shortDesc}
+              <h1 className="font-display text-2xl lg:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+                {mod.title}
+              </h1>
+
+              <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
+                {mod.shortDesc}
+              </p>
+
+              {level && (
+                <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed pt-1 border-t border-[var(--border-subtle)]">
+                  {level.subtitle}
                 </p>
-                {level && (
-                  <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
-                    {level.subtitle}
-                  </p>
-                )}
+              )}
+            </div>
+
+            <div className="space-y-4">
+              {/* Module Progress Bar */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] font-mono-tech">
+                  <span className="text-[var(--text-muted)] uppercase tracking-wider">
+                    Avance del módulo
+                  </span>
+                  <span className="font-semibold text-[var(--olive)]">{progressPct}%</span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--olive)] transition-all duration-300"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
               </div>
 
               {nextLesson && (
                 <button
                   type="button"
                   onClick={() => openLesson(nextLesson.id, 0, nextLesson.defaultSim)}
-                  className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--olive-border)] bg-[var(--olive)] px-4 py-2.5 text-sm font-semibold text-[#181613] hover:brightness-110 transition-all cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--olive-border)] bg-[var(--olive)] px-5 py-2.5 text-sm font-semibold text-[#181613] hover:brightness-110 transition-all cursor-pointer"
                 >
                   <Play className="h-4 w-4 fill-current" />
                   {doneInMod > 0 ? 'Continuar módulo' : 'Empezar primera lección'}
@@ -124,11 +155,29 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
               )}
             </div>
           </div>
+
+          {/* Right Diorama Stage: crisp supersampled 16:9 presentation, zero awkward seams */}
+          <div className="relative group bg-[#ebe5da] flex items-center justify-center overflow-hidden min-h-[260px] max-h-[470px]">
+            <img
+              src={`/assets/dioramas/${mod.id}.jpg`}
+              alt={`Diorama 3D del Módulo ${mod.number}: ${mod.title}`}
+              className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.015]"
+            />
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(true)}
+              aria-label="Ampliar diorama en pantalla completa"
+              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)]/90 backdrop-blur-xs px-2.5 py-1.5 text-[11px] font-mono-tech font-medium text-[var(--text-primary)] shadow-sm opacity-90 hover:opacity-100 hover:border-[var(--olive)] transition-all cursor-pointer"
+            >
+              <Maximize2 className="h-3.5 w-3.5 text-[var(--olive)]" />
+              Ampliar diorama
+            </button>
+          </div>
         </section>
 
-        {/* Lessons Inside This Module */}
+        {/* Lessons Inside This Module (visible above the fold!) */}
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
               Lecciones de este módulo ({modLessons.length})
             </h2>
@@ -137,7 +186,7 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {modLessons.map((lesson, idx) => {
               const isDone = completedLessons.includes(lesson.id)
               return (
@@ -197,6 +246,33 @@ export function ModuleOverview({ moduleId }: ModuleOverviewProps) {
           </div>
         </section>
       </div>
+
+      {/* Native <dialog> Lightbox for inspecting the full diorama at native resolution */}
+      <dialog
+        ref={dialogRef}
+        onClose={() => setLightboxOpen(false)}
+        onClick={(e) => {
+          if (e.target === dialogRef.current) setLightboxOpen(false)
+        }}
+        className="m-auto max-w-[92vw] max-h-[90vh] rounded-2xl border border-[var(--border-strong)] bg-[#ebe5da] p-0 shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-xs overflow-hidden"
+      >
+        <div className="relative">
+          <img
+            src={`/assets/dioramas/${mod.id}.jpg`}
+            alt={`Diorama 3D ampliado del Módulo ${mod.number}: ${mod.title}`}
+            className="block max-w-[90vw] max-h-[84vh] w-auto h-auto object-contain"
+          />
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            aria-label="Cerrar vista ampliada"
+            className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-2.5 py-1.5 text-xs font-mono-tech text-[var(--text-primary)] shadow-md hover:border-[var(--olive)] cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" />
+            Cerrar
+          </button>
+        </div>
+      </dialog>
     </main>
   )
 }
