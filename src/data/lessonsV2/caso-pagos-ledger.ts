@@ -16,7 +16,7 @@ const lesson: Lesson = {
   levelId: 4,
   orderInModule: 70,
   template: 'v2',
-  title: 'Caso Completo: HLD/LLD · Pagos y Ledger de Doble Entrada',
+  title: 'Caso completo: HLD/LLD · Pagos y ledger de doble entrada',
   summary:
     'Un documento de diseño para cobrar sin cobrar dos veces y sin perder un centavo: requisitos e invariante de partida doble, estimación, API con Idempotency-Key, entradas inmutables en enteros, HLD con el ledger como fuente de verdad, la máquina de estados del pago a fondo y qué hacer ante timeouts ambiguos, webhooks desordenados y cuentas calientes.',
   durationMin: 20,
@@ -222,7 +222,7 @@ const lesson: Lesson = {
       tag: 'TÉCNICA',
       title: 'API: crear, capturar, consultar y reembolsar, todo con Idempotency-Key',
       paragraphs: [
-        'POST /payments con {order_id, amount_minor: 2000, currency: "USD", capture: "manual"} y la cabecera Idempotency-Key responde 201 {payment_id, status: "authorized"}. Repetirla con la misma clave devuelve el mismo pago, nunca un segundo cobro. Los códigos ante una clave en curso o reutilizada con otro cuerpo son los que ya viste en el caso de reservas.',
+        'POST /payments con {order_id, amount_minor: 2000, currency: "USD", capture: "manual"} y la cabecera Idempotency-Key responde 201 {payment_id, status: "AUTORIZADO"}. Repetirla con la misma clave devuelve el mismo pago, nunca un segundo cobro. Los códigos ante una clave en curso o reutilizada con otro cuerpo son los que ya viste en el caso de reservas.',
         'Separar autorización y captura: autorizar es pedirle al banco del comprador que aparte el monto en su tarjeta, sin moverlo; capturar es cobrar de verdad lo autorizado. POST /payments/{id}/capture, con su propia clave, captura todo o una parte. En Stripe se pide con capture_method=manual y el pago espera en requires_capture (documentación de Stripe, 2026).',
         'POST /payments/{id}/refunds con {amount_minor} e Idempotency-Key crea un reembolso total o parcial; nunca puede superar lo capturado menos lo ya reembolsado. GET /payments/{id} devuelve el estado y su historial. GET /accounts/{id}/balance devuelve el saldo del vendedor calculado desde el ledger, nunca un número escrito a mano.',
         'POST /webhooks/psp lo llama la pasarela: verifica la firma, guarda el evento crudo con su event_id como clave única y responde 2xx enseguida; un worker lo procesa después. Stripe reintenta hasta 3 días, no garantiza el orden y puede repetir un evento: recomienda registrar los event IDs ya procesados (documentación de Stripe, 2026).',
@@ -265,7 +265,7 @@ const lesson: Lesson = {
           inspector: {
             role: 'Recibe cobros, capturas, reembolsos y webhooks; cada escritura se reconoce por su clave.',
             analogy: 'La caja de un banco que sella tu comprobante con un número: si vuelves con el mismo número, te muestran el mismo sello, no te cobran otra vez.',
-            samplePayload: 'POST /payments · Idempotency-Key: 4c1e… → 201 {"payment_id":"pay_9","status":"authorized"}',
+            samplePayload: 'POST /payments · Idempotency-Key: 4c1e… → 201 {"payment_id":"pay_9","status":"AUTORIZADO"}',
           },
         },
         { id: 'psp', label: 'PSP (pasarela)', sublabel: 'capture_method=manual', kind: 'service', x: 645, y: 120, tone: 'lavender', status: 'normal' },
@@ -415,7 +415,7 @@ const lesson: Lesson = {
       title: 'LLD: estados del pago, idempotencia de punta a punta, reversos y bloqueo por cuenta',
       paragraphs: [
         'El pago es una máquina de estados como la del asiento, ahora con dinero: CREADO → AUTORIZADO → CAPTURADO → LIQUIDADO, más REEMBOLSADO (total o parcial) desde CAPTURADO o LIQUIDADO, y dos salidas: FALLIDO (el banco rechazó) y CANCELADO (anulaste la autorización o venció). Solo se avanza: un evento que pediría retroceder se registra y se ignora.',
-        'Cada transición es un UPDATE condicional, como en reservas: UPDATE payments SET status = \'CAPTURED\', version = version + 1 WHERE payment_id = :p AND status = \'AUTHORIZED\'. Cero filas significa que otro proceso ya movió el pago. Y cada transición que mueve dinero escribe sus entradas contables en la misma transacción de BD.',
+        'Cada transición es un UPDATE condicional, como en reservas: UPDATE payments SET status = \'CAPTURADO\', version = version + 1 WHERE payment_id = :p AND status = \'AUTORIZADO\'. Cero filas significa que otro proceso ya movió el pago. Y cada transición que mueve dinero escribe sus entradas contables en la misma transacción de BD.',
         'Autorizar vs. capturar en el ledger: autorizar no mueve dinero, solo lo aparta; si lo anotas, va como monto pendiente (pending), separado de lo contabilizado (posted). En tarjetas online, Stripe indica que la autorización suele valer 7 días (Visa, en cobros iniciados por el comercio: 4 días y 18 horas); si vence sin captura, los fondos se liberan y el pago pasa a canceled (Stripe, 2026).',
         'Por eso un job revisa las autorizaciones a punto de vencer: o se capturan (si ya se entregó) o se cancelan a propósito. Capturar menos de lo autorizado libera el resto y, en la mayoría de los pagos, solo puedes capturar una vez: si capturas 15 de 20 USD, los 5 restantes ya no se pueden cobrar con esa autorización.',
         'Idempotencia de punta a punta, eslabón por eslabón: (1) la app envía Idempotency-Key y payments tiene UNIQUE(merchant_id, idempotency_key); (2) la llamada al PSP usa una clave derivada y estable, por ejemplo payment_id + ":capture"; (3) transactions tiene UNIQUE(idempotency_key) con el id del hecho que la originó; (4) el evento del Outbox lleva su id y cada consumidor deduplica.',
@@ -465,7 +465,7 @@ const lesson: Lesson = {
           inspector: {
             role: 'Aplica cada transición solo si el estado actual es el esperado y escribe las entradas en la misma transacción.',
             analogy: 'Un formulario con casillas que solo se marcan en orden: no puedes marcar «liquidado» si «capturado» sigue en blanco.',
-            samplePayload: "UPDATE payments SET status='CAPTURED' WHERE payment_id='pay_9' AND status='AUTHORIZED' → 1 fila",
+            samplePayload: "UPDATE payments SET status='CAPTURADO' WHERE payment_id='pay_9' AND status='AUTORIZADO' → 1 fila",
           },
         },
         { id: 'psp', label: 'PSP', sublabel: 'Key pay_9:capture', kind: 'service', x: 645, y: 120, tone: 'lavender', status: 'normal' },
@@ -473,7 +473,7 @@ const lesson: Lesson = {
       ],
       edges: [
         { id: 'e1', from: 'worker', to: 'psp', type: 'request', label: 'Capturar + clave' },
-        { id: 'e2', from: 'worker', to: 'db', type: 'request', label: 'Si AUTHORIZED' },
+        { id: 'e2', from: 'worker', to: 'db', type: 'request', label: 'Si AUTORIZADO' },
         { id: 'e3', from: 'db', to: 'bal', type: 'request', label: 'Bloqueo ordenado' },
       ],
       sequence: [

@@ -16,7 +16,7 @@ const lesson: Lesson = {
   levelId: 4,
   orderInModule: 60,
   template: 'v2',
-  title: 'Caso Completo: HLD/LLD · Sistema de Notificaciones (push, email, SMS)',
+  title: 'Caso completo: HLD/LLD · Sistema de notificaciones (push, email, SMS)',
   summary:
     'Un documento de diseño completo para avisar a millones de personas por push, correo y SMS sin mandar dos veces el mismo aviso ni despertar a nadie de madrugada: requisitos e invariantes, estimación, API con Idempotency-Key, modelo de datos, colas separadas por prioridad, y a fondo la deduplicación, los límites por usuario y por proveedor, los reintentos con DLQ, los tokens muertos, la agregación y las horas de silencio.',
   durationMin: 18,
@@ -196,7 +196,7 @@ const lesson: Lesson = {
       title: 'API: 202 «recibido», una clave estable y la dirección de cada teléfono',
       paragraphs: [
         'POST /v1/notifications lo llaman los demás servicios, nunca la app: {user_id, type: "order_shipped", template_id, data, priority: "critical" | "transactional" | "marketing"} con la cabecera Idempotency-Key. Responde 202 Accepted con {notification_id}: «recibido», no «entregado». La entrega real ocurre después, en segundo plano.',
-        'La clave sale del hecho de negocio, no del reintento: "order-8812:shipped" o "login-55:otp". Si el servicio de pedidos repite la llamada tras un timeout, recibe el mismo notification_id y no se crea un segundo aviso. Reutilizar la clave con otro cuerpo responde 422, y repetirla mientras la primera sigue en curso, 409, como en el caso de reservas.',
+        'La clave sale del hecho de negocio, no del reintento: "order-8812:shipped" o "login-55:otp". Si el servicio de pedidos repite la llamada tras un timeout, recibe el mismo notification_id y no se crea un segundo aviso. Reutilizar la clave con otro cuerpo responde 422, y repetirla mientras la primera sigue en curso, 409, como viste en la lección REST y HTTP.',
         'POST /v1/devices lo llama la app al arrancar: {platform: "ios" | "android", token, app_version}. Ese token de dispositivo es la dirección que Apple o Google le dieron a esa instalación de la app; la operación es un upsert que actualiza last_seen_at. DELETE /v1/devices/{token} al cerrar sesión, para que el teléfono de otra persona no reciba tus avisos.',
         'GET y PUT /v1/users/{id}/preferences: qué categorías quiere por qué canal (pedidos por push y correo, ofertas solo por correo) y su franja de silencio con zona horaria: {"start": "22:00", "end": "08:00", "tz": "America/Bogota"}. GET /v1/notifications/{id} devuelve el estado por canal: QUEUED, SENT, FAILED, SUPPRESSED (bloqueado por preferencia) o EXPIRED.',
         'Los proveedores responden por webhook: el de SMS avisa si el mensaje se entregó o falló, y el de correo informa rebotes y quejas de spam. Como todo webhook, llegan duplicados y desordenados: se guardan por id del evento y se procesan de forma idempotente.',

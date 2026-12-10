@@ -11,6 +11,8 @@ interface WhatIfPanelProps {
   onReset: () => void
   /** Palancas propias del tema de la lección (Outbox, DLQ, Load Shedding...). */
   extraLevers?: PracticeLever[]
+  /** Nombre y descripción que la misión da a una palanca (si la representa con otro sentido). */
+  leverLabels?: Partial<Record<PracticeLever, { label: string; desc: string }>>
 }
 
 type ToggleLever = keyof typeof LEVER_META
@@ -18,7 +20,7 @@ const BASE_TOGGLES: ToggleLever[] = ['cacheEnabled', 'nodeFailure']
 
 const PROTOCOLS: ProtocolType[] = ['REST', 'gRPC', 'GraphQL', 'WebSocket']
 
-export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [] }: WhatIfPanelProps) {
+export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [], leverLabels = {} }: WhatIfPanelProps) {
   const topicToggles = extraLevers.filter(
     (l): l is ToggleLever => l in LEVER_META && !BASE_TOGGLES.includes(l as ToggleLever),
   )
@@ -180,8 +182,10 @@ export function WhatIfPanel({ params, result, onChange, onReset, extraLevers = [
                     <Switch.Thumb className="block h-3.5 w-3.5 translate-x-0.5 rounded-full bg-[var(--text-primary)] data-[state=checked]:bg-[#181613] transition-transform data-[state=checked]:translate-x-[18px]" />
                   </Switch.Root>
                   <span>
-                    <span className="font-medium">{LEVER_META[lever].label}</span>
-                    <span className="block text-[10px] text-[var(--text-muted)]">{LEVER_META[lever].desc}</span>
+                    <span className="font-medium">{(leverLabels[lever] ?? LEVER_META[lever]).label}</span>
+                    <span className="block text-[10px] text-[var(--text-muted)]">
+                      {(leverLabels[lever] ?? LEVER_META[lever]).desc}
+                    </span>
                   </span>
                 </label>
               ))}

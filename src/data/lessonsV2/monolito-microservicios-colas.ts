@@ -11,7 +11,7 @@ const lesson: Lesson = {
   levelId: 3,
   orderInModule: 10,
   template: 'v2',
-  title: 'Monolito, Microservicios y Colas de Mensajes',
+  title: 'Monolito, microservicios y colas de mensajes',
   summary:
     'Por qué no debes hacer esperar al usuario mientras generas un PDF, cómo una cola con workers desacopla el trabajo lento, qué la diferencia de Pub/Sub y de un log como Kafka, cómo sobrevivir a mensajes que siempre fallan y cuándo (no) partir un monolito en microservicios.',
   durationMin: 13,
@@ -355,7 +355,7 @@ const lesson: Lesson = {
       title: 'El costo de los microservicios y cuándo NO partir',
       paragraphs: [
         'Cada llamada que antes era una función ahora viaja por la red: puede tardar, fallar o llegar repetida. Necesitas timeouts, reintentos, circuit breakers, trazas distribuidas y un pipeline de despliegue por servicio. Martin Fowler llama a ese sobrecosto «microservice premium» (2015).',
-        'Pierdes además la transacción única. En el monolito, guardar el pedido y descontar inventario cabe en una transacción ACID; con dos servicios y dos bases de datos, ya no. Mantener los datos coherentes entre servicios se vuelve un problema de diseño, y lo verás de cerca en la siguiente lección.',
+        'Pierdes además la transacción única. En el monolito, guardar el pedido y descontar inventario cabe en una transacción ACID; con dos servicios y dos bases de datos, ya no. Mantener los datos coherentes entre servicios se vuelve un problema de diseño, y lo verás de cerca en las dos próximas lecciones: primero cómo publicar un evento sin perderlo y luego cómo deshacer pasos que ya se hicieron en otros servicios.',
         'Por eso Fowler recomienda «Monolith First» (2015): la mayoría de los sistemas de microservicios exitosos empezaron como un monolito que creció demasiado. Al inicio las fronteras entre módulos son difíciles de acertar, y moverlas dentro de un monolito es mucho más barato que entre servicios.',
       ],
       why: 'Hacia 2015 los microservicios estaban de moda y muchos equipos los adoptaron en sistemas pequeños, pagando la complejidad de la red sin necesitar la autonomía. Fowler escribió «Microservice Premium» (2015) para advertirlo: no los consideres salvo que el sistema sea demasiado complejo para manejarlo como un monolito.',

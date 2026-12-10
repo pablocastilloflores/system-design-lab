@@ -11,9 +11,9 @@ const lesson: Lesson = {
   levelId: 2,
   orderInModule: 10,
   template: 'v2',
-  title: 'SQL vs. NoSQL, Índices y Transacciones',
+  title: 'SQL vs. NoSQL, índices y transacciones',
   summary:
-    'Una búsqueda sin índice lee la tabla entera. Cómo un índice B-Tree salta a la fila correcta (y lo que cuesta al escribir), qué garantiza una transacción ACID, qué anomalías evita cada nivel de aislamiento, cómo vender un asiento a un solo comprador cuándo tiene sentido cada familia NoSQL y por qué un árbol LSM escribe más rápido que un B-Tree a cambio de lecturas y espacio.',
+    'Una búsqueda sin índice lee la tabla entera. Cómo un índice B-Tree salta a la fila correcta (y lo que cuesta al escribir), qué garantiza una transacción ACID, qué anomalías evita cada nivel de aislamiento, cómo vender un asiento a un solo comprador, cuándo tiene sentido cada familia NoSQL y por qué un árbol LSM escribe más rápido que un B-Tree a cambio de lecturas y espacio.',
   durationMin: 17,
   difficulty: 'Principiante',
   recommended4thSem: true,

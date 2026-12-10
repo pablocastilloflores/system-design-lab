@@ -13,7 +13,7 @@ const lesson: Lesson = {
   levelId: 3,
   orderInModule: 10,
   template: 'v2',
-  title: 'Rate Limiting, Reintentos y Circuit Breakers',
+  title: 'Rate limiting, reintentos y circuit breakers',
   summary:
     'Por qué un pico o un solo cliente abusivo puede tumbar a todos, y cómo defenderte por capas: límites con Token Bucket (429 + Retry-After), reintentos que no empeoran la caída (backoff + jitter + idempotencia), Circuit Breaker y Load Shedding para salvar el checkout, y límites por cliente y bulkheads para que un vecino ruidoso no degrade a los demás.',
   durationMin: 15,

@@ -15,7 +15,7 @@ const lesson: Lesson = {
   levelId: 3,
   orderInModule: 20,
   template: 'v2',
-  title: 'Observabilidad: OpenTelemetry, RED/USE y Error Budgets',
+  title: 'Observabilidad: OpenTelemetry, RED/USE y error budgets',
   summary:
     'Cuando alguien dice «está lento», necesitas saber dónde y por qué: métricas, logs y trazas unidos por trace_id, instrumentados con OpenTelemetry, medidos con RED y USE, y convertidos en SLOs y alertas por síntomas sin disparar la factura. Y cuando la alerta suena: roles claros, mitigar primero y un postmortem sin culpa.',
   durationMin: 15,

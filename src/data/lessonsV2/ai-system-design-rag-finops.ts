@@ -12,7 +12,7 @@ const lesson: Lesson = {
   levelId: 3,
   orderInModule: 20,
   template: 'v2',
-  title: 'AI System Design: RAG en producción y FinOps',
+  title: 'Diseño de sistemas con IA: RAG en producción y FinOps',
   summary:
     'Cómo darle a un LLM tus documentos privados sin que invente, sin filtrar datos entre clientes y sin que la factura de tokens se dispare.',
   durationMin: 14,

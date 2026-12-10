@@ -16,7 +16,7 @@ const lesson: Lesson = {
   levelId: 4,
   orderInModule: 20,
   template: 'v2',
-  title: 'Caso Completo: HLD/LLD · Chat en Tiempo Real',
+  title: 'Caso completo: HLD/LLD · Chat en tiempo real',
   summary:
     'Diseña un chat tipo WhatsApp o Discord en 7 pasos: requisitos, estimación, protocolo de mensajes, almacenamiento particionado, HLD con pasarelas WebSocket y el LLD de lo difícil: orden por conversación, deduplicación, entrega offline y presencia.',
   durationMin: 24,
@@ -28,6 +28,7 @@ const lesson: Lesson = {
     'websockets-y-tiempo-real',
     'sql-vs-nosql-indices',
     'replicacion-sharding-cap',
+    'consenso-quorum-lider',
     'rate-limiting-retries',
     'outbox-cdc-idempotencia',
     'diseno-acortador-urls',
@@ -355,7 +356,7 @@ const lesson: Lesson = {
       title: 'LLD a fondo: orden, deduplicación, entrega offline y presencia',
       paragraphs: [
         'Orden: un único escritor por conversación. Con hash consistente sobre conversation_id, todos los mensajes de c42 llegan a la misma instancia del servicio, que asigna seq = 1, 2, 3… sin carreras. El cliente ordena por seq, nunca por la hora de su teléfono: los relojes de los móviles se adelantan y se atrasan.',
-        'Si la instancia dueña cae, otra toma la conversación con un Lease (para que nunca haya dos dueños a la vez), lee el último seq guardado y sigue desde ahí. Si un cliente recibe 1041 y luego 1043, sabe que le falta 1042 y lo pide por HTTP.',
+        'Si la instancia dueña cae, otra toma la conversación con un Lease y un número de turno (fencing token), como en la lección de consenso: el lease por sí solo no basta, porque un dueño «zombi» que despierta tarde aún cree tenerlo; el número de turno hace que la BD rechace sus escrituras. La nueva dueña lee el último seq guardado y sigue desde ahí. Si un cliente recibe 1041 y luego 1043, sabe que le falta 1042 y lo pide por HTTP.',
         'Deduplicación: el dueño de la conversación guarda (sender_id, client_msg_id) → seq con restricción de unicidad, durante una ventana de 24 h (supuesto: el tiempo máximo que un cliente reintenta). Si llega un reintento, devuelve el ACK con el seq original y no escribe otra fila.',
         'Entrega offline: el mensaje ya está guardado, así que nada se pierde. Cada dispositivo conserva su cursor de sincronización: el último seq recibido por conversación. Al reconectar lo envía, y el servidor le devuelve lo que falta por HTTP en tandas de 100. Es el mismo mecanismo que repara huecos.',
         'Por eso Redis Pub/Sub sirve aunque su documentación diga que entrega «como mucho una vez»: si la pasarela está desconectada en ese instante, el mensaje se pierde para ella. Es aceptable solo porque Pub/Sub es el camino rápido, no la fuente de verdad: la BD + el cursor recuperan cualquier hueco.',

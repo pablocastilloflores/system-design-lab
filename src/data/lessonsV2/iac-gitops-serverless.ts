@@ -12,7 +12,7 @@ const lesson: Lesson = {
   levelId: 3,
   orderInModule: 30,
   template: 'v2',
-  title: 'Infraestructura como Código, GitOps y Serverless',
+  title: 'Infraestructura como código, GitOps y serverless',
   summary:
     'De la consola a clics a la infraestructura versionada: IaC declarativa con plan y estado, GitOps con reconciliación continua, serverless con sus límites reales y la plataforma interna como producto.',
   durationMin: 15,

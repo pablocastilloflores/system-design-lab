@@ -11,7 +11,7 @@ const lesson: Lesson = {
   levelId: 2,
   orderInModule: 27,
   template: 'v2',
-  title: 'NewSQL y SQL Distribuido (Spanner, CockroachDB, Aurora DSQL)',
+  title: 'NewSQL y SQL distribuido (Spanner, CockroachDB, Aurora DSQL)',
   summary:
     'Tu PostgreSQL ya no aguanta las escrituras y el sharding manual rompe las transacciones. Qué prometen las bases NewSQL (SQL y ACID sobre muchos nodos), cómo lo logran con rangos replicados que tienen su propio grupo de Raft o Paxos, transacciones distribuidas y marcas de HLC o TrueTime, y qué cuestan: latencia de consenso, claves calientes, reintentos 40001 y la pregunta de si de verdad lo necesitas.',
   durationMin: 12,

@@ -14,7 +14,7 @@ const lesson: Lesson = {
   levelId: 3,
   orderInModule: 20,
   template: 'v2',
-  title: 'Seguridad: Cadena de Suministro, Amenazas y Post-cuántica',
+  title: 'Seguridad: cadena de suministro, amenazas y post-cuántica',
   summary:
     'Tu código puede estar bien y aun así te comprometen una dependencia o tu propio pipeline. El mapa OWASP Top 10:2025, modelado de amenazas, lockfiles, SBOM, firmas con SLSA y Sigstore, fallar cerrado y la migración post-cuántica.',
   durationMin: 18,

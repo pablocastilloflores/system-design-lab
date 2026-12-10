@@ -266,7 +266,7 @@ const BASE_SECTIONS: ReferenceSection[] = [
   },
   {
     id: 'ai-finops',
-    category: 'AI System Design y FinOps',
+    category: 'Diseño de sistemas con IA y FinOps',
     title: '5. RAG en Producción y Economía Cloud (FinOps)',
     subtitle:
       'Fuentes: Lewis y otros, RAG (NeurIPS, 2020), OWASP Top 10 para aplicaciones LLM (2026), documentación de prompt caching de Anthropic (2026) y FinOps Foundation (2026).',

@@ -120,6 +120,11 @@ export interface LessonMission {
   }
   /** Palancas extra del tema (Outbox, DLQ, Load Shedding...) que se muestran en el simulador What-If. */
   levers?: PracticeLever[]
+  /**
+   * Nombre y descripción propios de una palanca en esta misión, cuando el simulador usa una palanca
+   * genérica para representar la técnica de la lección (p. ej. el índice como filtro de Bloom).
+   */
+  leverLabels?: Partial<Record<PracticeLever, { label: string; desc: string }>>
   /** Un parche de controles reales que resuelve la misión (lo verifica integrity.test.ts). */
   solutionHintPatch?: Partial<SimParams>
 }

@@ -10,7 +10,7 @@ const lesson: Lesson = {
   levelId: 3,
   orderInModule: 10,
   template: 'v2',
-  title: 'Autenticación, Autorización y Secretos',
+  title: 'Autenticación, autorización y secretos',
   summary:
     'Cómo guardar contraseñas con hash lento + Salt, mantener sesiones revocables, separar quién eres de qué puedes hacer y delegar el login con OAuth, OIDC, PKCE y Passkeys.',
   durationMin: 14,
@@ -39,7 +39,7 @@ const lesson: Lesson = {
     title: 'Mini-misión: Login que sobrevive a la caída de un nodo',
     goalText:
       'Inicio de clases: 800 logins/s y Argon2id hace que cada login cueste CPU a propósito. Con 1 nodo de Auth caído, logra 0% de errores, p95 < 85 ms y CPU de API ≤ 70% sin bajar el tráfico.',
-    hint: 'Un solo nodo es un punto único de falla. Sube las réplicas para tener N+1 y activa la caché Redis para validar sesiones sin consultar la BD en cada petición.',
+    hint: 'Un solo nodo es un punto único de falla. Sube las réplicas para tener un nodo de sobra y activa la caché Redis para validar sesiones sin consultar la BD en cada petición.',
     initialSim: { qps: 800, replicas: 1, cacheEnabled: false, cacheTtlSec: 60, nodeFailure: true, protocol: 'REST' },
     solutionHintPatch: { replicas: 3, cacheEnabled: true },
     evaluate: (params, res) => ({

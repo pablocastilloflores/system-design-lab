@@ -13,7 +13,7 @@ const lesson: Lesson = {
   levelId: 2,
   orderInModule: 20,
   template: 'v2',
-  title: 'Replicación, Sharding y Teorema CAP',
+  title: 'Replicación, sharding y teorema CAP',
   summary:
     'Cuando una sola base de datos no alcanza: réplicas de lectura (y su retraso), cómo garantizar que cada usuario vea lo que acaba de guardar, cómo repartir filas entre máquinas sin crear shards calientes, por qué el consistent hashing mueve pocas claves, qué dicen de verdad CAP y PACELC, y cómo elegir entre los modelos de consistencia (linealizable, causal, de sesión, eventual).',
   durationMin: 18,

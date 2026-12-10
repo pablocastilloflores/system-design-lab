@@ -12,7 +12,7 @@ const lesson: Lesson = {
   levelId: 1,
   orderInModule: 40,
   template: 'v2',
-  title: 'Red Moderna: HTTP/3 (QUIC), CDN y Edge Computing',
+  title: 'Red moderna: HTTP/3 (QUIC), CDN y edge computing',
   summary:
     'Por qué un solo paquete perdido puede frenar todas tus peticiones en HTTP/2, cómo QUIC y HTTP/3 lo evitan y sobreviven al cambio de Wi-Fi a 4G, y cuándo una CDN o el Edge acercan la respuesta al usuario… y cuándo la alejan.',
   durationMin: 12,
