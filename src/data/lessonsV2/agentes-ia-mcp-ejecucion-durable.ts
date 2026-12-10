@@ -102,7 +102,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'De un RAG que responde a un agente que actúa',
       paragraphs: [
-        'El asistente RAG de la lección anterior solo lee y contesta: si se equivoca, el daño es una mala respuesta. Ahora la empresa quiere más: «que no solo explique la política de devoluciones, que procese el reembolso, actualice el pedido y le escriba al cliente».',
+        'El asistente RAG de la lección anterior solo lee y contesta: si se equivoca, el daño es una mala respuesta. Ahora la tienda quiere más: «que no solo explique la política de devoluciones, que procese el reembolso, actualice el pedido y le escriba al cliente».',
         'Eso es un agente de IA: un sistema en el que el LLM decide por sí mismo qué pasos dar y qué herramientas usar (consultar pedidos, llamar a la API de pagos, enviar correos) hasta cumplir la tarea. Ya no produce texto: produce efectos reales en otros sistemas.',
         'Y el modelo sigue siendo el mismo que alucina. Puede confundir el pedido 4521 con el 4512, reembolsar dos veces o seguir instrucciones escondidas en un correo del cliente. Un error de texto se corregía editando; un reembolso duplicado ya salió del banco.',
         'OWASP llama a este riesgo agencia excesiva: darle al sistema más funciones, más permisos o más autonomía de los que la tarea necesita. Esta lección recorre cómo acotar cada una de esas tres cosas sin perder la utilidad del agente.',
@@ -773,6 +773,11 @@ const lesson: Lesson = {
       tag: 'RESUMEN',
       title: 'Resumen: un agente útil con el radio de daño acotado',
       paragraphs: ['Antes de darle herramientas con efectos reales a un agente de IA, repasa estas ocho decisiones:'],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya sabes qué construir: una tienda con servicios, colas, eventos, un asistente que responde y un agente que actúa con permisos acotados. Lo que falta es llevar cada cambio a producción sin miedo: comprobar de forma automática que nada se rompió antes de que llegue a los clientes y poder volver atrás en minutos.',
+      },
       recapTable: {
         headers: ['Decisión', 'Qué haces', 'Por qué (fuente)'],
         rows: [

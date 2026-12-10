@@ -81,7 +81,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Tu código está bien… y aun así te comprometen',
       paragraphs: [
-        'Revisaste tu código, tus pruebas pasan y tu autorización niega por defecto. Pero tu servicio también ejecuta cientos de paquetes que no escribiste, más las herramientas que lo compilan y lo publican. A todo ese camino, desde el código ajeno hasta producción, se le llama cadena de suministro de software.',
+        'Tu tienda ya guarda bien las contraseñas, revisaste su código, las pruebas pasan y la autorización niega por defecto. Pero tu servicio también ejecuta cientos de paquetes que no escribiste, más las herramientas que lo compilan y lo publican. A todo ese camino, desde el código ajeno hasta producción, se le llama cadena de suministro de software.',
         'Muchos de esos paquetes ni siquiera los elegiste: son dependencias transitivas, es decir, dependencias de tus dependencias. Un atacante que logra meter código en una sola de ellas entra a miles de sistemas a la vez, y con los mismos permisos que tu propia aplicación.',
         'El 29 de marzo de 2024, Andres Freund notó que las conexiones SSH de su Debian Sid (la versión en desarrollo) consumían CPU de más. Investigando, encontró una puerta trasera en xz-utils 5.6.0 y 5.6.1, una librería de compresión que el servidor SSH cargaba de forma indirecta: la CVE-2024-3094, con severidad máxima (CVSS 10.0).',
         'Lo inquietante es el método: desde 2021 y durante más de dos años, una identidad llamada «Jia Tan» se ganó la confianza del proyecto con aportes reales hasta volverse mantenedora. El código malicioso no estaba completo en el repositorio Git, sino en los paquetes de descarga, donde casi nadie mira. Se detectó antes de que llegara a la mayoría de las versiones estables.',
@@ -307,9 +307,9 @@ const lesson: Lesson = {
       tag: 'TÉCNICA',
       title: 'Cadena de suministro II: proveniencia, firma y desplegar solo lo firmado',
       paragraphs: [
-        'El lockfile protege lo que descargas; falta proteger lo que tú construyes. La proveniencia es un registro verificable de cómo se produjo un artefacto (un binario o una imagen lista para desplegar): desde qué commit, con qué receta de build y en qué plataforma. Una imagen fabricada en la laptop de alguien no tendrá una proveniencia válida.',
+        'El lockfile protege lo que descargas; falta proteger lo que tú construyes. La proveniencia es un registro verificable de cómo se produjo un artefacto (un programa compilado, o una imagen: un paquete con tu programa y todo lo que necesita para arrancar, listo para desplegar): desde qué commit, con qué receta de build y en qué plataforma. Una imagen fabricada en la laptop de alguien no tendrá una proveniencia válida.',
         'SLSA (se pronuncia «salsa») ordena esas garantías en niveles; la especificación vigente es la v1.2. En su línea de build: L1, la proveniencia existe; L2, la genera y la firma una plataforma de build alojada, y quien consume la verifica; L3, el build está endurecido, aislado de otros builds y sin acceso a las llaves de firma. La v1.2 suma una línea para el código fuente.',
-        'Para firmar sin custodiar llaves eternas existe Sigstore. Su herramienta cosign firma con una llave de un solo uso, ligada por un certificado de vida corta a la identidad del pipeline (vía OIDC), y anota la firma en Rekor, un registro público al que solo se le agrega. En producción, un control de admisión verifica y rechaza lo que no firmó TU pipeline.',
+        'Para firmar sin custodiar llaves eternas existe Sigstore. Su herramienta cosign firma con una llave de un solo uso, ligada por un certificado de vida corta a la identidad del pipeline (vía OIDC), y anota la firma en Rekor, un registro público al que solo se le agrega. En producción, un portero que solo deja arrancar lo firmado (control de admisión) verifica la firma y rechaza lo que no firmó TU pipeline.',
       ],
       why: 'La actualización troyanizada de SolarWinds salió del build oficial del fabricante: una firma clásica solo prueba «esto salió de nuestro build», y el build estaba comprometido. SLSA L3 apunta justo a ese riesgo, la manipulación durante el build, con builds aislados cuyos pasos no tocan las llaves de firma.',
       commonMistake:
@@ -474,7 +474,12 @@ const lesson: Lesson = {
       shortTitle: 'Resumen',
       tag: 'RESUMEN',
       title: 'Checklist de cadena de suministro, amenazas y criptografía',
-      paragraphs: ['Cada frente responde a un ataque real distinto; la lección de autenticación sigue siendo la base debajo de todos:'],
+      paragraphs: ['Cada frente responde a un ataque real distinto; la lección de autenticación sigue siendo la base debajo de todos.'],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes cuidar lo que corre en tu tienda, desde las dependencias hasta lo que llega a producción. Lo que falta no es un ataque: es lo que tu propia tienda guarda. Una clienta pide «borren mi cuenta y todos mis datos». ¿Sabes en cuántas copias vive su correo, y cuánto tiempo deberías haberlo guardado?',
+      },
       recapTable: {
         headers: ['Frente', 'Qué hacer (fuente)', 'Qué evita'],
         rows: [

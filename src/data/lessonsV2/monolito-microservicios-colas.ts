@@ -68,7 +68,8 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Hacer esperar al usuario mientras generas un PDF y envías un correo',
       paragraphs: [
-        'Un estudiante compra una entrada para un concierto. Tu API guarda la compra, genera el boleto en PDF y envía el correo de confirmación, y solo entonces responde. Supongamos (cifras de ejemplo) que el PDF tarda 1.5 s y el proveedor de correo 2 s: el usuario mira una pantalla congelada casi 4 segundos.',
+        'Hasta ahora defendiste la tienda en línea de fallos, de ataques y de fugas de datos personales. Ahora toca organizarla por dentro: la tienda crece, el equipo también, y ya hay quien quiere partirla en piezas. Antes de partir nada, mira un dolor más inmediato.',
+        'Un cliente hace un pedido en la tienda. Tu API guarda la compra, genera la factura en PDF y envía el correo de confirmación, y solo entonces responde. Supongamos (cifras de ejemplo) que el PDF tarda 1.5 s y el proveedor de correo 2 s: el cliente mira una pantalla congelada casi 4 segundos.',
         'Lo grave no es solo la espera. Si el proveedor de correo está caído, la petición entera falla y el usuario ve «Error al comprar» aunque el pago ya se registró. Mezclaste lo urgente (registrar la compra) con lo que puede esperar (avisarle por correo).',
         'Además, mientras espera al correo, ese hilo del servidor no atiende a nadie más. En un pico de ventas, todas las peticiones se quedan esperando al mismo proveedor lento y la latencia sube para todos.',
       ],
@@ -122,7 +123,7 @@ const lesson: Lesson = {
       tag: 'SOLUCIÓN',
       title: 'Cola de mensajes + worker: responde ya y procesa en segundo plano',
       paragraphs: [
-        'La API ahora hace solo lo urgente: guarda la compra y deja un mensaje pequeño, «enviar_boleto compra=42», en una cola de mensajes (RabbitMQ o Amazon SQS, por ejemplo). Responde 202 Accepted («recibido, lo estoy procesando») sin esperar al PDF ni al correo.',
+        'La API ahora hace solo lo urgente: guarda la compra y deja un mensaje pequeño, «enviar_factura compra=42», en una cola de mensajes (RabbitMQ o Amazon SQS, por ejemplo). Responde 202 Accepted («recibido, lo estoy procesando») sin esperar al PDF ni al correo.',
         'Un worker, un proceso aparte que vive fuera del ciclo petición–respuesta, toma mensajes de la cola a su ritmo, genera el PDF y envía el correo. Si llega un pico de ventas, la cola crece y los workers la vacían después: el pico ya no golpea al usuario.',
         'El detalle clave es la confirmación (ack): el worker avisa a la cola «terminé» solo al final. Si muere a la mitad, el mensaje no se confirmó y la cola se lo entrega a otro worker. Por eso un mismo mensaje puede procesarse más de una vez: tenlo presente.',
       ],
@@ -133,9 +134,9 @@ const lesson: Lesson = {
       ],
       why: 'Las colas de mensajes nacieron para comunicar programas que no avanzan al mismo ritmo: el emisor deja el mensaje y sigue, aunque el receptor esté ocupado o caído. Es el problema del paso anterior: la compra del usuario no debería depender de que el proveedor de correo responda a tiempo.',
       whenNotToUse:
-        'Si el usuario necesita el resultado para continuar (validar la tarjeta, comprobar que el asiento está libre), eso va en la petición, no en una cola. Encolar una tarea de 20 ms tampoco gana nada: solo agregas una pieza más que operar.',
+        'Si el usuario necesita el resultado para continuar (validar la tarjeta, comprobar que queda stock), eso va en la petición, no en una cola. Encolar una tarea de 20 ms tampoco gana nada: solo agregas una pieza más que operar.',
       commonMistake:
-        'Mostrar «¡Correo enviado!» cuando solo lo encolaste. Di la verdad («Te enviaremos el boleto en unos minutos») y guarda el estado de la tarea para que el usuario pueda consultarlo.',
+        'Mostrar «¡Correo enviado!» cuando solo lo encolaste. Di la verdad («Te enviaremos la factura en unos minutos») y guarda el estado de la tarea para que el usuario pueda consultarlo.',
       hudPills: [
         { label: 'Respuesta HTTP', value: '202 sin esperar', tone: 'olive' },
         { label: 'Trabajo lento', value: 'En el worker', tone: 'lavender' },
@@ -158,7 +159,7 @@ const lesson: Lesson = {
           inspector: {
             role: 'Guarda los mensajes hasta que un worker los procese y confirme.',
             analogy: 'La bandeja de pedidos de una cocina: el mesero deja la comanda y vuelve a atender mesas.',
-            samplePayload: '{ "tipo": "enviar_boleto", "compraId": 42 }',
+            samplePayload: '{ "tipo": "enviar_factura", "compraId": 42 }',
           },
         },
         { id: 'w', label: 'Worker PDF/Mail', sublabel: 'Procesa en 2.º plano', kind: 'service', x: 660, y: 280, tone: 'olive', status: 'highlighted' },
@@ -254,7 +255,7 @@ const lesson: Lesson = {
       callout: {
         kind: 'warning',
         title: 'Recuerda',
-        text: 'Como la cola reentrega lo que no se confirmó, el mismo mensaje puede llegar dos veces. El worker debe tolerarlo con idempotencia: enviar el boleto 42 dos veces no debe cobrar ni duplicar nada.',
+        text: 'Como la cola reentrega lo que no se confirmó, el mismo mensaje puede llegar dos veces. El worker debe tolerarlo con idempotencia: enviar la factura 42 dos veces no debe cobrar ni duplicar nada.',
       },
       why: 'Una cola que reentrega lo no confirmado protege contra fallos pasajeros, pero un mensaje que falla siempre vuelve una y otra vez. La idea de apartarlo viene del correo postal, que enviaba las cartas imposibles de entregar a una oficina de «cartas muertas»; SQS y otras colas la adoptaron para que una persona lo revise sin frenar al resto.',
       commonMistake:
@@ -398,6 +399,11 @@ const lesson: Lesson = {
       paragraphs: [
         'Saca de la petición lo que el usuario no necesita esperar, elige el canal según quién debe recibir el mensaje y protege la cola de los mensajes venenosos. Parte el sistema cuando la organización lo pida, no por moda.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes sacar el trabajo lento de la petición y elegir cómo repartir los mensajes. Lo que falta: el servicio de pedidos guarda el pedido y después avisa por la cola. Si se cae justo entre esas dos cosas, el pedido existe, pero nadie se entera y el paquete nunca sale.',
+      },
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Cuándo usarla', 'Fuente'],
         rows: [

@@ -84,12 +84,18 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Requisitos e invariantes: un código 2FA atrapado detrás de 20 millones de cupones',
       paragraphs: [
+        'En reservas aprendiste a no vender dos veces; ahora toca no avisar dos veces, ni tarde, ni a deshoras. Imagina esto (supuesto del caso): marketing lanza una campaña de cupones a 20 millones de personas y, en ese mismo minuto, alguien pide su código para iniciar sesión. Si los dos avisos esperan en la misma cola, el código llega cuando la persona ya se rindió.',
         'Diseñamos el servicio de notificaciones de una tienda en línea: un solo lugar al que cualquier equipo (pagos, pedidos, seguridad, marketing) le pide «avísale a este usuario». Canales: push a iPhone y Android, correo y SMS. Funcionales: (1) enviar un aviso a un usuario por los canales que correspondan; (2) lanzar campañas a millones; (3) respetar las preferencias de cada persona; (4) consultar qué pasó con cada envío.',
         'No todos los avisos pesan igual. Una notificación transaccional nace de algo que la persona hizo o que le pasó a su cuenta: el código para iniciar sesión, «tu pedido salió», «cambiaron tu contraseña». Se espera en segundos. Una campaña de marketing («20% de descuento») puede esperar minutos u horas, y si nunca llega, nadie se queja.',
         'No funcionales: un código de verificación (2FA) debe salir hacia el proveedor en menos de 2 segundos aunque haya una campaña enorme en curso (objetivo de producto, supuesto); nada se pierde si un servidor muere; y se respetan las horas de silencio de cada persona en SU zona horaria: de noche no suena el teléfono, salvo por avisos críticos como el 2FA o una alerta de fraude.',
         'Dos invariantes guían el diseño: (1) nunca dos veces la misma notificación transaccional al mismo usuario por el mismo canal, aunque el productor reintente o un worker muera a mitad; (2) nunca un aviso en horas de silencio, salvo los marcados como críticos. Y una regla de base: quien se dio de baja del marketing no lo vuelve a recibir.',
         'Queda FUERA de alcance: decidir a quién va una campaña (segmentación), redactar los textos, la bandeja de avisos dentro de la app y, sobre todo, entregar el aviso al teléfono: eso lo hacen Apple, Google y los proveedores de correo y SMS. Nosotros decidimos qué se envía, a quién, cuándo y por dónde.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Ya lo sabes · Nuevo aquí',
+        text: 'Ya lo sabes: colas y workers (Monolito, microservicios y colas), reintentos con backoff y circuit breaker (Rate limiting, reintentos y circuit breakers), claves de idempotencia y Outbox (Outbox, CDC e Idempotencia), procesar flujos de eventos (Streaming y procesamiento de eventos) y avisar a quien no está conectado (Chat en tiempo real). Nuevo aquí: colas separadas por prioridad, la deduplicación justo antes de enviar (porque la cola puede repetir) y las horas de silencio en la zona horaria de cada persona.',
+      },
       why: 'Cuando cada equipo manda sus propios avisos, la persona recibe el mismo correo tres veces, nadie respeta sus preferencias y una campaña frena los códigos de acceso. Además, los proveedores exigen disciplina: desde el 1 de febrero de 2024, Gmail pide a quien envía más de 5,000 correos diarios SPF, DKIM y DMARC, baja con un clic en el marketing y una tasa de spam menor a 0.30% (Google, 2024).',
       infoCard: {
         title: 'Documento de diseño · Sección 1',
@@ -467,6 +473,11 @@ const lesson: Lesson = {
         'El costo manda en el orden de canales. Para avisos críticos el enrutador escala: push primero y, si en 2 minutos (supuesto) la app no confirmó que lo mostró, SMS. El marketing nunca va por SMS por defecto. Y cuida la plantilla: un emoji pasa el texto a UCS-2 y lo parte en segmentos de 67 caracteres, que se cobran uno por uno (Twilio, 2026).',
         'Evolución a 10× (supuesto: 500 millones de cuentas y campañas de 200 millones): particiona colas y registro de entregas por user_id para repartir carga sin perder el orden por persona; escala cada pool de workers por la longitud de su cola; programa las campañas por zona horaria, para que lleguen de día sin un pico mundial; y reparte el dedup de Redis con sharding.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes priorizar, deduplicar y callar a tiempo un tráfico enorme de avisos. Lo que falta es el caso donde un error no se perdona: el dinero. Cobrar dos veces, perder un centavo o no saber explicar por qué un saldo vale lo que vale. Ahí cada movimiento tendrá que dejar rastro y las cuentas tendrán que cuadrar siempre.',
+      },
       recapTable: {
         headers: ['Decisión', 'Alternativa descartada', 'Motivo', 'Fuente'],
         rows: [

@@ -55,15 +55,15 @@ const lesson: Lesson = {
       tag: 'CONTEXTO',
       title: 'Todo empieza con una petición de un cliente',
       paragraphs: [
-        'Abres la app de comida de tu universidad y tocas «Ver menú». Tu teléfono es el cliente: el programa que pide algo. Un cliente también puede ser un navegador, una terminal (CLI), un sensor o incluso otro servidor que consulta tu sistema de forma automática.',
-        'Para traer el menú, la petición da varios saltos: cada salto es un cruce por la red hacia otra máquina (preguntar una dirección, llegar al servidor, consultar los datos) y vuelta. Ninguno es gratis: cada uno añade milisegundos de espera.',
+        'Es la hora del almuerzo. Abres la app de comida de tu universidad, tocas «Ver menú»… y pasan 8 segundos antes de ver algo. ¿Dónde se fue el tiempo? Para saberlo hay que seguir el viaje de esa petición. Tu teléfono es el cliente: el programa que pide algo. Un cliente también puede ser un navegador, una terminal (CLI), un sensor o incluso otro servidor que consulta tu sistema de forma automática.',
+        'Para traer el menú, la petición da varios saltos: cada salto es un cruce por la red hacia otra máquina (preguntar una dirección, llegar al servidor, consultar los datos) y vuelta. Ninguno es gratis: cada uno añade milisegundos de espera. Es como una carta certificada: cada oficina por la que pasa suma tiempo.',
         'A ese tiempo total, desde que sale la petición hasta que vuelve la respuesta, lo llamamos latencia. Diseñar sistemas es, en buena parte, decidir qué saltos son necesarios y cuáles podemos evitar.',
       ],
       why: 'Google lo midió en 2009 (Jake Brutlag, «Speed Matters»): al retrasar sus resultados de búsqueda entre 100 y 400 milisegundos, cada usuario hizo entre 0.2% y 0.6% menos búsquedas, y quienes sufrieron el retraso más largo siguieron buscando menos semanas después de quitarlo. La gente nota la espera aunque no sepa nombrarla; por eso cada salto de la petición importa.',
       callout: {
         kind: 'idea',
-        title: 'Idea clave',
-        text: 'Una petición es como una carta certificada: necesita la dirección exacta, viaja por la red, alguien la procesa y devuelve una respuesta. Cada oficina por la que pasa suma tiempo.',
+        title: 'Este curso',
+        text: 'Diseñar sistemas es decidir qué piezas necesita una app, cómo se hablan entre ellas y qué hacer cuando llega mucha gente o algo falla. Al terminar sabrás dibujar un diseño así y defender cada decisión. En cada lección puedes abrir el Simulador What-If («¿qué pasa si…?»: mueves el tráfico o enciendes piezas y miras el efecto) y cerrar con una mini-misión que pone a prueba lo aprendido. En el Nivel 1 aprendes cómo viaja y cómo se habla una petición; en el 2, cómo crece; en el 3, cómo sobrevive en producción; en el 4, lo juntas todo en casos reales.',
       },
       hudPills: [
         { label: 'Paso actual', value: 'Origen · Cliente', tone: 'amber' },
@@ -385,6 +385,11 @@ const lesson: Lesson = {
         'Cliente → DNS → conexión TLS → Servidor API → caché → base de datos (solo si hace falta). Cada salto existe por una razón y cada uno cobra su tiempo.',
         'Cuando diseñes un sistema o revises código generado por IA, pregúntate: ¿cuántos saltos da esta petición?, ¿abre conexiones nuevas sin necesidad?, ¿va a disco para leer algo que no cambió?',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes seguir una petición salto a salto y encontrar dónde se van esos 8 segundos. Lo que falta es medirlo bien: cuando 2,000 personas abren la app a la vez, ¿cuánto espera la persona típica?, ¿y la que peor la pasa?, ¿cuántas peticiones por segundo aguanta el servidor antes de que todo se trabe?',
+      },
       recapTable: {
         headers: ['Salto', '¿Qué hace?', '¿Por qué existe?', 'Costo (orden de magnitud)'],
         rows: [

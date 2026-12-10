@@ -86,7 +86,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Tu base de datos SQL ya no aguanta las escrituras',
       paragraphs: [
-        'Tu app de pagos crece y el PostgreSQL principal llega a su límite. Las réplicas que viste en la lección de replicación reparten las lecturas, pero todas las escrituras siguen pasando por un solo líder: una máquina con su CPU, su disco y su WAL. Puedes comprar una máquina más grande, pero tiene techo y cada salto cuesta más.',
+        'Ya sabes cómo varias máquinas acuerdan quién manda. Ahora el problema es otro: tu plataforma de cursos crece cada semestre y, en plena temporada de matrículas y pagos, el PostgreSQL principal llega a su límite. Las réplicas que viste en la lección de replicación reparten las lecturas, pero todas las escrituras siguen pasando por un solo líder: una máquina con su CPU, su disco y su WAL. Puedes comprar una máquina más grande, pero tiene techo y cada salto cuesta más.',
         'El paso de libro es el sharding manual: partir los datos por clave de partición en varias bases independientes. Las escrituras escalan, pero pierdes lo que hacía cómodo a SQL. Una transferencia entre dos cuentas que viven en shards distintos ya no cabe en una transacción ACID de una sola base: se vuelve una transacción distribuida que tu código debe coordinar. Los JOIN entre shards también pasan a ser tu problema.',
         'Y el reparto no se queda quieto: cuando un shard se llena o se calienta, mover datos a otro es una migración delicada que se planifica durante meses. Lo que quieres es otra cosa: el SQL y las transacciones ACID de siempre, pero con escrituras que crezcan agregando máquinas y que sobrevivan a la caída de una sin intervención humana.',
       ],
@@ -534,6 +534,11 @@ const lesson: Lesson = {
         'NewSQL, o SQL distribuido, es SQL con transacciones ACID sobre muchos nodos: la base parte los datos en rangos replicados, cada uno con su propio grupo de Raft o Paxos, hace atómicas las transacciones distribuidas con un registro de transacción y las ordena con HLC, TrueTime o un reloj central. Nunca compares la hora local de dos máquinas: los relojes de Lamport y vectoriales ordenan por causa, y HLC o TrueTime añaden una marca cercana a la hora real.',
         'Lo pagas con latencia de consenso en cada escritura (mucha más entre regiones), con errores 40001 que tu aplicación debe reintentar y con costo. Elige claves que repartan las escrituras, repite la transacción completa ante un conflicto y no migres si un PostgreSQL con réplicas te alcanza.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Aquí termina el Nivel 2. Tu plataforma ya escala: reparte el tráfico, cachea, guarda y busca datos, y los copia y reparte entre máquinas sin perder la cuenta. Lo que falta es sobrevivir en producción: picos de tráfico que la ahogan, piezas que se caen y arrastran a otras, fallas que nadie ve hasta que llaman los usuarios y gente que quiere entrar sin permiso. En el Nivel 3 el producto será una tienda en línea (pedidos, pagos, inventario, envíos), y empiezas por frenar a quien pide demasiado.',
+      },
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Límite o costo', 'Fuente'],
         rows: [

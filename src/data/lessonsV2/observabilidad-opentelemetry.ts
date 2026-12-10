@@ -75,8 +75,8 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: '«Está lento»: el reporte que nadie sabe dónde buscar',
       paragraphs: [
-        'En la lección de rate limiting aprendiste a frenar el exceso y a degradarte sin caer. Ahora, ¿cómo te enteras de que algo va mal, y dónde?',
-        'Un usuario escribe a soporte: «pagar tarda muchísimo». Su petición pasó por el balanceador, una de las réplicas de la API, la pasarela de pagos externa y PostgreSQL. Abres el panel de cada pieza y todo se ve «en verde»: CPU normal, casi sin errores. Nadie puede decir en qué tramo se fueron los segundos.',
+        'Tu tienda ya frena el exceso y se degrada sin caer, como viste en la lección de limitar el tráfico y reintentar. Pero esas defensas actúan en silencio. Ahora, ¿cómo te enteras de que algo va mal, y dónde?',
+        'Viernes de ofertas. Una clienta escribe a soporte: «pagar mi pedido tarda muchísimo». Su petición pasó por el balanceador, una de las réplicas de la API, la pasarela de pagos externa y PostgreSQL. Abres el panel de cada pieza y todo se ve «en verde»: CPU normal, casi sin errores. Nadie puede decir en qué tramo se fueron los segundos.',
         'El problema no es la falta de datos, sino que están sueltos: cada pieza registra cosas a su manera y no hay forma de seguir una petición concreta de punta a punta. Observabilidad es poder responder preguntas nuevas («¿por qué solo los pagos con tarjeta de crédito?») sin desplegar código nuevo.',
         'El SRE Book de Google (cap. 6, 2016) resume el monitoreo en dos preguntas: qué está roto y por qué. Esta lección te da las piezas para responder ambas.',
       ],
@@ -378,8 +378,12 @@ const lesson: Lesson = {
       title: 'De «está lento» a una respuesta en minutos',
       paragraphs: [
         'Con las tres señales correlacionadas, un estándar neutral para emitirlas y metas claras, «está lento» deja de ser un misterio y pasa a ser un tramo concreto, con su causa y su costo bajo control. Y cuando algo se rompe de verdad, roles claros y un postmortem sin culpa convierten la caída en aprendizaje.',
-        'Ya ves lo que pasa dentro de tu sistema. En la siguiente lección pasas al peor caso: se cae una región entera o alguien borra la base de datos, y hay que decidir cuánto puedes perder y cuánto puedes tardar en volver.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya ves qué pasa dentro de tu tienda y en qué tramo se pierde el tiempo. Lo que falta es el peor caso: un día no falla una pieza, sino todo el lugar donde viven (una región entera), o alguien borra por error la tabla de pedidos. Hay que decidir cuántos pedidos puedes perder y cuánto puedes tardar en volver a vender.',
+      },
       recapTable: {
         headers: ['Pieza', 'Para qué sirve', 'Regla práctica', 'Fuente'],
         rows: [

@@ -85,9 +85,9 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Buscar un correo entre 1 millón de filas: el Full Table Scan',
       paragraphs: [
-        'Tu app de matrícula tiene una tabla usuarios con 1,000,000 de filas. Al iniciar sesión, la API pregunta: SELECT * FROM usuarios WHERE email = \'ana@uni.pe\'. Sin ayuda, la base de datos no sabe dónde está Ana: tiene que leer la tabla completa, fila por fila, y comparar cada correo.',
+        'Empieza el módulo de Almacenamiento. La caché esconde la base de datos, pero tarde o temprano hay que ir a ella. Tu plataforma de cursos ya tiene una tabla usuarios con 1,000,000 de filas. Al iniciar sesión, la API pregunta: SELECT * FROM usuarios WHERE email = \'ana@uni.pe\'. Sin ayuda, la base de datos no sabe dónde está Ana: tiene que leer la tabla completa, fila por fila, y comparar cada correo.',
         'Eso se llama Full Table Scan (escaneo completo de la tabla). Hagamos la cuenta: PostgreSQL guarda las filas en páginas de 8 KB. Si en cada página caben unas 100 filas (supuesto para filas medianas), leer 1,000,000 de filas significa leer unas 10,000 páginas para devolver UNA sola fila.',
-        'Con pocos usuarios no se nota. Pero si 200 personas inician sesión por segundo, son 200 × 10,000 = 2 millones de páginas por segundo: la CPU y el disco de la base de datos llegan al límite, las consultas hacen fila y la latencia p95 de toda la app se dispara.',
+        'Con pocos usuarios no se nota. Pero el lunes de matrículas, si 200 personas inician sesión por segundo, son 200 × 10,000 = 2 millones de páginas por segundo: la CPU y el disco de la base de datos llegan al límite, las consultas hacen fila y la latencia p95 de toda la app se dispara.',
       ],
       why: 'Es el comportamiento por defecto de cualquier base de datos: sin una estructura auxiliar, la única forma correcta de responder «¿quién tiene este correo?» es mirar todas las filas. Funciona en desarrollo con 50 filas de prueba y explota en producción, por eso casi siempre se descubre tarde.',
       hudPills: [
@@ -485,8 +485,12 @@ const lesson: Lesson = {
       title: 'Resumen: índices para leer, transacciones para no perder, SQL por defecto',
       paragraphs: [
         'Un índice B-Tree convierte un escaneo de miles de páginas en 3 o 4 saltos, a cambio de escrituras algo más caras: créalo para las consultas que de verdad haces y compruébalo con EXPLAIN. Una transacción ACID hace atómicos varios cambios; el nivel de aislamiento decide qué anomalías toleras, y los bloqueos cierran la carrera de «leer y luego escribir».',
-        'Todo esto ocurre dentro de una sola base de datos. Queda una deuda del paso 2: buscar una palabra suelta dentro de un texto, algo que el B-Tree no resuelve. Es el tema de la lección siguiente, junto con dónde guardar archivos grandes.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes encontrar una fila entre millones y cambiar varios datos sin perder ninguno, todo dentro de una sola base de datos. Lo que falta: los alumnos buscan cursos escribiendo palabras sueltas («latencia redis»), algo que el B-Tree no resuelve, y los profesores suben videos de clase que no conviene meter en una tabla. La siguiente lección resuelve ambas cosas.',
+      },
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Límite o costo', 'Fuente'],
         rows: [

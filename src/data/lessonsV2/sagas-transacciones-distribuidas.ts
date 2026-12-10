@@ -69,7 +69,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Un pedido, tres servicios y ningún COMMIT que los abarque',
       paragraphs: [
-        'Tu tienda ya se dividió en servicios y cada uno tiene su propia base de datos: Pagos cobra la tarjeta, Inventario aparta las unidades y Envíos agenda la entrega. Confirmar un pedido exige que los tres digan que sí. En el monolito era un solo BEGIN … COMMIT; ahora son tres bases de datos distintas.',
+        'Ya sabes publicar un evento sin perderlo. Ahora el reto es mayor: tu tienda ya se dividió en servicios y cada uno tiene su propia base de datos: Pagos cobra la tarjeta, Inventario aparta las unidades y Envíos agenda la entrega. Confirmar un pedido exige que los tres digan que sí. En el monolito era un solo BEGIN … COMMIT; ahora son tres bases de datos distintas.',
         'Mira la secuencia: Pagos cobra 80 USD y confirma (COMMIT). Luego Inventario descubre que no queda stock y falla. Pagos ya confirmó su transacción y no hay un ROLLBACK que cruce la red: el cliente quedó cobrado por un producto que nunca recibirá.',
         'Ya viste por qué 2PC no es la salida: bloquea a los participantes mientras el coordinador decide, y muchos brokers y bases de datos no lo soportan. Necesitas otra forma de llegar a «todo o nada» sin un COMMIT global.',
       ],
@@ -392,6 +392,11 @@ const lesson: Lesson = {
       paragraphs: [
         'Sin COMMIT global, una Saga encadena transacciones locales y define cómo deshacer cada una en lenguaje de negocio. Elige coreografía para flujos cortos y orquestación para flujos largos, publica cada paso con Outbox, haz idempotentes a los participantes y protege lo que el aislamiento ya no cubre con estados pendientes.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes coordinar un pedido que cruza pagos, inventario y envíos sin un COMMIT global. Lo que falta: esos servicios producen un río de eventos que varios equipos quieren usar a la vez (detectar fraude en segundos, ver las ventas minuto a minuto, recalcular el último mes), y una cola que borra cada mensaje al leerlo no alcanza.',
+      },
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Qué cuesta o no garantiza', 'Fuente'],
         rows: [

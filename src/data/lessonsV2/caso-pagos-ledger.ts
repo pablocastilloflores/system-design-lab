@@ -85,11 +85,17 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Requisitos e invariante: el dinero no se crea ni se destruye',
       paragraphs: [
+        'Las reservas cuidaban un asiento y las notificaciones, un aviso. Aquí cuidas dinero. La situación clásica: llamas a la pasarela para cobrar, la red se corta y no sabes si cobró. Stripe lo dice explícito: tras un error de red, reintenta con la misma clave y, si el resultado sigue sin conocerse, consulta y concilia en vez de cobrar otra vez (Stripe, «Advanced error handling», 2026).',
         'Diseñamos los pagos de un marketplace: el comprador paga con tarjeta, la plataforma se queda una comisión y el resto se le debe al vendedor. Requisitos funcionales: (1) cobrar un pedido; (2) consultar el estado de un pago; (3) reembolsar total o parcialmente; (4) saber en todo momento cuánto se le debe a cada vendedor y cuánto ganó la plataforma.',
         'El registro que responde la pregunta (4) es el ledger (libro mayor): la lista de todos los movimientos de dinero entre cuentas, que nunca se edita y solo crece. No es la tabla de pagos: el pago cuenta qué pidió el cliente; el ledger cuenta dónde está cada centavo y por qué llegó ahí.',
         'Tres invariantes de negocio. (a) Partida doble: cada transacción mueve dinero de al menos una cuenta a al menos otra, y la suma de todas sus entradas, contando débitos con signo + y créditos con signo −, es exactamente cero. Así el dinero no se crea ni se destruye. (b) Nunca cobrar dos veces el mismo pedido. (c) Ninguna cuenta de vendedor queda en negativo.',
         'No funcionales: corrección por encima de todo (preferimos un 503 a un cobro doble), trazabilidad completa (cada centavo con su motivo, auditable años después), poca latencia propia sobre la de la pasarela y Multi-AZ. Fuera de alcance: antifraude, impuestos, cambio de moneda, suscripciones y procesar la tarjeta: eso lo hace un proveedor externo de pagos (PSP, la pasarela).',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Ya lo sabes · Nuevo aquí',
+        text: 'Ya lo sabes: transacciones que se aplican completas o no se aplican (SQL vs. NoSQL, índices y transacciones), claves de idempotencia y Outbox (Outbox, CDC e Idempotencia), compensar en vez de deshacer (Sagas), y la máquina de estados con vencimiento y la conciliación (Reservas). Nuevo aquí: la partida doble (cada movimiento sale de una cuenta y entra en otra, y todo suma cero), autorizar y capturar en dos pasos, el asiento de reverso (corregir con una entrada nueva, nunca borrando) y la cuenta caliente (la que todos los pagos tocan a la vez).',
+      },
       why: 'Un sistema que solo guarda «saldo = 120» no puede responder «¿por qué 120?». Cuando un vendedor reclama, auditoría pregunta o un bug duplica un abono, necesitas la historia completa. La contabilidad resolvió esto hace siglos con la doble entrada: cada movimiento dice de dónde viene el dinero y a dónde va (Modern Treasury, «Accounting for Developers», act. 2025).',
       infoCard: {
         title: 'Documento de diseño · Sección 1',
@@ -496,6 +502,11 @@ const lesson: Lesson = {
         'A 10× (supuesto: ~600 pagos/s sostenidos) particiona el ledger por account_id. El problema: una transacción toca cuentas de shards distintos y la partida doble exige que existan todas sus entradas o ninguna. Primera opción: ubicar juntas las cuentas que se mueven juntas, por ejemplo cada vendedor con su propia subcuenta de comisiones en el mismo shard.',
         'Segunda opción: transferencias en dos fases entre shards. Primero una entrada pendiente aparta el monto; luego se confirma (post) o se anula (void), y vence sola si nadie decide. TigerBeetle documenta este patrón como «two-phase transfers», con pending, post, void y timeout. Coordinar esas fases entre shards es una Saga con una cuenta puente donde el dinero espera en tránsito.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes mover dinero sin crearlo ni perderlo y explicar cada centavo. Lo que falta es el caso que más integra: un asistente que responde preguntas con los documentos de cada cliente. Junta casi todo el curso (colas, idempotencia, costos, seguridad y una compuerta de calidad antes de desplegar) y suma un riesgo nuevo: que un cliente vea los datos de otro.',
+      },
       recapTable: {
         headers: ['Decisión', 'Alternativa descartada', 'Motivo', 'Fuente'],
         rows: [

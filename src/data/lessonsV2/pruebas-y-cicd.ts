@@ -68,6 +68,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Viernes, 7 p. m.: alguien copia archivos al servidor',
       paragraphs: [
+        'Ya sabes qué construir: la tienda tiene servicios, colas, eventos y un asistente con IA. Ahora, cómo llevar cada cambio a producción sin miedo. Empieza por cómo se despliega en muchos equipos todavía.',
         'Sin automatización, desplegar es una receta que vive en la cabeza de una persona: compilar en su laptop, copiar por SSH, reiniciar procesos y cruzar los dedos. Cada paso manual es una oportunidad de olvidar algo, y como da miedo, se despliega poco y en lotes enormes.',
         'Los lotes grandes empeoran todo: si algo falla, hay cien cambios sospechosos en vez de uno. Y el Rollback (volver a la versión anterior que funcionaba) también es manual, así que tarda horas justo cuando más urge.',
       ],
@@ -164,7 +165,7 @@ const lesson: Lesson = {
       tag: 'TÉCNICA',
       title: 'CI/CD: integrar a diario y tener siempre una versión lista',
       paragraphs: [
-        'Integración continua (CI): cada push dispara un pipeline automático —lint, tipos, pruebas y build, como nuestro npm run verify— y el cambio entra a la rama principal solo si todo está en verde. Integrar cambios pequeños varias veces al día evita fusionar ramas que divergieron durante semanas.',
+        'Integración continua (CI): cada push dispara un pipeline automático —lint, tipos, pruebas y build, como nuestro npm run verify— y el cambio entra a la rama principal solo si todo está en verde. Integrar cambios pequeños varias veces al día evita fusionar ramas que divergieron durante semanas. Y como el asistente de la tienda usa un LLM, su conjunto dorado (de la lección de RAG) corre aquí como una prueba más: si la calidad de las respuestas baja, el cambio no entra.',
         'La entrega continua (la «CD») va un paso más allá: cada versión que pasa el pipeline queda empaquetada y probada en un entorno parecido a producción, lista para salir en cualquier momento (Martin Fowler, «ContinuousDelivery», 2013). Publicarla es una decisión de negocio: un clic humano.',
         'El despliegue continuo elimina también ese clic: todo cambio que pasa el pipeline llega solo a producción. Exige confiar mucho en tus pruebas y poder revertir rápido. Juntas, estas prácticas forman lo que llamamos CI/CD.',
       ],
@@ -419,6 +420,11 @@ const lesson: Lesson = {
       tag: 'RESUMEN',
       title: 'Del git push al usuario, sin miedo',
       paragraphs: ['Cada técnica cubre un riesgo distinto del camino entre tu commit y el usuario:'],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes llevar cada cambio a producción de forma automática, verificada y reversible. Lo que falta: que lo que pasó las pruebas sea exactamente lo que corre en producción, con las mismas librerías y la misma configuración, y que alguien reinicie y reparta los servicios de la tienda cuando una máquina se cae.',
+      },
       recapTable: {
         headers: ['Técnica', 'Qué hace', 'Riesgo que reduce'],
         rows: [

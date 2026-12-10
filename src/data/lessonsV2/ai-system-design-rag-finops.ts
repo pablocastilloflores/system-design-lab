@@ -89,7 +89,8 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Un LLM no conoce tus documentos… y aun así contesta',
       paragraphs: [
-        'Un LLM (modelo de lenguaje grande, el motor detrás de un chatbot) aprendió de textos públicos hasta una fecha de corte. Nunca leyó el reglamento interno de tu empresa, los contratos de tus clientes ni el ticket que se abrió ayer.',
+        'Tu tienda ya mueve trabajo en segundo plano y reparte eventos entre servicios. Ahora quiere un asistente de soporte que conteste con sus propios documentos: la política de devoluciones, las garantías, el reglamento interno.',
+        'Un LLM (modelo de lenguaje grande, el motor detrás de un chatbot) aprendió de textos públicos hasta una fecha de corte. Nunca leyó el reglamento interno de tu tienda, los contratos de tus clientes ni el ticket que se abrió ayer.',
         'El problema es que no responde «no sé»: genera el texto más probable. Si un empleado pregunta «¿cuántos días de vacaciones me tocan?», puede recibir una cifra convincente e inventada. A eso se le llama alucinación: una respuesta fluida que no se apoya en ninguna fuente.',
         'Reentrenar el modelo cada vez que cambia un documento es caro y lento, y mezclaría datos de todos tus clientes en el mismo modelo. La alternativa que usa la industria es RAG (Retrieval-Augmented Generation): buscar primero los fragmentos relevantes y entregárselos al modelo junto con la pregunta, como un examen a libro abierto.',
       ],
@@ -161,7 +162,7 @@ const lesson: Lesson = {
       tag: 'SOLUCIÓN',
       title: 'RAG paso a paso: de un PDF a una respuesta con citas',
       paragraphs: [
-        'El flujo tiene dos mitades. Ingesta, en segundo plano: extraes el texto de cada documento y lo partes en fragmentos de pocos párrafos; a eso se le llama chunking. Cada fragmento guarda su procedencia (documento, versión, página) para poder citarlo después.',
+        'El flujo tiene dos mitades. Ingesta, en segundo plano: extraes el texto de cada documento y lo partes en fragmentos de pocos párrafos; a eso se le llama chunking. Cada fragmento guarda su procedencia (documento, versión, página) para poder citarlo después. Es la cola con worker de la lección de colas de mensajes: subir un documento solo lo encola, y un worker lo procesa a su ritmo.',
         'Luego conviertes cada fragmento en Embeddings: listas de números donde textos con significado parecido quedan cerca, aunque usen palabras distintas («vacaciones» y «días libres»). Se guardan en un índice vectorial junto al texto original.',
         'Consulta, en vivo: la pregunta también se convierte en vector y se buscan los fragmentos más cercanos. En producción se usa búsqueda híbrida: vectores (significado) más FTS por palabras clave (códigos exactos como «ART-47», que los vectores suelen pasar por alto), y se fusionan ambas listas.',
         'Después, un modelo más preciso pero más lento reordena esos candidatos (por ejemplo, de 50 a 5): eso es Reranking. Al final, el LLM recibe la pregunta y esos fragmentos, con la instrucción de responder solo con ellos y citar la fuente de cada afirmación.',
@@ -246,10 +247,10 @@ const lesson: Lesson = {
       tag: 'CLAVE',
       title: 'Permisos por tenant: filtra ANTES de recuperar, no después',
       paragraphs: [
-        'Tu asistente atiende a varias empresas cliente; cada una es un tenant (inquilino) que comparte tu infraestructura pero jamás debe ver datos de otra. Y dentro de cada empresa no todos ven todo: la ACL (lista de control de acceso) de cada documento dice qué personas o roles pueden leerlo.',
+        'Supón que el asistente funciona tan bien que ahora también lo ofreces a otras empresas cliente; cada una es un tenant (inquilino) que comparte tu infraestructura pero jamás debe ver datos de otra. Y dentro de cada empresa no todos ven todo: la ACL (lista de control de acceso) de cada documento dice qué personas o roles pueden leerlo.',
         'Regla: el filtro va DENTRO de la búsqueda. Cada fragmento se indexa con su tenant_id y su ACL, y la consulta al índice ya pide «solo tenant B y solo lo que este usuario puede leer». Así, un fragmento ajeno nunca sale del índice: no llega al reranker, ni al prompt, ni a los logs.',
         'Filtrar después (traer el top 10 global y descartar lo ajeno) falla de dos formas: si un camino del código olvida el filtro, el dato ya viajó; y si 9 de los 10 resultados eran de otra empresa, al usuario le queda un solo fragmento útil y la respuesta empeora.',
-        'Cuando cambian los permisos de un documento (alguien sale de un proyecto), actualiza la ACL de sus fragmentos en el índice e invalida cualquier respuesta guardada que los citara.',
+        'Cuando cambian los permisos de un documento (alguien sale de un proyecto), actualiza la ACL de sus fragmentos en el índice e invalida cualquier respuesta guardada que los citara. Ese aviso no puede perderse: publícalo con Outbox o CDC, como en la lección de eventos que no se pierden.',
       ],
       why: 'En un RAG multiempresa, que la información recuperada llegue a quien no debe es tan frecuente que la lista Top 10 de riesgos para aplicaciones LLM (edición 2026) lo cubre en dos entradas: divulgación de información sensible y debilidades de vectores y embeddings.',
       commonMistake:
@@ -333,10 +334,10 @@ const lesson: Lesson = {
       id: 'rag-4',
       shortTitle: 'Latencia y cachés',
       tag: 'TÉCNICA',
-      title: 'Latencia de un LLM: TTFT, streaming y dos cachés que no debes confundir',
+      title: 'Latencia de un LLM: TTFT, respuesta progresiva y dos cachés que no debes confundir',
       paragraphs: [
         'Un LLM no responde de golpe: primero lee todo el prompt y luego escribe token por token. Por eso se miden dos cosas: TTFT (tiempo hasta el primer token; incluye la espera en cola, la lectura del prompt y la red) y TPOT (tiempo por cada token de salida). Así las define la guía de métricas de NVIDIA NIM (2026).',
-        'Streaming con SSE: en vez de esperar la respuesta completa, el servidor envía cada token apenas se genera. El tiempo total no cambia, pero el usuario lee desde que pasa el TTFT. Si cierra la pestaña, cancela la generación: cada token que nadie leerá también se cobra.',
+        'Respuesta progresiva con SSE, el canal de servidor a navegador de la lección de Polling, SSE y WebSockets: en vez de esperar la respuesta completa, el servidor envía cada token apenas se genera. El tiempo total no cambia, pero el usuario lee desde que pasa el TTFT. Si cierra la pestaña, cancela la generación: cada token que nadie leerá también se cobra.',
         'Caché del proveedor (Prefix/KV Cache): si muchas peticiones empiezan con el mismo prefijo exacto (instrucciones, herramientas), el proveedor reutiliza ese cálculo. Baja el TTFT y el costo de entrada: Anthropic cobra la lectura en caché a 0.1× el precio normal o menos, según el modelo, y la conserva 5 minutos por defecto (docs de prompt caching, 2026).',
         'Caché semántica (la construyes tú): guardas respuestas ya generadas y, si llega una pregunta parecida, devuelves la guardada sin llamar al LLM. Ahorra mucho más, pero es peligrosa: «¿cuál fue nuestra facturación del Q4?» suena idéntica en la empresa A y en la B.',
       ],
@@ -397,7 +398,7 @@ const lesson: Lesson = {
           tone: 'lavender',
           status: 'highlighted',
           badge: 'TTFT',
-          inspector: { role: 'Reutiliza el cálculo del prefijo fijo y emite tokens por streaming.' },
+          inspector: { role: 'Reutiliza el cálculo del prefijo fijo y emite los tokens poco a poco por SSE.' },
         },
       ],
       edges: [
@@ -574,12 +575,17 @@ const lesson: Lesson = {
       tag: 'RESUMEN',
       title: 'Resumen: RAG seguro, rápido y con la factura bajo control',
       paragraphs: ['Antes de llevar un asistente RAG a producción, repasa estas seis decisiones:'],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes poner en producción un asistente que responde con los documentos de la tienda, sin filtrar datos y con el costo bajo control. Lo que falta: que además actúe (que tramite el reembolso, no solo que explique cómo pedirlo) sin causar daño cuando se equivoque y sin quedarse a medias si algo se cae.',
+      },
       recapTable: {
         headers: ['Decisión', 'Qué haces', 'Por qué (fuente)'],
         rows: [
           ['Dar contexto al LLM', 'RAG: chunking → Embeddings → búsqueda híbrida → Reranking → respuesta con citas', 'Reduce alucinaciones sin reentrenar (Lewis et al., NeurIPS 2020)'],
           ['Aislar clientes', 'Filtro por tenant y ACL DENTRO de la búsqueda', 'Lo ajeno nunca sale del índice (Top 10 LLM, 2026)'],
-          ['Velocidad percibida', 'Streaming SSE + prefijo estable para la caché del proveedor', 'TTFT/TPOT (NVIDIA NIM, 2026); lectura en caché ≤ 0.1× (Anthropic, 2026)'],
+          ['Velocidad percibida', 'Respuesta progresiva por SSE + prefijo estable para la caché del proveedor', 'TTFT/TPOT (NVIDIA NIM, 2026); lectura en caché ≤ 0.1× (Anthropic, 2026)'],
           ['Caché semántica', 'Clave = tenant + ACL + versión de corpus y de modelo', 'Parecido de texto no es permiso de lectura'],
           ['Calidad', 'Conjunto dorado que bloquea regresiones + Guardrails', 'Prompt Injection es LLM01 (Top 10 LLM, 2025 y 2026)'],
           ['Costo', 'Costo por respuesta útil + tope de tokens por organización + vigilar egress', 'FinOps Foundation (2026); Unbounded Consumption'],

@@ -80,7 +80,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'La misma consulta, mil veces por segundo',
       paragraphs: [
-        'Tu plataforma de cursos publica el catálogo del semestre y 1,400 personas por segundo abren la portada. Cada visita ejecuta la misma consulta en PostgreSQL, que devuelve exactamente el mismo resultado. La base de datos trabaja como si cada pregunta fuera nueva.',
+        'Ya repartes el tráfico entre varias réplicas, pero todas le preguntan a la misma base de datos. Tu plataforma de cursos publica el catálogo del semestre y 1,400 personas por segundo abren la portada. Cada visita ejecuta la misma consulta en PostgreSQL, que devuelve exactamente el mismo resultado: la base de datos trabaja como si cada pregunta fuera nueva, y la portada empieza a tardar.',
         'Ya viste en la primera lección la idea de caché: una copia temporal de un resultado en un lugar rápido, normalmente la RAM de Redis. Hagamos la cuenta con este tráfico: si 9 de cada 10 lecturas salen de la caché (90 % de aciertos), la base de datos recibe 1,400 × 0.10 = 140 QPS en vez de 1,400.',
         'Pero la caché crea una segunda copia del dato, y dos copias pueden no coincidir. Esta lección trata de ese trato: velocidad a cambio de decidir cuánto tiempo aceptas que la copia esté vieja.',
       ],
@@ -406,6 +406,11 @@ const lesson: Lesson = {
       tag: 'RESUMEN',
       title: 'Cuándo usar cada estrategia de caché',
       paragraphs: ['Una caché bien puesta quita la mayor parte del trabajo repetido; una mal puesta muestra datos viejos o ajenos:'],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes quitarle a la base de datos casi todo el trabajo repetido. Pero la caché solo la esconde: cada miss, cada inicio de sesión y cada inscripción llegan a ella tarde o temprano. Empieza el módulo de Almacenamiento con la primera pregunta: cuando la consulta sí llega, ¿cómo encuentra la base de datos rápido lo que buscas entre un millón de filas, y cómo evita que dos inscripciones simultáneas se pisen?',
+      },
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Riesgo o límite', 'Fuente'],
         rows: [

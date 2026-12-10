@@ -83,6 +83,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Un pico o un cliente desbocado tumba a todos',
       paragraphs: [
+        'Empieza el Nivel 3. Tu plataforma ya escala: reparte la carga entre réplicas, guarda copias de sus datos y hasta reintenta una transacción que choca con otra. Ahora la pones a vender: una tienda en línea con pedidos, pagos, inventario y envíos. Y una tienda no solo tiene que crecer: tiene que sobrevivir en producción.',
         'Viernes de ofertas: tu tienda recibe el doble de tráfico normal. Al mismo tiempo, el script de un cliente (o un bug del frontend que llama en bucle) dispara cientos de peticiones por segundo. Todos comparten las mismas réplicas y la misma base de datos: nadie tiene un carril reservado.',
         'Cuando la demanda supera la capacidad, las peticiones hacen fila, la latencia sube y se pasa del timeout del cliente. El servidor sigue trabajando en respuestas que ya nadie espera, y la gente pulsa «reintentar». Resultado: el sistema hace más trabajo y entrega menos respuestas útiles.',
         'Esta lección arma la defensa por capas: limitar a cada cliente, reintentar con cabeza, cortar las dependencias rotas y, si aun así no alcanza, sacrificar lo secundario para salvar el checkout.',
@@ -402,8 +403,12 @@ const lesson: Lesson = {
       title: 'Defensa en capas: de afuera hacia adentro',
       paragraphs: [
         'Ninguna defensa basta sola. Se apilan: el límite frena al abusivo, la política de reintentos evita que los clientes empeoren la caída, el breaker aísla dependencias rotas, el shedding protege lo crítico cuando el pico es legítimo y los bulkheads impiden que un vecino ruidoso arrastre a los demás.',
-        'Ya sabes frenar el exceso y degradarte sin caer. Pero estas defensas actúan en silencio: ¿cómo te enteras de que algo va mal, y en qué pieza? Eso responde la siguiente lección, sobre observabilidad.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto tu tienda ya frena el exceso y se degrada sin caer. Lo que falta es enterarte: estas defensas actúan en silencio, y cuando una clienta escribe «pagar tarda muchísimo», ¿cómo sabes en qué pieza se fue el tiempo? Eso responde la siguiente lección, sobre observabilidad.',
+      },
       recapTable: {
         headers: ['Defensa', 'Qué evita', 'Regla práctica', 'Fuente'],
         rows: [

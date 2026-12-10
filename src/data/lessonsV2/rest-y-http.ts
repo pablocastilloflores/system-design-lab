@@ -66,6 +66,7 @@ const lesson: Lesson = {
       tag: 'CONTEXTO',
       title: 'REST: sustantivos en la URL, verbos en HTTP',
       paragraphs: [
+        'Ya sabes cuánto tráfico llega; ahora, ¿en qué idioma hablan cliente y servidor? Recuerda el GET /menu de «Cómo viaja una petición»: la app de comida pedía el menú con esa línea. Ese idioma es HTTP, y la forma más común de organizarlo es REST.',
         'Piensa en una biblioteca: cada libro tiene un lugar fijo en el estante y con cualquier libro haces las mismas pocas cosas: consultarlo, agregar uno nuevo, corregirlo o retirarlo. REST organiza una API igual: cada cosa de tu negocio es un recurso con su propia URL (/pedidos, /pedidos/42) y el verbo HTTP dice qué quieres hacer con ella.',
         'Las cuatro operaciones básicas sobre datos, CRUD (crear, leer, actualizar y borrar), quedan así: POST /pedidos crea, GET /pedidos/42 lee, PUT o PATCH /pedidos/42 actualiza y DELETE /pedidos/42 borra. La diferencia entre los dos de en medio: PUT reemplaza el recurso completo y PATCH cambia solo los campos que envías.',
         'Roy Fielding describió REST en su tesis doctoral (2000) a partir de lo que hacía funcionar a la web: una interfaz uniforme. Como todos usan los mismos verbos y los mismos códigos de respuesta, cualquier programa que hable HTTP (un navegador, curl, una app o un asistente de IA) entiende tu API sin leer un manual gigante.',
@@ -505,6 +506,11 @@ const lesson: Lesson = {
       paragraphs: [
         'Recursos en la URL y verbos en el método; códigos que dicen qué pasó; ninguna sesión guardada solo en un servidor; POST de pagos con Idempotency-Key; lecturas reutilizables con Cache-Control y ETag; y convenciones que se cumplen en toda la API.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes diseñar una API clara y honesta para la app de comida. Lo que falta: la pantalla «Mi perfil» necesita datos de varios recursos a la vez, y con REST eso puede costar varias llamadas en fila y bajar muchos campos que nadie usa. ¿Hay forma de pedir justo lo que la pantalla muestra?',
+      },
       recapTable: {
         headers: ['Idea', 'Regla práctica', 'Fuente'],
         rows: [

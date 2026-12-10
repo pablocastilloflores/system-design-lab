@@ -87,7 +87,7 @@ const lesson: Lesson = {
       tag: 'PROBLEMA',
       title: 'Dos líderes aceptan escrituras a la vez: el split-brain',
       paragraphs: [
-        'En la lección anterior, de replicación, viste el esquema Líder + Réplicas: todas las escrituras van a un solo líder. Para no depender de él, configuras failover automático: si una réplica deja de recibir noticias del líder durante unos segundos, se promueve a sí misma como nueva líder.',
+        'En la lección anterior, la base de datos de tu plataforma de cursos quedó con un líder y varias réplicas: todas las escrituras van a ese único líder. Para que las matrículas no se detengan si cae, configuras failover automático: si una réplica deja de recibir noticias del líder durante unos segundos, se promueve a sí misma como nueva líder.',
         'Ahora se corta la red entre dos zonas, pero el líder original sigue vivo. La réplica no lo ve y se promueve; los clientes del otro lado siguen escribiendo en el líder viejo. Durante un rato hay DOS líderes aceptando escrituras distintas sobre los mismos datos.',
         'Eso se llama split-brain («cerebro dividido»): dos partes del sistema creen tener la autoridad y cada una construye su propia historia. Cuando la red vuelve, no existe una versión correcta que conservar: ambas tienen escrituras que la otra no tiene.',
       ],
@@ -452,8 +452,12 @@ const lesson: Lesson = {
       title: 'Resumen: mayorías, términos y tokens contra el split-brain',
       paragraphs: [
         'Un failover que decide por timeout sin mayoría puede crear dos líderes. El consenso lo evita con quórums de mayoría (número impar de nodos), un líder por término y escrituras confirmadas solo cuando la mayoría las tiene. Para candados con vencimiento, exige fencing tokens. Y casi siempre, usa un sistema que ya lo resuelve.',
-        'Falta una pieza: ordenar eventos entre máquinas sin fiarse de la hora de cada una. La verás en la lección siguiente, junto con las bases SQL que reparten sus datos en muchos grupos de consenso pequeños.',
       ],
+      callout: {
+        kind: 'idea',
+        title: 'Lo que sigue',
+        text: 'Con esto ya puedes tener una base de datos con líder que sobrevive a caídas y cortes de red sin mentir. Lo que falta: la plataforma crece tanto que un solo líder ya no aguanta todas las escrituras, y repartir los datos a mano te quita las transacciones de siempre. La siguiente lección muestra bases SQL que reparten sus datos en muchos grupos de consenso pequeños, y cómo ordenan eventos sin fiarse de la hora de cada máquina.',
+      },
       recapTable: {
         headers: ['Pieza', 'Qué resuelve', 'Límite o costo', 'Fuente'],
         rows: [
