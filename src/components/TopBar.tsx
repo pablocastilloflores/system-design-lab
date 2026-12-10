@@ -49,8 +49,8 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="lg:hidden p-1.5 rounded-md border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-          aria-label="Abrir menú del curso"
+          className="lg:hidden inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+          aria-label="Abrir índice del curso"
         >
           <Menu className="w-4 h-4" />
         </button>

@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { BookOpen, FlaskConical, Map, Sparkles, Table2, X } from 'lucide-react'
 import { Component, type ErrorInfo, type ReactNode, Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { CommandPalette } from './components/CommandPalette'
 import { CourseSidebar } from './components/CourseSidebar'
@@ -95,12 +95,12 @@ const ReferenceView = lazy(() =>
   import('./components/SecondaryViews').then((m) => ({ default: m.ReferenceView })),
 )
 
-const MOBILE_TABS: Array<{ id: AppView; label: string }> = [
-  { id: 'roadmap', label: 'Mapa' },
-  { id: 'learn', label: 'Aprender' },
-  { id: 'practice', label: 'Práctica' },
-  { id: 'lab', label: 'Laboratorio' },
-  { id: 'cheatsheets', label: 'Referencia' },
+const MOBILE_TABS: Array<{ id: AppView; label: string; icon: typeof Map }> = [
+  { id: 'roadmap', label: 'Mapa', icon: Map },
+  { id: 'learn', label: 'Aprender', icon: BookOpen },
+  { id: 'practice', label: 'Práctica', icon: Sparkles },
+  { id: 'lab', label: 'Lab', icon: FlaskConical },
+  { id: 'cheatsheets', label: 'Guías', icon: Table2 },
 ]
 
 export default function App() {
@@ -149,20 +149,25 @@ export default function App() {
     }
   }, [activeView, activeLessonId, activeStepIndex, activeModuleId])
 
-  // Global Ctrl+K / Cmd+K shortcut for Command Palette
+  // Global Ctrl+K / Cmd+K shortcut for Command Palette + Escape closes mobile drawer
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setSearchOpen((prev) => !prev)
+      } else if (e.key === 'Escape' && mobileDrawerOpen) {
+        setMobileDrawerOpen(false)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [mobileDrawerOpen])
 
   return (
-    <div className="flex min-h-screen lg:h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] lg:overflow-hidden">
+    <div className="flex min-h-screen lg:h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-16 lg:pb-0 lg:overflow-hidden">
+      <a href="#contenido-principal" className="skip-link">
+        Saltar al contenido principal
+      </a>
       <TopBar
         activeView={activeView}
         onSelectView={setView}
@@ -172,7 +177,12 @@ export default function App() {
 
       {/* Mobile / Compact Slide-Over Course Drawer */}
       {mobileDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Índice del curso"
+          className="fixed inset-0 z-50 flex lg:hidden"
+        >
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-xs"
             onClick={() => setMobileDrawerOpen(false)}
@@ -215,30 +225,61 @@ export default function App() {
       )}
 
       {/* Main Active View (code-split per route with perceived-latency skeleton + chunk-error recovery) */}
-      <ViewErrorBoundary key={`${activeView}-${activeModuleId ?? activeLessonId}`}>
-        <Suspense
-          fallback={
-            <div
-              className="flex flex-1 flex-col gap-4 p-6 max-w-6xl w-full mx-auto animate-pulse"
-              aria-busy="true"
-              aria-label="Cargando vista interactiva"
-            >
-              <div className="h-7 w-64 rounded-lg bg-[var(--border-subtle)]" />
-              <div className="h-4 w-96 max-w-full rounded bg-[var(--border-subtle)]/70" />
-              <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 flex-1 min-h-[380px]">
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-stage)]" />
-                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
+      <div id="contenido-principal" className="flex flex-1 min-h-0 flex-col">
+        <ViewErrorBoundary key={`${activeView}-${activeModuleId ?? activeLessonId}`}>
+          <Suspense
+            fallback={
+              <div
+                className="flex flex-1 flex-col gap-4 p-6 max-w-6xl w-full mx-auto animate-pulse"
+                aria-busy="true"
+                aria-label="Cargando vista interactiva"
+              >
+                <div className="h-7 w-64 rounded-lg bg-[var(--border-subtle)]" />
+                <div className="h-4 w-96 max-w-full rounded bg-[var(--border-subtle)]/70" />
+                <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 flex-1 min-h-[380px]">
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-stage)]" />
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
+                </div>
               </div>
-            </div>
-          }
-        >
-          {activeView === 'roadmap' && <RoadmapView />}
-          {activeView === 'learn' && <LessonWorkspace />}
-          {activeView === 'cheatsheets' && <ReferenceView />}
-          {activeView === 'practice' && <PracticeView />}
-          {activeView === 'lab' && <DesignLabView />}
-        </Suspense>
-      </ViewErrorBoundary>
+            }
+          >
+            {activeView === 'roadmap' && <RoadmapView />}
+            {activeView === 'learn' && <LessonWorkspace />}
+            {activeView === 'cheatsheets' && <ReferenceView />}
+            {activeView === 'practice' && <PracticeView />}
+            {activeView === 'lab' && <DesignLabView />}
+          </Suspense>
+        </ViewErrorBoundary>
+      </div>
+
+      {/* Thumb-friendly Fixed Bottom Navigation Bar for Smartphones (< lg) */}
+      <nav
+        aria-label="Navegación móvil"
+        className="fixed bottom-0 inset-x-0 z-40 lg:hidden border-t border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="grid grid-cols-5">
+          {MOBILE_TABS.map((tab) => {
+            const Icon = tab.icon
+            const isActive = activeView === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setView(tab.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex flex-col items-center justify-center gap-0.5 min-h-[54px] px-1 text-[10.5px] font-mono-tech transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-[var(--olive)] font-semibold bg-[var(--olive-soft)]/60'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{tab.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </nav>
 
       {/* Native <dialog closedby="any"> Search Command Palette */}
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
