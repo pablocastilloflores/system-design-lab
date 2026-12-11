@@ -113,10 +113,7 @@ export function LessonWorkspace() {
 
   const simResult = useMemo(() => runSimulation(simParams), [simParams])
 
-  const missionEval = useMemo(() => {
-    if (!lesson.mission) return null
-    return lesson.mission.evaluate(simParams, simResult)
-  }, [lesson.mission, simParams, simResult])
+  const missionEval = lesson.mission ? lesson.mission.evaluate(simParams, simResult) : null
 
   // Apply step's simPreset automatically when navigating to a step with one
   useEffect(() => {
