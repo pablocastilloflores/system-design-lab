@@ -133,7 +133,7 @@ export function PracticeView() {
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-[1440px] px-4 py-5 lg:px-7 space-y-5">
+      <div className="mx-auto w-full max-w-[1720px] px-4 py-5 lg:px-7 space-y-5">
         {/* Top Header + Mode Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
@@ -267,70 +267,75 @@ export function PracticeView() {
                   {challenge.constraint}
                 </div>
 
-                {/* Live 3D Isometric Topology reacting to EVERY change! */}
-                <IsometricCanvas
-                  stepKey={`practice-${challenge.id}`}
-                  nodes={topology.nodes}
-                  edges={topology.edges}
-                  sequence={topology.sequence}
-                  hudPills={topology.hudPills}
-                  diagramNote={topology.diagramNote}
-                  isPlaying={isPlaying}
-                  replayCounter={replayCounter}
-                  onTogglePlay={() => setIsPlaying((p) => !p)}
-                  onReplay={() => {
-                    setReplayCounter((c) => c + 1)
-                    setIsPlaying(true)
-                  }}
-                  stageHeightClass="h-[340px] sm:h-[385px] lg:h-[415px]"
-                />
+                {/* 2xl Side-by-Side Workbench: Giant 3D Canvas left | Prediction + Sliders + Eval right */}
+                <div className="grid grid-cols-1 2xl:grid-cols-[1fr_410px] gap-4 items-start">
+                  <div className="space-y-3 min-w-0">
+                    {/* Live 3D Isometric Topology reacting to EVERY change! */}
+                    <IsometricCanvas
+                      stepKey={`practice-${challenge.id}`}
+                      nodes={topology.nodes}
+                      edges={topology.edges}
+                      sequence={topology.sequence}
+                      hudPills={topology.hudPills}
+                      diagramNote={topology.diagramNote}
+                      isPlaying={isPlaying}
+                      replayCounter={replayCounter}
+                      onTogglePlay={() => setIsPlaying((p) => !p)}
+                      onReplay={() => {
+                        setReplayCounter((c) => c + 1)
+                        setIsPlaying(true)
+                      }}
+                      stageHeightClass="h-[340px] sm:h-[385px] lg:h-[420px] 2xl:h-[490px]"
+                    />
 
-                {/* Before vs After Telemetry Comparison Strip */}
-                <div className="cq-panel rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-stage)] p-3 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-tech uppercase tracking-wider text-[var(--text-muted)]">
-                    <span>{t('Comparativa en vivo · Antes vs. Después')}</span>
-                    <span>{t('Cifras = supuestos pedagógicos del simulador')}</span>
+                    {/* Before vs After Telemetry Comparison Strip */}
+                    <div className="cq-panel rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-stage)] p-3 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-tech uppercase tracking-wider text-[var(--text-muted)]">
+                        <span>{t('Comparativa en vivo · Antes vs. Después')}</span>
+                        <span>{t('Cifras = supuestos pedagógicos del simulador')}</span>
+                      </div>
+                      <div className="cq-metrics-grid">
+                        <ComparePill
+                          label={t('p95 Latencia')}
+                          before={`${baselineResult.p95LatencyMs} ms`}
+                          now={result.bottleneck === 'outage' ? t('CAÍDO') : `${result.p95LatencyMs} ms`}
+                          delta={latencyDelta === 0 ? t('igual') : `${latencyDelta > 0 ? '+' : ''}${latencyDelta} ms`}
+                          good={latencyDelta < 0 || result.p95LatencyMs < 110}
+                        />
+                        <ComparePill
+                          label={t('CPU API')}
+                          before={`${baselineResult.apiCpuPct}%`}
+                          now={`${result.apiCpuPct}%`}
+                          delta={`${result.apiCpuPct - baselineResult.apiCpuPct >= 0 ? '+' : ''}${result.apiCpuPct - baselineResult.apiCpuPct}%`}
+                          good={result.apiCpuPct < 70}
+                        />
+                        <ComparePill
+                          label={t('CPU BD')}
+                          before={`${baselineResult.dbCpuPct}%`}
+                          now={`${result.dbCpuPct}%`}
+                          delta={`${result.dbCpuPct - baselineResult.dbCpuPct >= 0 ? '+' : ''}${result.dbCpuPct - baselineResult.dbCpuPct}%`}
+                          good={result.dbCpuPct < 65}
+                        />
+                        <ComparePill
+                          label={t('Errores')}
+                          before={`${baselineResult.errorRatePct}%`}
+                          now={`${result.errorRatePct}%`}
+                          delta={result.errorRatePct === 0 ? t('0% limpio') : t('activo')}
+                          good={result.errorRatePct === 0}
+                        />
+                        <ComparePill
+                          label={t('FinOps est.')}
+                          before={`$${baselineResult.monthlyCostUsd}/m`}
+                          now={`$${result.monthlyCostUsd}/m`}
+                          delta={costDelta === 0 ? t('igual') : `${costDelta > 0 ? '+' : ''}$${costDelta}`}
+                          good={costDelta <= 120}
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <div className="cq-metrics-grid">
-                    <ComparePill
-                      label={t('p95 Latencia')}
-                      before={`${baselineResult.p95LatencyMs} ms`}
-                      now={result.bottleneck === 'outage' ? t('CAÍDO') : `${result.p95LatencyMs} ms`}
-                      delta={latencyDelta === 0 ? t('igual') : `${latencyDelta > 0 ? '+' : ''}${latencyDelta} ms`}
-                      good={latencyDelta < 0 || result.p95LatencyMs < 110}
-                    />
-                    <ComparePill
-                      label={t('CPU API')}
-                      before={`${baselineResult.apiCpuPct}%`}
-                      now={`${result.apiCpuPct}%`}
-                      delta={`${result.apiCpuPct - baselineResult.apiCpuPct >= 0 ? '+' : ''}${result.apiCpuPct - baselineResult.apiCpuPct}%`}
-                      good={result.apiCpuPct < 70}
-                    />
-                    <ComparePill
-                      label={t('CPU BD')}
-                      before={`${baselineResult.dbCpuPct}%`}
-                      now={`${result.dbCpuPct}%`}
-                      delta={`${result.dbCpuPct - baselineResult.dbCpuPct >= 0 ? '+' : ''}${result.dbCpuPct - baselineResult.dbCpuPct}%`}
-                      good={result.dbCpuPct < 65}
-                    />
-                    <ComparePill
-                      label={t('Errores')}
-                      before={`${baselineResult.errorRatePct}%`}
-                      now={`${result.errorRatePct}%`}
-                      delta={result.errorRatePct === 0 ? t('0% limpio') : t('activo')}
-                      good={result.errorRatePct === 0}
-                    />
-                    <ComparePill
-                      label={t('FinOps est.')}
-                      before={`$${baselineResult.monthlyCostUsd}/m`}
-                      now={`$${result.monthlyCostUsd}/m`}
-                      delta={costDelta === 0 ? t('igual') : `${costDelta > 0 ? '+' : ''}$${costDelta}`}
-                      good={costDelta <= 120}
-                    />
-                  </div>
-                </div>
 
-                {/* Step 1: Active-Recall Prediction Prompt (Alfieri / Roediger evidence-based cycle) */}
+                  <div className="space-y-3 min-w-0">
+                    {/* Step 1: Active-Recall Prediction Prompt (Alfieri / Roediger evidence-based cycle) */}
                 <div className="rounded-xl border border-[var(--lavender-border)] bg-[var(--lavender-soft)]/55 p-3.5 space-y-2.5">
                   <div className="flex items-center gap-1.5 font-mono-tech text-[11px] uppercase font-bold text-[var(--lavender)]">
                     <HelpCircle className="h-3.5 w-3.5" />
@@ -526,6 +531,8 @@ export function PracticeView() {
                       </p>
                     </div>
                   )}
+                </div>
+                  </div>
                 </div>
               </div>
             </div>

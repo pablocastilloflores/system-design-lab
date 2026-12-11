@@ -429,4 +429,6 @@ export const EN: Record<string, string> = {
   "Artefactos LLD de Producción": "Production LLD Artifacts",
   "Whiteboard Libre (Auditor SPOF)": "Free Whiteboard (SPOF Auditor)",
   "Presentación 2.5D": "2.5D Showcase",
+  "Índice de guías rápidas": "Quick guides index",
+  "Guías ({n})": "Guides ({n})",
 }

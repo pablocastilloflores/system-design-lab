@@ -307,7 +307,7 @@ export function DesignLabView() {
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-7xl px-4 py-6 lg:px-6 space-y-5">
+      <div className="mx-auto w-full max-w-[1720px] px-4 py-6 lg:px-7 space-y-5">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">

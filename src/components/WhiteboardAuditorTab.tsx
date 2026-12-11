@@ -83,7 +83,7 @@ export function WhiteboardAuditorTab() {
         : 'border-[var(--coral-border)] bg-[var(--coral-soft)] text-[var(--coral)]'
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-[340px_1fr] gap-5 items-start">
+    <div className="grid grid-cols-1 xl:grid-cols-[310px_1fr] 2xl:grid-cols-[290px_1fr_360px] gap-5 items-start">
       {/* Left Palette & Policies */}
       <div className="space-y-4">
         <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 space-y-3">
@@ -178,7 +178,7 @@ export function WhiteboardAuditorTab() {
         </div>
       </div>
 
-      {/* Right Stage + Real-Time SPOF Auditor Report */}
+      {/* Center Stage */}
       <div className="space-y-4 min-w-0">
         <IsometricCanvas
           stepKey={`wb-${activeIds.join('-')}-${policies.rateLimit}-${policies.multiAZ}`}
@@ -207,58 +207,58 @@ export function WhiteboardAuditorTab() {
           replayCounter={replayCounter}
           onTogglePlay={() => setIsPlaying((p) => !p)}
           onReplay={() => setReplayCounter((c) => c + 1)}
-          className="min-h-[400px]"
+          className="min-h-[420px] 2xl:min-h-[540px]"
         />
-
-        {/* Auditor Report */}
-        <section className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[var(--olive)]" />
-              <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
-                Auditoría Automática de Arquitectura (SPOF y Resiliencia)
-              </h2>
-            </div>
-            <span className={`rounded-full border px-3 py-0.5 font-mono-tech text-xs font-bold ${gradeTone}`}>
-              {report.score}/100 · {report.grade}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            {report.findings.map((f) => (
-              <div
-                key={f.id}
-                className={`rounded-lg border p-3 text-xs space-y-1 ${
-                  f.severity === 'critical'
-                    ? 'border-[var(--coral-border)] bg-[var(--coral-soft)]/70'
-                    : f.severity === 'warning'
-                      ? 'border-[var(--amber-border)] bg-[var(--amber-soft)]/60'
-                      : 'border-[var(--olive-border)] bg-[var(--olive-soft)]/50'
-                }`}
-              >
-                <div className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
-                  {f.severity === 'critical' ? (
-                    <ShieldAlert className="h-3.5 w-3.5 text-[var(--coral)] shrink-0" />
-                  ) : f.severity === 'warning' ? (
-                    <AlertTriangle className="h-3.5 w-3.5 text-[var(--amber)] shrink-0" />
-                  ) : (
-                    <ShieldCheck className="h-3.5 w-3.5 text-[var(--olive)] shrink-0" />
-                  )}
-                  <span>{f.title}</span>
-                </div>
-                <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">{f.detail}</p>
-              </div>
-            ))}
-          </div>
-
-          {report.score === 100 && report.criticalCount === 0 && (
-            <div className="flex items-center gap-2 rounded-lg border border-[var(--olive-border)] bg-[var(--olive-soft)] px-3 py-2 text-xs font-medium text-[var(--olive)]">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              Arquitectura lista para producción: cero puntos únicos de fallo (SPOF) y controles Senior completos.
-            </div>
-          )}
-        </section>
       </div>
+
+      {/* Right Real-Time SPOF Auditor Report (sits beside canvas on 2xl, below on smaller screens) */}
+      <section className="xl:col-span-2 2xl:col-span-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 space-y-3 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-[var(--olive)]" />
+            <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
+              Auditoría Automática (SPOF)
+            </h2>
+          </div>
+          <span className={`rounded-full border px-3 py-0.5 font-mono-tech text-xs font-bold ${gradeTone}`}>
+            {report.score}/100 · {report.grade}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-1 gap-2.5">
+          {report.findings.map((f) => (
+            <div
+              key={f.id}
+              className={`rounded-lg border p-3 text-xs space-y-1 ${
+                f.severity === 'critical'
+                  ? 'border-[var(--coral-border)] bg-[var(--coral-soft)]/70'
+                  : f.severity === 'warning'
+                    ? 'border-[var(--amber-border)] bg-[var(--amber-soft)]/60'
+                    : 'border-[var(--olive-border)] bg-[var(--olive-soft)]/50'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+                {f.severity === 'critical' ? (
+                  <ShieldAlert className="h-3.5 w-3.5 text-[var(--coral)] shrink-0" />
+                ) : f.severity === 'warning' ? (
+                  <AlertTriangle className="h-3.5 w-3.5 text-[var(--amber)] shrink-0" />
+                ) : (
+                  <ShieldCheck className="h-3.5 w-3.5 text-[var(--olive)] shrink-0" />
+                )}
+                <span>{f.title}</span>
+              </div>
+              <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">{f.detail}</p>
+            </div>
+          ))}
+        </div>
+
+        {report.score === 100 && report.criticalCount === 0 && (
+          <div className="flex items-center gap-2 rounded-lg border border-[var(--olive-border)] bg-[var(--olive-soft)] px-3 py-2 text-xs font-medium text-[var(--olive)]">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            Arquitectura lista para producción: cero puntos únicos de fallo (SPOF) y controles Senior completos.
+          </div>
+        )}
+      </section>
     </div>
   )
 }

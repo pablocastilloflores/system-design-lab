@@ -109,7 +109,7 @@ export function RoadmapView({ onOpenTrailer }: RoadmapViewProps) {
 
   return (
     <main className="flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-6xl px-4 py-7 lg:px-8 space-y-8">
+      <div className="mx-auto w-full max-w-[1640px] px-4 py-6 lg:px-8 space-y-7">
         {/* Hero Banner */}
         <section className="iso-grid-bg rounded-2xl border border-[var(--border-strong)] p-6 lg:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
@@ -307,12 +307,21 @@ export function RoadmapView({ onOpenTrailer }: RoadmapViewProps) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div
+                  className={`grid gap-4 ${
+                    levelModules.length === 1
+                      ? 'grid-cols-1'
+                      : levelModules.length >= 4
+                        ? 'grid-cols-1 md:grid-cols-2 2xl:grid-cols-4'
+                        : 'grid-cols-1 md:grid-cols-2'
+                  }`}
+                >
                   {levelModules.map((mod) => {
                     const modLessons = LESSONS.filter((l) => l.moduleId === mod.id)
                       .filter((l) => !favoritesOnly || favoriteLessonIds.includes(l.id))
                       .map(localize)
                     if (favoritesOnly && modLessons.length === 0) return null
+                    const isSingleFlagship = levelModules.length === 1
 
                     return (
                       <div
@@ -329,7 +338,9 @@ export function RoadmapView({ onOpenTrailer }: RoadmapViewProps) {
                               src={`/assets/dioramas/${mod.id}.webp`}
                               alt={t('Diorama 3D del Módulo {n}: {title}', { n: mod.number, title: mod.title })}
                               loading="lazy"
-                              className="w-full aspect-[16/7] object-cover object-center group-hover:scale-[1.015] transition-transform duration-300"
+                              className={`w-full object-cover object-center group-hover:scale-[1.015] transition-transform duration-300 ${
+                                isSingleFlagship ? 'aspect-[21/6] max-h-[280px]' : 'aspect-[16/7]'
+                              }`}
                             />
                           </div>
                           <div className="flex items-start justify-between gap-2">
@@ -347,7 +358,13 @@ export function RoadmapView({ onOpenTrailer }: RoadmapViewProps) {
                           </div>
                         </button>
 
-                        <div className="space-y-2">
+                        <div
+                          className={
+                            isSingleFlagship
+                              ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5'
+                              : 'space-y-2'
+                          }
+                        >
                           {modLessons.map((lesson) => {
                             const isDone = completedLessons.includes(lesson.id)
                             const isFav = favoriteLessonIds.includes(lesson.id)

@@ -28,7 +28,7 @@ export function ReferenceView() {
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-5xl px-4 py-8 lg:px-8 space-y-6">
+      <div className="mx-auto w-full max-w-[1680px] px-4 py-7 lg:px-8 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <span className="font-mono-tech text-xs uppercase text-[var(--olive)]">
@@ -82,12 +82,43 @@ export function ReferenceView() {
             {t('No se encontraron filas para «{query}».', { query })}
           </div>
         ) : (
-          <div className="space-y-5">
-            {filtered.map((sec) => (
-              <section
-                key={sec.id}
-                className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
-              >
+          <div className="grid grid-cols-1 xl:grid-cols-[240px_1fr] gap-6 items-start">
+            {/* Sticky Quick Table of Contents for Wide Screens */}
+            <aside
+              aria-label={t('Índice de guías rápidas')}
+              className="hidden xl:block sticky top-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 space-y-2 max-h-[calc(100vh-140px)] overflow-y-auto"
+            >
+              <div className="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] px-1">
+                {t('Guías ({n})', { n: filtered.length })}
+              </div>
+              <nav className="space-y-1">
+                {filtered.map((sec) => (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => {
+                      document
+                        .getElementById(`ref-${sec.id}`)
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    }}
+                    className="block w-full rounded-lg px-2 py-1.5 text-left text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--olive)] transition-colors cursor-pointer"
+                  >
+                    <div className="font-mono-tech text-[9.5px] uppercase text-[var(--text-muted)] truncate">
+                      {sec.category}
+                    </div>
+                    <div className="font-medium truncate">{sec.title}</div>
+                  </button>
+                ))}
+              </nav>
+            </aside>
+
+            <div className="space-y-5 min-w-0">
+              {filtered.map((sec) => (
+                <section
+                  key={sec.id}
+                  id={`ref-${sec.id}`}
+                  className="scroll-mt-5 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                >
                 <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-stage)] px-4 py-3 space-y-0.5">
                   <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--olive)]">
                     {sec.category}
@@ -141,7 +172,8 @@ export function ReferenceView() {
                   </table>
                 </div>
               </section>
-            ))}
+              ))}
+            </div>
           </div>
         )}
       </div>
