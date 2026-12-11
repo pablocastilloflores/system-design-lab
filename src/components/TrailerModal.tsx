@@ -176,9 +176,9 @@ export function TrailerModal({ open, onClose, onStartCourse }: TrailerModalProps
       aria-labelledby="trailer-modal-title"
       className="m-auto w-[min(96vw,980px)] max-h-[94dvh] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-0 text-[var(--text-primary)] shadow-2xl backdrop:bg-black/75 backdrop:backdrop-blur-xs overflow-hidden"
     >
-      <div className="flex flex-col max-h-[94dvh]">
+      <div className="flex flex-col max-h-[94dvh] trailer-modal-shell">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-stage)] px-4 py-2.5">
+        <div className="trailer-modal-header flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-stage)] px-4 py-2.5">
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-flex items-center gap-1 rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-2 py-0.5 font-mono-tech text-[10px] font-bold uppercase text-[var(--olive)] shrink-0">
               <Sparkles className="h-3 w-3" />
@@ -222,8 +222,8 @@ export function TrailerModal({ open, onClose, onStartCourse }: TrailerModalProps
           </div>
         </div>
 
-        {/* 16:9 Cinema Viewport */}
-        <div className="relative aspect-video w-full bg-[#12100d] overflow-hidden">
+        {/* 16:9 Cinema Viewport (shrinks cleanly in landscape mobile so nothing gets clipped) */}
+        <div className="trailer-video-stage relative flex-1 min-h-0 aspect-video w-full bg-[#12100d] overflow-hidden">
           <video
             ref={videoRef}
             poster="/media/poster.webp"
@@ -291,8 +291,8 @@ export function TrailerModal({ open, onClose, onStartCourse }: TrailerModalProps
         </div>
 
         {/* Chapters + Direct CTA Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-stage)] px-4 py-2.5">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="trailer-chapters-footer flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-stage)] px-4 py-2.5">
+          <div className="trailer-chapters-list flex flex-wrap items-center gap-1.5">
             {CHAPTERS.map((ch, idx) => (
               <button
                 key={ch.label}

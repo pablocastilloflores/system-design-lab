@@ -214,6 +214,21 @@
     max-height: 56svh !important;
     min-height: 180px !important;
   }
+
+  /* Trailer modal in smartphone landscape: hide chapter chips so 100% of the video fits uncropped */
+  .trailer-modal-header {
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .trailer-video-stage {
+    aspect-ratio: auto;
+    height: calc(92dvh - 46px);
+  }
+
+  .trailer-chapters-footer {
+    display: none;
+  }
 }
 
 html,
