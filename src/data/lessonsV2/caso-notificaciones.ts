@@ -16,7 +16,7 @@ const lesson: Lesson = {
   levelId: 4,
   orderInModule: 60,
   template: 'v2',
-  title: 'Caso completo: HLD/LLD · Sistema de notificaciones (push, email, SMS)',
+  title: 'Sistema de notificaciones: push, email y SMS (HLD/LLD)',
   summary:
     'Un documento de diseño completo para avisar a millones de personas por push, correo y SMS sin mandar dos veces el mismo aviso ni despertar a nadie de madrugada: requisitos e invariantes, estimación, API con Idempotency-Key, modelo de datos, colas separadas por prioridad, y a fondo la deduplicación, los límites por usuario y por proveedor, los reintentos con DLQ, los tokens muertos, la agregación y las horas de silencio.',
   durationMin: 18,

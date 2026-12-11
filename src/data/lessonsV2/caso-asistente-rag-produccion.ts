@@ -12,7 +12,7 @@ const lesson: Lesson = {
   levelId: 4,
   orderInModule: 80,
   template: 'v2',
-  title: 'Caso completo: HLD/LLD · Asistente RAG en producción',
+  title: 'Asistente RAG en producción (HLD/LLD)',
   summary:
     'Documento de diseño completo de un asistente multiempresa sobre documentos privados: requisitos, napkin math de tokens e índice, API con streaming y cuotas, modelo de datos versionado, los dos caminos (ingesta y consulta), aislamiento estricto, re-indexación sin caída y qué hacer cuando todo falla.',
   durationMin: 18,

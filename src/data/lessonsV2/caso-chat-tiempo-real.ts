@@ -16,7 +16,7 @@ const lesson: Lesson = {
   levelId: 4,
   orderInModule: 40,
   template: 'v2',
-  title: 'Caso completo: HLD/LLD · Chat en tiempo real',
+  title: 'Chat en tiempo real (HLD/LLD)',
   summary:
     'Diseña un chat tipo WhatsApp o Discord en 7 pasos: requisitos, estimación, protocolo de mensajes, almacenamiento particionado, HLD con pasarelas WebSocket y el LLD de lo difícil: orden por conversación, deduplicación, entrega offline y presencia.',
   durationMin: 24,

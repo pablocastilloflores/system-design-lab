@@ -12,7 +12,7 @@ const lesson: Lesson = {
   levelId: 4,
   orderInModule: 50,
   template: 'v2',
-  title: 'Caso completo: HLD/LLD · Reservas (2 compradores, 1 asiento)',
+  title: 'Reservas: 2 compradores, 1 asiento (HLD/LLD)',
   summary:
     'Un documento de diseño completo para vender entradas numeradas sin vender jamás dos veces el mismo asiento: requisitos, estimación, API con Idempotency-Key, modelo de datos, HLD, la máquina de estados AVAILABLE → HELD → SOLD a fondo y cómo conciliar pagos tardíos con Outbox.',
   durationMin: 18,

@@ -318,7 +318,7 @@ export function DesignLabView() {
       : sandboxComplexityPoints <= 5
         ? 'Media (3–6 devs)'
         : 'Alta (Equipo SRE)'
-  const isOverProvisioned = cfg.qps <= 700 && monthlyCostUnits >= 155 && !cfg.nodeFailure
+  const isOverProvisioned = cfg.qps <= 700 && monthlyCostUnits >= 155
 
   return (
     <div className="flex-1 overflow-y-auto">

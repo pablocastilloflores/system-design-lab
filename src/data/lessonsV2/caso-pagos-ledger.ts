@@ -16,7 +16,7 @@ const lesson: Lesson = {
   levelId: 4,
   orderInModule: 70,
   template: 'v2',
-  title: 'Caso completo: HLD/LLD · Pagos y ledger de doble entrada',
+  title: 'Pagos y ledger de doble entrada (HLD/LLD)',
   summary:
     'Un documento de diseño para cobrar sin cobrar dos veces y sin perder un centavo: requisitos e invariante de partida doble, estimación, API con Idempotency-Key, entradas inmutables en enteros, HLD con el ledger como fuente de verdad, la máquina de estados del pago a fondo y qué hacer ante timeouts ambiguos, webhooks desordenados y cuentas calientes.',
   durationMin: 20,

@@ -12,7 +12,7 @@ const lesson: Lesson = {
   levelId: 4,
   orderInModule: 20,
   template: 'v2',
-  title: 'Caso completo: HLD/LLD · News feed / timeline',
+  title: 'News feed / timeline (HLD/LLD)',
   summary:
     'Un documento de diseño completo para el feed de una red social: requisitos, estimación del costo del fanout, API con cursor, modelo de datos, HLD, y a fondo el problema de la celebridad, el fanout híbrido, la paginación por cursor y los borrados que no resucitan.',
   durationMin: 18,
