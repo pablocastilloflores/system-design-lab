@@ -1,4 +1,4 @@
-import { Check, ClipboardCopy, Code2, ShieldCheck } from 'lucide-react'
+import { Check, ClipboardCopy, Code2, ShieldCheck, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 import type { LldBlueprint } from '../data/lldBlueprints'
 import { useT } from '../i18n'
@@ -9,7 +9,7 @@ interface LldBlueprintCardProps {
 
 export function LldBlueprintCard({ blueprint }: LldBlueprintCardProps) {
   const t = useT()
-  const [tab, setTab] = useState<'sql' | 'api' | 'invariants'>('sql')
+  const [tab, setTab] = useState<'sql' | 'api' | 'invariants' | 'evolution'>('sql')
   const [copied, setCopied] = useState(false)
 
   const codeToCopy = tab === 'sql' ? blueprint.sql : blueprint.apiContract
@@ -35,7 +35,7 @@ export function LldBlueprintCard({ blueprint }: LldBlueprintCardProps) {
           {t('Artefactos LLD de Producción')}
         </span>
         <span className="text-[10px] font-normal text-[var(--text-muted)] shrink-0">
-          SQL · API · Invariantes
+          SQL · API · Día 1 → Escala
         </span>
       </summary>
 
@@ -75,9 +75,20 @@ export function LldBlueprintCard({ blueprint }: LldBlueprintCardProps) {
             >
               Invariantes
             </button>
+            <button
+              type="button"
+              onClick={() => setTab('evolution')}
+              className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                tab === 'evolution'
+                  ? 'bg-[var(--bg-surface)] text-[var(--olive)] font-semibold shadow-2xs'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              Día 1 → Escala
+            </button>
           </div>
 
-          {tab !== 'invariants' && (
+          {tab !== 'invariants' && tab !== 'evolution' && (
             <button
               type="button"
               onClick={handleCopy}
@@ -98,7 +109,30 @@ export function LldBlueprintCard({ blueprint }: LldBlueprintCardProps) {
           )}
         </div>
 
-        {tab === 'invariants' ? (
+        {tab === 'evolution' ? (
+          <div className="space-y-2">
+            {blueprint.evolution.map((ev) => (
+              <div
+                key={ev.stage}
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-stage)]/70 p-2.5 space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 font-mono-tech text-[11px] font-bold text-[var(--olive)]">
+                    <TrendingUp className="h-3 w-3" />
+                    {ev.stage}
+                  </span>
+                  <span className="font-mono-tech text-[10px] text-[var(--amber)] font-semibold">
+                    {ev.budget}
+                  </span>
+                </div>
+                <p className="text-[11.5px] text-[var(--text-primary)] leading-snug">{ev.setup}</p>
+                <p className="text-[10.5px] text-[var(--text-muted)] leading-snug">
+                  <strong>Cuándo pasar aquí:</strong> {ev.trigger}
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : tab === 'invariants' ? (
           <ul className="space-y-1.5">
             {blueprint.invariants.map((inv, idx) => (
               <li

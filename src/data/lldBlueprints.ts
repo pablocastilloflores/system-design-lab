@@ -1,9 +1,17 @@
+export interface EvolutionStage {
+  stage: 'Día 1 (MVP)' | 'Crecimiento' | 'Alta Escala'
+  budget: string
+  setup: string
+  trigger: string
+}
+
 export interface LldBlueprint {
   lessonId: string
   title: string
   sql: string
   apiContract: string
   invariants: string[]
+  evolution: EvolutionStage[]
 }
 
 export const LLD_BLUEPRINTS: Record<string, LldBlueprint> = {
@@ -40,6 +48,26 @@ GET /{code}
       'Ruta de lectura (GET /{code}) protegida con Redis Cache-Aside + Bloom Filter ante códigos inexistentes (evita Cache Penetration).',
       '302 permite contar clics reales en servidor; 301 descarga tráfico al navegador pero ciega métricas.',
     ],
+    evolution: [
+      {
+        stage: 'Día 1 (MVP)',
+        budget: '~$25/mes · 1 dev',
+        setup: '1 API + PostgreSQL con secuencia BIGSERIAL codificada en Base62.',
+        trigger: 'Aguanta fácilmente hasta ~500 req/s de lectura sin Redis ni CDN.',
+      },
+      {
+        stage: 'Crecimiento',
+        budget: '~$140/mes · 2–4 devs',
+        setup: 'Añade Redis Cache-Aside delante de GET /{code} + métricas asíncronas.',
+        trigger: 'Cuando el CPU de PostgreSQL supere 60% por enlaces virales repetidos.',
+      },
+      {
+        stage: 'Alta Escala',
+        budget: '~$750+/mes · Equipo SRE',
+        setup: 'Edge/CDN multi-región, Bloom Filter anti-404 y particionado por rango de ID.',
+        trigger: 'Cuando necesites < 30 ms globales o superar 50k redirecciones/s.',
+      },
+    ],
   },
   'caso-chat-tiempo-real': {
     lessonId: 'caso-chat-tiempo-real',
@@ -69,6 +97,26 @@ GET /v1/channels/{id}/messages?after=728391048192&limit=50`,
       'Deduplicación estricta por (channel_id, sender_id, client_msg_id) ante reintentos de red móvil.',
       'Orden determinístico por message_id (Snowflake/ULID) asignado en servidor, nunca por reloj del cliente.',
       'Estado de presencia en Redis con TTL corto (ej. 30 s + heartbeat cada 10 s), nunca en PostgreSQL.',
+    ],
+    evolution: [
+      {
+        stage: 'Día 1 (MVP)',
+        budget: '~$35/mes · 1–2 devs',
+        setup: '1 servidor Node/Go con WebSockets + PostgreSQL para historial.',
+        trigger: 'Soporta miles de usuarios concurrentes en un solo nodo sin Kafka ni Pub/Sub.',
+      },
+      {
+        stage: 'Crecimiento',
+        budget: '~$200/mes · 3–5 devs',
+        setup: 'Múltiples Gateways WebSocket coordinados con Redis Pub/Sub + presencia con TTL.',
+        trigger: 'Al necesitar más de 1 instancia API (despliegues sin cortes o > 20k sockets).',
+      },
+      {
+        stage: 'Alta Escala',
+        budget: '~$950+/mes · SRE',
+        setup: 'Particionado de canales en Kafka/NATS, almacenamiento wide-column y fan-out dedicado.',
+        trigger: 'Millones de conexiones simultáneas o salas masivas (> 50k miembros).',
+      },
     ],
   },
   'caso-reservas-asiento': {
@@ -103,6 +151,26 @@ POST /v1/events/{eventId}/seats/{seatCode}/confirm
       'Invariante de seguridad: para un (event_id, seat_code) dado, como máximo 1 transacción puede pasar a HELD o SOLD.',
       'Nunca usar SELECT + pausa + UPDATE sin bloqueo optimista/atómico (produce sobreventa bajo concurrencia).',
     ],
+    evolution: [
+      {
+        stage: 'Día 1 (MVP)',
+        budget: '~$40/mes · 1–2 devs',
+        setup: '1 API + PostgreSQL con UPDATE atómico condicional y cron para liberar holds.',
+        trigger: 'Garantiza 0 sobreventas desde el primer día sin locks distribuidos.',
+      },
+      {
+        stage: 'Crecimiento',
+        budget: '~$220/mes · 3–5 devs',
+        setup: 'Caché del mapa de disponibilidad en Redis + cola de espera virtual (Waiting Room).',
+        trigger: 'Cuando un lanzamiento popular genera picos 50× de lectura del mapa de asientos.',
+      },
+      {
+        stage: 'Alta Escala',
+        budget: '~$900+/mes · SRE',
+        setup: 'Particionado por event_id, Outbox para pagos/entradas y Multi-AZ con failover automático.',
+        trigger: 'Estadios masivos con cientos de miles de compradores en el mismo segundo.',
+      },
+    ],
   },
   'caso-news-feed-timeline': {
     lessonId: 'caso-news-feed-timeline',
@@ -136,6 +204,26 @@ CREATE INDEX idx_follows_followee ON follows (followee_id);`,
       'Umbral híbrido: push asíncrono vía cola para cuentas normales; pull en lectura para celebridades (evita hotkey y tormenta de escrituras).',
       'Recorte automático en Redis (ZREMRANGEBYRANK) para acotar memoria por timeline activo.',
     ],
+    evolution: [
+      {
+        stage: 'Día 1 (MVP)',
+        budget: '~$35/mes · 1–2 devs',
+        setup: 'Consulta SQL directa con índice (author_id, post_id DESC) y paginación por cursor.',
+        trigger: 'Cero fan-out ni Redis: simple, consistente y sobrado hasta ~5k usuarios activos.',
+      },
+      {
+        stage: 'Crecimiento',
+        budget: '~$240/mes · 4–6 devs',
+        setup: 'Pre-cálculo de timelines en Redis (Fan-out-on-Write vía cola) para usuarios activos.',
+        trigger: 'Cuando el JOIN de follows + posts supere 150 ms en p95.',
+      },
+      {
+        stage: 'Alta Escala',
+        budget: '~$1,100+/mes · SRE',
+        setup: 'Modelo híbrido Push + Pull para celebridades, ranking ML desacoplado y caché multi-región.',
+        trigger: 'Cuentas con > 100k seguidores o millones de lecturas por minuto.',
+      },
+    ],
   },
   'caso-asistente-rag-produccion': {
     lessonId: 'caso-asistente-rag-produccion',
@@ -162,6 +250,26 @@ Authorization: Bearer <OIDC_JWT_with_tenant_and_roles>
       'Clave de caché semántica/exacta incluye (tenant_id, roles_hash, index_version, prompt_hash) para 0 filtraciones entre empresas.',
       'Presupuesto de tokens por tenant y circuit breaker con degradación a búsqueda léxica (BM25) si el LLM falla.',
     ],
+    evolution: [
+      {
+        stage: 'Día 1 (MVP)',
+        budget: '~$55/mes + tokens · 1–2 devs',
+        setup: 'PostgreSQL + pgvector en la misma BD, filtro ACL por tenant_id y límite mensual de tokens.',
+        trigger: 'Evita pagar una base vectorial dedicada aparte hasta pasar millones de chunks.',
+      },
+      {
+        stage: 'Crecimiento',
+        budget: '~$280/mes + tokens · 3–6 devs',
+        setup: 'Búsqueda híbrida (BM25 + vector), caché aislada por tenant en Redis y trazas OTel de costo.',
+        trigger: 'Cuando la factura de LLM crezca o necesites bajar latencia en preguntas repetidas.',
+      },
+      {
+        stage: 'Alta Escala',
+        budget: '~$1,200+/mes · SRE + ML',
+        setup: 'Pipeline de indexación asíncrona, enrutamiento multi-modelo (rápido/caro) y evals continuos.',
+        trigger: 'Cientos de organizaciones concurrentes con SLAs estrictos y compliance.',
+      },
+    ],
   },
   'caso-notificaciones': {
     lessonId: 'caso-notificaciones',
@@ -187,6 +295,26 @@ Idempotency-Key: order-991-shipped-push
       'Aislamiento por colas/bulkheads según prioridad: una campaña de MARKETING jamás bloquea un código OTP CRITICAL.',
       'Idempotency-Key UNIQUE evita enviar el mismo SMS/email dos veces en reintentos de workers.',
       'Reintentos con backoff exponencial + jitter; tras N fallos el evento pasa a Dead-Letter Queue (DLQ) con alerta.',
+    ],
+    evolution: [
+      {
+        stage: 'Día 1 (MVP)',
+        budget: '~$25/mes · 1 dev',
+        setup: 'Tabla Outbox en PostgreSQL + 1 worker que llama a Resend/FCM/Twilio con Idempotency-Key.',
+        trigger: 'Sin Kafka ni microservicios extra: fiable y suficiente para miles de envíos diarios.',
+      },
+      {
+        stage: 'Crecimiento',
+        budget: '~$180/mes · 3–5 devs',
+        setup: 'Colas separadas por prioridad (CRITICAL vs MARKETING) + DLQ y rate limit por usuario.',
+        trigger: 'Cuando una campaña masiva retrase los códigos de inicio de sesión (OTP).',
+      },
+      {
+        stage: 'Alta Escala',
+        budget: '~$850+/mes · SRE',
+        setup: 'Multi-proveedor con failover automático (SMS/Push) y preferencias distribuidas globales.',
+        trigger: 'Millones de notificaciones por hora o caídas frecuentes de un proveedor externo.',
+      },
     ],
   },
   'caso-pagos-ledger': {
@@ -217,6 +345,26 @@ Idempotency-Key: checkout-cart-7741-attempt-1
       'Conservación contable: para todo tx_id, SUM(DEBIT) === SUM(CREDIT) dentro de la misma transacción ACID.',
       'Ledger append-only (solo INSERT): las devoluciones crean un asiento compensatorio nuevo, jamás UPDATE/DELETE.',
       'Dinero almacenado siempre en enteros (amount_cents BIGINT), nunca coma flotante.',
+    ],
+    evolution: [
+      {
+        stage: 'Día 1 (MVP)',
+        budget: '~$50/mes · 1–2 devs',
+        setup: 'Stripe/pasarela externa + tabla ledger_entries append-only e Idempotency-Key en PostgreSQL.',
+        trigger: 'El rigor contable (centavos + doble partida + idempotencia) SÍ va desde el Día 1.',
+      },
+      {
+        stage: 'Crecimiento',
+        budget: '~$280/mes · 4–6 devs',
+        setup: 'Patrón Outbox para webhooks, conciliación nocturna automática y réplica para reportes.',
+        trigger: 'Cuando los reportes financieros compitan con el checkout en vivo.',
+      },
+      {
+        stage: 'Alta Escala',
+        budget: '~$1,200+/mes · FinTech SRE',
+        setup: 'Multi-AZ síncrono, particionado por cuenta/fecha, failover de pasarelas y auditoría estricta.',
+        trigger: 'Alto volumen transaccional con requisitos regulatorios PCI/bancarios.',
+      },
     ],
   },
   'caso-busqueda-proximidad': {
@@ -249,6 +397,26 @@ SELECT place_id, name, ST_Distance(location, ST_MakePoint($1, $2)::geography) AS
       'Al usar Geohash, consultar siempre la celda central + sus 8 vecinas para evitar el efecto frontera.',
       'Separar datos estáticos (locales en PostGIS con índice GIST + caché) de posiciones efímeras (conductores en Redis GEO con TTL).',
       'Siempre aplicar filtro de caja/radio (ST_DWithin) antes de calcular distancias exactas para mantener O(log N).',
+    ],
+    evolution: [
+      {
+        stage: 'Día 1 (MVP)',
+        budget: '~$35/mes · 1–2 devs',
+        setup: 'PostgreSQL + extensión PostGIS con índice GIST sobre geography(Point, 4326).',
+        trigger: 'Resuelve millones de locales estáticos en milisegundos sin Redis ni sharding.',
+      },
+      {
+        stage: 'Crecimiento',
+        budget: '~$210/mes · 3–5 devs',
+        setup: 'Caché por celda Geohash en Redis + Redis GEO para ubicaciones móviles en tiempo real.',
+        trigger: 'Cuando las escrituras GPS cada 5 segundos saturen discos de PostgreSQL.',
+      },
+      {
+        stage: 'Alta Escala',
+        budget: '~$950+/mes · SRE',
+        setup: 'Sharding geográfico por región/ciudad, índice H3/S2 y réplicas locales por país.',
+        trigger: 'Flotas globales con cientos de miles de actualizaciones de coordenadas por segundo.',
+      },
     ],
   },
 }

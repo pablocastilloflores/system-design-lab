@@ -305,6 +305,21 @@ export function DesignLabView() {
     (cfg.readReplica ? 45 : 0) +
     40
 
+  const sandboxComplexityPoints =
+    (cfg.lb ? 1 : 0) +
+    (cfg.cache ? 2 : 0) +
+    (cfg.cdn ? 1 : 0) +
+    (cfg.queue ? 2 : 0) +
+    (cfg.readReplica ? 2 : 0) +
+    (cfg.replicas > 2 ? 1 : 0)
+  const sandboxComplexityLabel =
+    sandboxComplexityPoints <= 2
+      ? 'Baja (1–2 devs)'
+      : sandboxComplexityPoints <= 5
+        ? 'Media (3–6 devs)'
+        : 'Alta (Equipo SRE)'
+  const isOverProvisioned = cfg.qps <= 700 && monthlyCostUnits >= 155 && !cfg.nodeFailure
+
   return (
     <div className="flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[1720px] px-4 py-6 lg:px-7 space-y-5">
@@ -537,9 +552,22 @@ export function DesignLabView() {
                 {t('Ejecutar prueba de carga ({qps} QPS)', { qps: cfg.qps.toLocaleString() })}
               </button>
 
-              <div className="flex items-center justify-between text-[11px] font-mono-tech text-[var(--text-muted)] pt-1 border-t border-[var(--border-subtle)]">
-                <span>{t('Costo estimado relativo')}</span>
-                <span className="font-bold text-[var(--text-primary)]">{t('${n}/mes sim.', { n: monthlyCostUnits })}</span>
+              <div className="space-y-1.5 pt-1 border-t border-[var(--border-subtle)]">
+                <div className="flex items-center justify-between text-[11px] font-mono-tech text-[var(--text-muted)]">
+                  <span>{t('Costo estimado relativo')}</span>
+                  <span className="font-bold text-[var(--text-primary)]">{t('${n}/mes sim.', { n: monthlyCostUnits })}</span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] font-mono-tech text-[var(--text-muted)]">
+                  <span>Complejidad operativa</span>
+                  <span className="font-semibold text-[var(--text-primary)]">{sandboxComplexityLabel}</span>
+                </div>
+                {isOverProvisioned && (
+                  <div className="rounded-lg border border-[var(--amber-border)] bg-[var(--amber-soft)]/70 px-2.5 py-2 text-[11px] text-[var(--text-primary)] leading-snug">
+                    <strong className="font-mono-tech text-[var(--amber)]">Sobreingeniería (YAGNI): </strong>
+                    Para {cfg.qps} req/s estás pagando ~${monthlyCostUnits}/m y operando complejidad{' '}
+                    {sandboxComplexityLabel.toLowerCase()}. Un MVP simple cubre esta carga por ~$65/m.
+                  </div>
+                )}
               </div>
             </div>
           </aside>
