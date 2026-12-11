@@ -110,9 +110,9 @@ export function RoadmapView({ onOpenTrailer }: RoadmapViewProps) {
   return (
     <main className="flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[1640px] px-4 py-6 lg:px-8 space-y-7">
-        {/* Hero Banner */}
-        <section className="iso-grid-bg rounded-2xl border border-[var(--border-strong)] p-6 lg:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
+        {/* Hero Banner: 3-column desktop grid (Copy | Hero Trailer Video | Compact Progress) */}
+        <section className="iso-grid-bg rounded-2xl border border-[var(--border-strong)] p-5 lg:p-7 grid grid-cols-1 lg:grid-cols-[minmax(320px,1fr)_minmax(340px,1.2fr)] xl:grid-cols-[minmax(360px,1.05fr)_minmax(420px,1.35fr)_268px] items-center gap-6">
+          <div className="space-y-3">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--olive-border)] bg-[var(--olive-soft)] px-3 py-1 text-xs font-mono-tech text-[var(--olive)]">
               <Sparkles className="h-3.5 w-3.5" />
               {t('{levels} Niveles · {lessons} Lecciones Animadas · 12 Retos 3D · Lab Local $0', {
@@ -177,44 +177,43 @@ export function RoadmapView({ onOpenTrailer }: RoadmapViewProps) {
             </div>
           </div>
 
-          {/* Right Column: Hero Trailer Preview Card (Option A) + Compact Progress */}
-          <div className="flex flex-col gap-3 w-full lg:w-[340px] xl:w-[380px] shrink-0">
-            {onOpenTrailer && (
-              <button
-                type="button"
-                onClick={onOpenTrailer}
-                aria-label="Ver tráiler de System Design Lab con sonido (46 segundos)"
-                className="group relative aspect-video w-full overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[#14120e] text-left shadow-md hover:border-[var(--olive)] transition-all cursor-pointer"
+          {/* Center Column: Large Hero Trailer Preview */}
+          {onOpenTrailer && (
+            <button
+              type="button"
+              onClick={onOpenTrailer}
+              aria-label="Ver tráiler de System Design Lab con sonido (46 segundos)"
+              className="group relative aspect-video w-full overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[#14120e] text-left shadow-md hover:border-[var(--olive)] transition-all cursor-pointer"
+            >
+              <video
+                autoPlay
+                muted
+                loop
+                playsInline
+                poster="/media/poster.webp"
+                className="h-full w-full object-cover opacity-90 group-hover:scale-[1.03] group-hover:opacity-100 transition-all duration-300"
               >
-                <video
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  poster="/media/poster.webp"
-                  className="h-full w-full object-cover opacity-90 group-hover:scale-[1.03] group-hover:opacity-100 transition-all duration-300"
-                >
-                  <source src="/media/hero-loop.webm" type="video/webm" />
-                </video>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-[var(--olive)] text-[#181613] shadow-xl group-hover:scale-110 transition-transform">
-                    <Play className="h-5 w-5 fill-current ml-0.5" />
-                  </span>
-                </div>
-                <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2">
-                  <span className="font-mono-tech text-[11px] font-bold text-[#fbf7ef]">
-                    Ver tráiler con sonido
-                  </span>
-                  <span className="rounded-full bg-black/65 border border-white/20 px-2 py-0.5 font-mono-tech text-[10px] text-[#ece5d8]">
-                    0:46
-                  </span>
-                </div>
-              </button>
-            )}
+                <source src="/media/hero-loop.webm" type="video/webm" />
+              </video>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/30 bg-[var(--olive)] text-[#181613] shadow-xl group-hover:scale-110 transition-transform">
+                  <Play className="h-6 w-6 fill-current ml-0.5" />
+                </span>
+              </div>
+              <div className="absolute inset-x-3.5 bottom-3 flex items-center justify-between gap-2">
+                <span className="font-mono-tech text-xs font-bold text-[#fbf7ef]">
+                  Ver tráiler con sonido
+                </span>
+                <span className="rounded-full bg-black/65 border border-white/20 px-2.5 py-0.5 font-mono-tech text-[10.5px] text-[#ece5d8]">
+                  0:46
+                </span>
+              </div>
+            </button>
+          )}
 
-            {/* Progress Summary Card */}
-            <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-4 space-y-3">
+          {/* Right Column: Compact Progress Summary Card */}
+          <div className="lg:col-span-2 xl:col-span-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-4 space-y-3 h-full flex flex-col justify-between">
             <div className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
               {t('Tu progreso actual')}
             </div>
@@ -271,7 +270,6 @@ export function RoadmapView({ onOpenTrailer }: RoadmapViewProps) {
                 {backupNotice}
               </div>
             )}
-            </div>
           </div>
         </section>
 
