@@ -197,7 +197,6 @@ export default function App() {
         <TopBar
           activeView={activeView}
           onSelectView={setView}
-          onOpenTrailer={() => setTrailerOpen(true)}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenMobileMenu={() => setMobileDrawerOpen(true)}
         />

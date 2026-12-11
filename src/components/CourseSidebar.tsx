@@ -43,7 +43,14 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
   ).length
   const progressPct = availableCount > 0 ? Math.round((completedAvailableCount / availableCount) * 100) : 0
 
-  const handleModuleClick = (modId: string) => {
+  const toggleModuleOnly = (modId: string) => {
+    setExpandedModules((prev) => ({
+      ...prev,
+      [modId]: !prev[modId],
+    }))
+  }
+
+  const handleModuleTitleClick = (modId: string) => {
     const isAlreadyActive = activeModuleId === modId
     setExpandedModules((prev) => ({
       ...prev,
@@ -116,36 +123,48 @@ export function CourseSidebar({ onSelectLesson }: CourseSidebarProps) {
               {levelModules.map((mod) => {
                 const modLessons = LESSONS.filter((l) => l.moduleId === mod.id)
                 const doneInMod = modLessons.filter((l) => completedLessons.includes(l.id)).length
-                const isOpen = !!expandedModules[mod.id] || activeModuleId === mod.id
+                const isOpen = !!expandedModules[mod.id]
                 const isModActive = activeModuleId === mod.id
 
                 return (
                   <div key={mod.id} className="space-y-0.5">
-                    <button
-                      type="button"
-                      onClick={() => handleModuleClick(mod.id)}
-                      aria-current={isModActive ? 'page' : undefined}
-                      className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                    <div
+                      className={`flex w-full items-center gap-0.5 rounded-lg px-1 py-0.5 transition-colors ${
                         isModActive
                           ? 'bg-[var(--olive-soft)] border border-[var(--olive-border)] text-[var(--olive)] font-semibold'
-                          : 'hover:bg-[var(--bg-elevated)]'
+                          : 'hover:bg-[var(--bg-elevated)] border border-transparent'
                       }`}
                     >
-                      <span className="flex items-center gap-1.5 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => toggleModuleOnly(mod.id)}
+                        aria-expanded={isOpen}
+                        aria-label={isOpen ? `Replegar ${mod.title}` : `Desplegar ${mod.title}`}
+                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] cursor-pointer"
+                      >
                         {isOpen ? (
-                          <ChevronDown className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
+                          <ChevronDown className="h-3.5 w-3.5" />
                         ) : (
-                          <ChevronRight className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
+                          <ChevronRight className="h-3.5 w-3.5" />
                         )}
-                        <Folder className={`h-3.5 w-3.5 shrink-0 ${FOLDER_TONE[mod.color]}`} />
-                        <span className="truncate font-medium text-[var(--text-primary)]">
-                          {mod.number}. {curriculum.module(mod).title}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleModuleTitleClick(mod.id)}
+                        aria-current={isModActive ? 'page' : undefined}
+                        className="flex flex-1 min-w-0 items-center justify-between py-1 pr-1.5 text-left text-xs cursor-pointer"
+                      >
+                        <span className="flex items-center gap-1.5 min-w-0">
+                          <Folder className={`h-3.5 w-3.5 shrink-0 ${FOLDER_TONE[mod.color]}`} />
+                          <span className="truncate font-medium text-[var(--text-primary)]">
+                            {mod.number}. {curriculum.module(mod).title}
+                          </span>
                         </span>
-                      </span>
-                      <span className="font-mono-tech text-[10px] text-[var(--text-muted)] ml-1 shrink-0">
-                        {doneInMod}/{modLessons.length}
-                      </span>
-                    </button>
+                        <span className="font-mono-tech text-[10px] text-[var(--text-muted)] ml-1 shrink-0">
+                          {doneInMod}/{modLessons.length}
+                        </span>
+                      </button>
+                    </div>
 
                     {isOpen && (
                       <div className="ml-4 border-l border-[var(--border-subtle)] pl-2 space-y-0.5 py-0.5">
